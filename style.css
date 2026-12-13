@@ -162,3 +162,33 @@ header{grid-template-columns:65% 35%;background:#241932}
  .room-v2 nav a{font-size:12px;gap:3px}
  .room-v2 nav svg{width:15px}
 }
+
+/* Hidden in plain sight: lighting up the poster gives away the shortcut. */
+.room-hotspot{position:absolute;z-index:1;border-radius:4px;touch-action:manipulation}
+.room-hotspot:focus-visible{outline-offset:0;box-shadow:inset 0 0 16px #f7af692b}
+@media(hover:hover){
+ .room-hotspot:hover{box-shadow:inset 0 0 16px #f7af693f,0 0 12px #f7af6930}
+}
+.project-filters:not([hidden]){display:flex;gap:6px;flex-shrink:0}
+.project-filters button{min-width:44px;min-height:40px;padding:0 12px;border:1px solid var(--edge);border-radius:8px;background:#19142e}
+.project-filters button[aria-pressed=true]{color:#ffe6ce;background:#48306e;border-color:#ad86eb}
+#projects-heading{scroll-margin-top:16px}
+
+#fox-card{box-sizing:border-box;width:min(460px,calc(100% - 24px));max-height:calc(100dvh - 24px);
+ padding:0;overflow:auto;overscroll-behavior:contain;color:#f9e6d9;background:#221730;border:1px solid #8466a5;border-radius:16px}
+#fox-card::backdrop{background:#090615bb}
+#fox-card img{display:block;width:100%;height:clamp(170px,35dvh,290px);object-fit:cover;object-position:center 73%}
+#fox-card .close{min-width:44px;min-height:44px}
+.fox-copy{padding:18px 22px 22px}
+.fox-copy h2{color:#ffe6ce;font-size:32px}
+.fox-copy .fox-meta{margin:5px 0 14px;padding:0;border:0;color:#e5b684;font-size:14px}
+.fox-meta span{padding:0 3px}
+.fox-copy ul{padding:0 0 0 19px;margin:0;color:#dfcfee;line-height:1.55}
+.fox-copy li+li{margin-top:5px}
+
+.fox-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:#120d1c}
+.fox-photos figure{margin:0;position:relative}
+#fox-card .fox-photos img{height:clamp(150px,27dvh,230px)}
+#fox-card .fox-photos figure:first-child img{object-position:center 73%}
+.fox-photos figcaption{position:absolute;bottom:8px;left:8px;padding:4px 7px;border-radius:4px;background:#100b20df;color:#ffe6ce;font-size:12px}
+#fox-card .close{z-index:1}

@@ -1,10 +1,10 @@
 export const projects=[
- ['Shaft Shift','Мобильная игра про шахтёров','Спуститься в шахту','./shaft-shift/',32,454,69,764,mine],
- ['Backlog Defence','Офисный tower defense','Защитить бэклог','./backlog/',422,454,457,765,office],
- ['Войти Вайти','Симулятор айтишника','Войти в айти','https://irodger.github.io/voitivaiti/',805,454,842,765,bed],
- ['Quarto Tournament','Настольная игра в кварто','Quarto!','https://irodger.github.io/quarto-tournament/',32,856,71,1140,board],
- ['Руклес','Генератор словосочетаний','Сгенерировать руклес','./rukles/',422,856,461,1140,fox],
- ['A8t0m4t','Антистресс с матюками','Выругаться','https://3uj8k.csb.app/',805,856,846,1139,arcade]
+ ['Shaft Shift','Мобильная игра про шахтёров','Спуститься в шахту','./shaft-shift/',32,454,69,764,mine,'game'],
+ ['Backlog Defence','Офисный tower defense','Защитить бэклог','./backlog/',422,454,457,765,office,'game'],
+ ['Войти Вайти','Симулятор айтишника','Войти в айти','https://irodger.github.io/voitivaiti/',805,454,842,765,bed,'game'],
+ ['Quarto Tournament','Настольная игра в кварто','Quarto!','https://irodger.github.io/quarto-tournament/',32,856,71,1140,board,'game'],
+ ['Руклес','Генератор словосочетаний','Сгенерировать руклес','./rukles/',422,856,461,1140,fox,'experiment'],
+ ['A8t0m4t','Антистресс с матюками','Выругаться','https://3uj8k.csb.app/',805,856,846,1139,arcade,'experiment']
 ]
 const SCENE_DURATION_MS=2400
 function mine({rect,copy,shine,t,p}){
@@ -70,7 +70,8 @@ function arcade({rect,shine,t,p,copy}){
  }
 }
 export function gallery(sheet,reduced){
- let opened
+ let opened,filter='all'
+ const panels=[]
  const close=(focus=true)=>{
   if(!opened)return
   const {overlay,button}=opened
@@ -80,8 +81,9 @@ export function gallery(sheet,reduced){
  }
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})
  document.addEventListener('pointerdown',e=>{if(opened&&!opened.button.parentNode.contains(e.target))close(false)})
- const scenes=projects.map(([title,desc,cta,url,x,y,ix,iy,draw],i)=>{
+ const scenes=projects.map(([title,desc,cta,url,x,y,ix,iy,draw,kind])=>{
   const panel=document.createElement('article')
+  panels.push({panel,kind})
   panel.innerHTML=`<button class="scene" aria-expanded="false"><canvas width="362" height="195"></canvas><div class="caption"><canvas width="44" height="44"></canvas><div><h3>${title}</h3><small>${desc}</small></div><svg class="arrow" viewBox="0 0 16 16"><path d="M3 1h3v2h2v2h2v2h2v2h-2v2H8v2H6v2H3v-3h2v-2h2V6H5V4H3Z"/></svg></div></button><div class="overlay" hidden><a class="cta" href="${url}">${cta}</a><button class="close" aria-label="Закрыть">×</button></div>`
   document.querySelector('#grid').append(panel)
   const button=panel.querySelector('button'),overlay=panel.querySelector('.overlay')
@@ -110,13 +112,20 @@ export function gallery(sheet,reduced){
   }
   const copy=(sx,sy,w,h,dx,dy)=>c.drawImage(sheet,x+sx,y+sy,w,h,dx,dy,w,h)
   return (t,now)=>{
+   if(panel.hidden)return
    const p=opened?.button===button?(reduced.matches?1:Math.max(0,Math.min(1,(now-opened.start)/SCENE_DURATION_MS))):0
    if(p===1&&overlay.hidden)reveal()
    copy(0,0,362,195,0,0)
    draw({t,p,rect,copy,shine})
   }
  })
- return (t,now)=>scenes.forEach(fn=>fn(t,now))
+ const paint=(t,now)=>scenes.forEach(fn=>fn(t,now))
+ paint.setFilter=next=>{
+  if(next===filter)return
+  close(false);filter=next
+  for(const {panel,kind} of panels)panel.hidden=filter!=='all'&&kind!==filter
+ }
+ return paint
 }
 
 

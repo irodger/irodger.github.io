@@ -4,10 +4,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 11'%3E%3Cpath fill='%23bc85ff' d='M1 0h4v1h1v1h1V1h1V0h4v1h1v5h-2v2H9v2H8v1H5v-1H4V8H2V6H0V1h1Z'/%3E%3C/svg%3E">
 <title>Роман Дворянов — игры и эксперименты</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=room-links">
 <body>
 <header>
   <div class="room"><canvas width="790" height="246" aria-label="Комната Романа с видом на город, гитарой, Фоксом и камином"></canvas>
+    <a class="room-hotspot" id="comic-shelf" href="https://nefors.com/" aria-label="Полки с книгами: комиксы Нефоры" title="Комиксы Нефоры" hidden></a>
+    <button class="room-hotspot" id="fox-hotspot" type="button" aria-label="Фокс: открыть карточку" aria-haspopup="dialog" title="Фокс · двойной клик" hidden></button>
+    <button class="room-hotspot" id="games-poster" type="button" aria-label="Плакат Nefors Games: показать игры" title="Показать игры" hidden></button>
   </div>
   <div class="room-menu">
     <button id="scene-toggle" type="button" aria-expanded="false" aria-controls="scene-controls" aria-label="Управление комнатой">
@@ -44,12 +47,32 @@
   </div>
 </header>
 <main>
-<section class="toolbar">
-<h2><svg viewBox="0 0 26 18"><path d="M4 2h18v2h2v4h2v8h-2v2h-4v-2h-2v-2H8v2H6v2H2v-2H0V8h2V4h2zM6 5v2H4v2h2v2h2V9h2V7H8V5zm10 3v2h2V8zm4-3v2h2V5z" fill-rule="evenodd"/></svg><span>Проекты</span></h2>
+<section class="toolbar" id="projects" aria-labelledby="projects-heading">
+<h2 id="projects-heading" tabindex="-1"><svg viewBox="0 0 26 18"><path d="M4 2h18v2h2v4h2v8h-2v2h-4v-2h-2v-2H8v2H6v2H2v-2H0V8h2V4h2zM6 5v2H4v2h2v2h2V9h2V7H8V5zm10 3v2h2V8zm4-3v2h2V5z" fill-rule="evenodd"/></svg><span>Проекты</span></h2>
+<div class="project-filters" role="group" aria-label="Фильтр проектов" hidden>
+<button type="button" data-project-filter="all" aria-pressed="true">Все</button>
+<button type="button" data-project-filter="game" aria-pressed="false">Игры</button>
+</div>
 </section>
 <div id="grid"></div>
 </main>
 <footer>Спасибо, что заглянули! <svg viewBox="0 0 13 11"><path d="M1 0h4v1h1v1h1V1h1V0h4v1h1v5h-2v2H9v2H8v1H5v-1H4V8H2V6H0V1h1Z"/></svg></footer>
-<script type="module" src="app.js"></script>
+<dialog id="fox-card" aria-labelledby="fox-title">
+  <form method="dialog"><button class="close" type="submit" aria-label="Закрыть карточку Фокса">×</button></form>
+  <div class="fox-photos">
+    <figure><img src="./references/fox-puppy.jpg" alt="Фокс щенком, на руках" loading="lazy" decoding="async"><figcaption>Щенком</figcaption></figure>
+    <figure><img src="./references/fox-photo.jpg" alt="Взрослый рыжий Фокс смотрит в камеру" loading="lazy" decoding="async"><figcaption>Взрослый</figcaption></figure>
+  </div>
+  <div class="fox-copy">
+    <h2 id="fox-title">Фокс</h2>
+    <p class="fox-meta">Хозяин пуфика <span>·</span> родился <time datetime="2017-07-08">8 июля 2017 года</time></p>
+    <ul>
+      <li>Роман договорился забрать его ещё до того, как родились щенки.</li>
+      <li>Домой Фокс приехал в коробке из-под обуви.</li>
+      <li>Пуфик уступает Роману, когда тот берёт гитару.</li>
+    </ul>
+  </div>
+</dialog>
+<script type="module" src="app.js?v=room-links"></script>
 </body></html>
 

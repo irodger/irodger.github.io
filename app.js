@@ -1,5 +1,5 @@
 import {room} from './room.js'
-import {gallery} from './projects.js'
+import {gallery} from './projects.js?v=room-links'
 import './sound.js'
 const v2=new URLSearchParams(location.search).get('scene')!=='v1'
 if(v2)document.body.classList.add('room-v2')
@@ -7,13 +7,16 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const load=async name=>{const img=new Image();img.src='./references/'+name+'.png';await img.decode();return img}
 const [sheet,world,atlas,assets]=await Promise.all([
  load('01-site-concept'),load('02-expanded-world'),load('03-asset-atlas-concept'),
- v2?Promise.all([import('./room-v2.js'),load('room-v2-plate'),load('room-v2-roman')])
+ v2?Promise.all([import('./room-v2.js?v=room-links'),load('room-v2-plate'),load('room-v2-roman')])
    :Promise.all([load('fox-generated'),load('guitar-generated')])
 ])
-let paint
+let paint,foxFrame
+let placeFox=()=>{}
 if(v2){
  const [{roomV2},plate,roman]=assets
- paint=roomV2({plate,roman,world,atlas,reduced})
+ paint=roomV2({plate,roman,world,atlas,reduced,onFoxFrame:(...bounds)=>{
+  foxFrame=bounds;placeFox()
+ }})
 }else{
  const [fox,guitar]=assets
  paint=room(atlas,world,reduced,{fox,guitar})
@@ -58,15 +61,79 @@ function showControls(open,restoreFocus=false){
  toggle.setAttribute('aria-expanded',String(open))
  if(restoreFocus)toggle.focus({preventScroll:true})
 }
-function focusRoom(active){
+function focusRoom(active,restoreFocus=true){
  document.body.classList.toggle('focus',active)
  for(const el of document.querySelectorAll('.bio,main,footer'))el.inert=active
  expand.setAttribute('aria-pressed',String(active))
  expand.querySelector('span').textContent=active?'Выйти из заставки':'Режим заставки'
- showControls(false,true)
+ showControls(false,restoreFocus)
 }
 toggle.onclick=()=>showControls(controls.hidden)
 expand.onclick=()=>focusRoom(!document.body.classList.contains('focus'))
+const filters=document.querySelector('.project-filters')
+const filterButtons=[...(filters?.querySelectorAll('[data-project-filter]')??[])]
+const projectsHeading=document.querySelector('#projects-heading')
+function setProjectFilter(next){
+ cards.setFilter(next)
+ for(const button of filterButtons)button.setAttribute('aria-pressed',String(next===button.dataset.projectFilter))
+ tick()
+}
+for(const button of filterButtons)button.addEventListener('click',()=>setProjectFilter(button.dataset.projectFilter))
+if(filters)filters.hidden=false
+if(v2&&filters&&document.querySelector('#fox-card')){
+ const room=document.querySelector('.room'),canvas=room.querySelector('canvas')
+ const poster=document.querySelector('#games-poster'),shelf=document.querySelector('#comic-shelf')
+ const fox=document.querySelector('#fox-hotspot'),foxCard=document.querySelector('#fox-card')
+ let fit
+ const last=new WeakMap()
+ function place(target,[x,y,w,h]){
+  if(!fit)return
+  const {left,top,scale}=fit
+  const width=Math.max(44,w*scale),height=Math.max(44,h*scale)
+  const rect=[left+(x+w/2)*scale-width/2,top+(y+h/2)*scale-height/2,width,height]
+  const key=rect.join(',')
+  if(last.get(target)===key)return
+  last.set(target,key)
+  Object.assign(target.style,Object.fromEntries(['left','top','width','height'].map((name,i)=>[name,rect[i]+'px'])))
+  target.hidden=false
+ }
+ placeFox=()=>{if(foxFrame)place(fox,foxFrame)}
+ // Match the drawn canvas content, not the room box (mobile clips empty wall).
+ function placeHotspots(){
+  const bounds=canvas.getBoundingClientRect(),host=room.getBoundingClientRect()
+  if(!bounds.width||!bounds.height)return
+  const scale=Math.min(bounds.width/canvas.width,bounds.height/canvas.height)
+  fit={scale,left:bounds.left-host.left+(bounds.width-canvas.width*scale)/2,
+   top:bounds.top-host.top+(bounds.height-canvas.height*scale)/2}
+  place(shelf,[25,24,122,136])
+  place(poster,[166,25,148,62])
+  placeFox()
+ }
+ const observer=new ResizeObserver(placeHotspots)
+ observer.observe(canvas);observer.observe(room)
+ placeHotspots()
+ function openFox(){if(!foxCard.open)foxCard.showModal()}
+ let lastTap=-Infinity
+ fox.addEventListener('pointerup',e=>{
+  if(e.pointerType!=='touch')return
+  const now=performance.now()
+  if(now-lastTap<=400){lastTap=-Infinity;openFox()}
+  else lastTap=now
+ })
+ fox.addEventListener('dblclick',openFox)
+ fox.addEventListener('click',e=>{if(e.detail===0)openFox()})
+ foxCard.addEventListener('click',e=>{
+  if(e.target!==foxCard)return
+  const {left,right,top,bottom}=foxCard.getBoundingClientRect()
+  if(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom)foxCard.close()
+ })
+ poster.onclick=()=>{
+  focusRoom(false,false)
+  setProjectFilter('game')
+  projectsHeading.focus({preventScroll:true})
+  projectsHeading.scrollIntoView({block:'start',behavior:reduced.matches?'auto':'smooth'})
+ }
+}
 for(const button of [...demoButtons,...lightButtons])button.addEventListener('click',()=>showControls(false,true))
 const season=controls.querySelector('select')
 season.addEventListener('change',()=>{
@@ -78,7 +145,7 @@ function closeOutside(e){
 document.addEventListener('pointerdown',closeOutside)
 document.addEventListener('focusin',closeOutside)
 document.addEventListener('keydown',e=>{
- if(e.key!=='Escape')return
+ if(e.key!=='Escape'||document.querySelector('#fox-card')?.open)return
  if(!controls.hidden)showControls(false,true)
  else if(document.body.classList.contains('focus'))focusRoom(false)
 })

@@ -38,7 +38,7 @@ const [studio,items,hound,logo,performance,workstation,facingDesk,beanbag,guitar
   await img.decode();return img
  })
 )
-export function roomV2({plate,roman,world,atlas,reduced}){
+export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame}){
  const hero=document.querySelector('.room'),canvas=hero.querySelector('canvas'),c=canvas.getContext('2d');
  canvas.width=W;canvas.height=H;c.imageSmoothingEnabled=false;
  const select=document.querySelector('#seasonIcon').nextElementSibling;
@@ -221,6 +221,8 @@ export function roomV2({plate,roman,world,atlas,reduced}){
    const sit=[18,18,91,92,88],stand=[126,18,110,91,87],crouch=[252,26,118,86,83]
    const stepA=[11,143,112,86,84],stepB=[135,143,105,86,83],stepC=[259,143,113,86,83]
    function dog([x,y],sprite,frame,faceRight=false,air=false){
+    const [, ,width,height,sole]=frame
+    onFoxFrame?.(Math.round(x)-width*.39,Math.round(y)-sole*.78,width*.78,height*.78)
     // Cushion art already has its own contact shading; the floor gets a shadow.
     if(!air&&y>=310)shadow(x,y,frame===curled?32:25)
     local(x,y,.78,faceRight,()=>{
