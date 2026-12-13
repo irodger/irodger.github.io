@@ -141,13 +141,20 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   g.globalCompositeOperation='destination-out'
   g.drawImage(seatedHead,0,0)
  })
- const palms=[[0,105],[38,103],[41,110],[49,121],[41,130],[14,132],[0,123]]
- const keyboardHands=layer(workstation,g=>{
-  clipSprite(g,palms);g.drawImage(atKeys,0,0)
- })
- const withoutHands=layer(workstation,g=>{
-  g.drawImage(atKeys,0,0);g.globalCompositeOperation='destination-out';g.drawImage(keyboardHands,0,0)
- })
+ // Keep both wrists attached to their sleeves in every typing frame.
+ // The motion is a one-pixel flex of the fingertips inside the original sprite.
+ const typing=Array.from({length:4},(_,i)=>layer(workstation,g=>{
+  const source=atKeys.getContext('2d').getImageData(0,0,158,230)
+  const frame=g.createImageData(158,230)
+  const pixels=new Uint32Array(source.data.buffer),out=new Uint32Array(frame.data.buffer)
+  out.set(pixels)
+  for(let y=107;y<129;y++)for(let x=0;x<29;x++){
+   const far=(i&1)&&x<15&&y<119?ease(1-Math.abs(x-5)/10)*ease(1-Math.abs(y-114)/6):0
+   const near=(i&2)&&x>=12&&y>=116?ease(1-Math.abs(x-19)/10)*ease(1-Math.abs(y-123)/7):0
+   out[x+y*158]=pixels[x+(y+Math.round(Math.max(far,near)))*158]
+  }
+  g.putImageData(frame,0,0)
+ }))
  const hingeY=200
  function notebook(q){
   const x=175,y=154
@@ -170,8 +177,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  });
  function workPose(t,reach=false,lean=-.27){
   c.save();c.translate(189,92)
-  c.drawImage(reach?workingTorso:withoutHands,0,0)
-  if(!reach)c.drawImage(keyboardHands,0,Math.floor(t*9)%4===2?1:0)
+  c.drawImage(reach?workingTorso:typing[[0,1,0,2,3,2,0,1][Math.floor(t*9)%8]],0,0)
   c.translate(91,74);c.rotate(lean);c.drawImage(seatedHead,-91,-74)
   c.restore()
  }
