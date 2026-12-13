@@ -104,8 +104,37 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  function local(x,y,s,flip,fn){
   c.save();c.translate(Math.round(x),Math.round(y));c.scale(flip?-s:s,s);fn();c.restore()
  }
- // Use whole, co-designed poses; small deformations move fingers but do not
- // separate a wrist from its sleeve or paint over any instrument edges.
+ // Split generated sprites on their existing ink outlines, at native resolution.
+ function layer(img,paint){
+  const out=document.createElement('canvas');out.width=img.width;out.height=img.height
+  const g=out.getContext('2d');g.imageSmoothingEnabled=false;paint(g);return out
+ }
+ function clipSprite(g,points){
+  g.beginPath();for(const [x,y] of points)g.lineTo(x,y)
+  g.closePath();g.clip()
+ }
+ // The entire acoustic is a single fixed projection of the standing instrument.
+ // Only the isolated picking arm is transformed between frames.
+ const arm=[[53,73],[57,66],[64,67],[70,72],[78,76],[84,76],[90,81],[90,86],[84,91],[79,90],[75,87],[69,86],[59,82]]
+ const forearm=layer(strings,g=>{clipSprite(g,arm);g.drawImage(strings,0,0)})
+ const player=layer(strings,g=>{
+  g.drawImage(strings,0,0)
+  g.clearRect(138,47,30,27)
+  g.save();g.translate(92,82);g.rotate(1.23);g.scale(.79,.81)
+  g.drawImage(items,35,114,65,138,-33,-87,65,138);g.restore()
+  g.save();clipSprite(g,[[48,66],[60,60],[70,69],[72,73],[57,79],[48,79]])
+  g.drawImage(strings,0,0);g.restore()
+  clipSprite(g,[[124,73],[129,65],[132,65],[137,69],[137,75],[132,82],[126,82]])
+  g.drawImage(strings,0,0)
+ })
+ const playFrames=Array.from({length:9},(_,i)=>layer(strings,g=>{
+  g.drawImage(player,0,0);g.translate(57,73);g.rotate((i-4)*.036)
+  g.drawImage(forearm,-57,-73)
+ }))
+ const typist=layer(keys,g=>{
+  clipSprite(g,[[0,0],[160,0],[160,148],[0,148],[0,98],[80,98],[80,93],[57,93],[57,89],[50,89],[50,84],[55,78],[68,78],[68,49],[0,49]])
+  g.drawImage(keys,0,0)
+ })
  function variants(image){
   const w=image.width,h=image.height,source=document.createElement('canvas')
   source.width=w;source.height=h
@@ -122,30 +151,47 @@ export function roomV2({plate,roman,world,atlas,reduced}){
    dest.putImageData(out,0,0);return frame
   }
  }
- const musicianFrame=variants(strings),typingFrame=variants(keys)
+ const typingFrame=variants(typist)
  const falloff=(x,center,width)=>ease(1-Math.abs(x-center)/width)
- const playFrames=Array.from({length:3},(_,chord)=>Array.from({length:9},(_,i)=>
-  musicianFrame(48,49,149,106,(x,y)=>{
-   const stroke=(i-4)*falloff(x,80,31)*falloff(y,83,21)
-   const slide=(chord-1)*2*falloff(x,130,18)*falloff(y,72,16)
-   return [x-.32*stroke-slide,y-stroke+.39*slide]
-  })))
  const typeFrames=Array.from({length:4},(_,i)=>typingFrame(47,76,80,94,(x,y)=>{
   const left=(i&1)*falloff(x,54,10)*falloff(y,86,8)
   const right=(i>>1)*falloff(x,61,11)*falloff(y,90,7)
   return [x,y+.94*Math.max(left,right)]
  }))
- const openX=174,hingeY=201
+ // Register each row of the perspective-drawn display to the same hinge.
+ // Doing this once avoids magnifying the sprite's stair steps when it folds.
+ const display=layer(actions,g=>{
+  const raw=layer(actions,a=>a.drawImage(actions,0,0))
+  const {data}=raw.getContext('2d').getImageData(0,0,actions.width,actions.height)
+  for(let y=163;y<=204;y++){
+   let l=20,r=65
+   while(l<r&&data[4*(y*actions.width+l)+3]<128)l++
+   while(r>l&&data[4*(y*actions.width+r)+3]<128)r--
+   if(y>=169){
+    const lit=x=>{
+     const k=4*(y*actions.width+x)
+     return data[k+2]>64&&data[k+2]-data[k]>28&&data[k+1]>34
+    }
+    while(l<r&&!lit(l))l++
+    while(r>l&&!lit(r))r--
+    // Register the original bezel and LCD independently, keeping their widths constant.
+    g.drawImage(actions,22,173,7,1,0,y-163,6,1)
+    g.drawImage(actions,l,y,r-l+1,1,6,y-163,55,1)
+    g.drawImage(actions,52,173,3,1,61,y-163,4,1)
+    continue
+   }
+   const inset=y<165?3:0
+   g.drawImage(actions,l,y,r-l+1,1,inset,y-163,65-inset*2,1)
+  }
+ })
+ const hingeY=200
  function notebook(q){
-  // When shut, draw ONLY the complete closed device, not the keyboard/lid
-  // under it. The two sprites share a fixed back corner and front edge.
-  if(q>=.91){c.drawImage(actions,148,201,68,21,188,198,74,22);return}
-  if(!q){c.drawImage(actions,20,162,84,59,openX,144,90,77);return}
+  if(q>=.86){c.drawImage(actions,148,201,68,21,188,198,74,22);return}
   c.drawImage(actions,34,205,70,16,189,200,75,21)
-  const a=q*1.72
+  const a=q*1.84
   c.save();c.translate(189,hingeY)
-  c.transform(1+.4*q,0,-.87*Math.sin(a),Math.cos(a),0,0)
-  c.drawImage(actions,20,162,46,44,-15,-57,49,58);c.restore()
+  c.transform(1,0,.20-.38*Math.sin(a),Math.cos(a),0,0)
+  c.drawImage(display,0,0,65,42,0,-42,65,42);c.restore()
  }
  function worklight(lit){
   c.drawImage(items,272,126,93,119,76,108,84,108)
@@ -177,7 +223,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   c.drawImage(actions,63,54,52,13,250,161,86,21)
   c.drawImage(actions,0,67,115,23,146,182,190,37)
   c.drawImage(actions,0,90,115,46,146,219,190,104)
-  const a=lid*1.72,armX=255,armY=170
+  const a=lid*1.84,armX=255,armY=170
   if(holding){
    // Hinge the sleeve at the elbow; the generated fingers and cup move as
    // a single unit. Both anchor points coincide with the complete sip frame.
@@ -198,8 +244,8 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   // As the lid flattens, transfer the fingertip from its raised outside
   // corner to the inset top of the case, then release the grip.
   const contact=ease((lid-.77)/.14)
-  const tx=mix(mix(228,cupX-19,grip),201+44*Math.sin(a)-17*contact,reach)
-  const ty=mix(mix(202+5*contact,cupY+6,grip)+6*Math.sin(grip*Math.PI),mix(hingeY-56*Math.cos(a),206,contact),reach)
+  const tx=mix(mix(228,cupX-19,grip),209+16*Math.sin(a),reach)
+  const ty=mix(mix(202+5*contact,cupY+6,grip)+6*Math.sin(grip*Math.PI),mix(hingeY-42*Math.cos(a),206,contact),reach)
   const dx=armX-tx,dy=armY-ty
   c.save();c.translate(armX,armY);c.rotate(Math.atan2(dy,dx))
   // Stretch the sleeve only: never stretch the fingers as they reach.
@@ -269,9 +315,15 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  }
  function turning(x,y,p){
   const right=p>=.5,dx=mix(-43,43,ease(p))
-  local(x,y,1.78,right,()=>c.drawImage(poses,156,2,63,121,-36,-119,63,121))
+  local(x,y,1.78,right,()=>{
+   // Remove the original fist before bringing the gripping arm across the body.
+   c.save();path([[-36,-119],[27,-119],[27,2],[-36,2],[-36,-56],[-10,-56],[-10,-76],[-36,-76]])
+   c.clip();c.drawImage(poses,156,2,63,121,-36,-119,63,121);c.restore()
+   const hand=-Math.abs(dx)/1.78
+   c.drawImage(poses,162,45,21,17,hand-6,-76,21,17)
+  })
   acoustic(x+dx,y-120,right?.05:-.05)
-  local(x+dx,y-120,1.78,right,()=>c.drawImage(poses,162,45,13,13,-6,-7,13,13))
+  local(x,y,1.78,right,()=>c.drawImage(poses,162,45,13,13,-Math.abs(dx)/1.78-6,-76,13,13))
  }
  function pickup(p,returning){
   shadow(stand,floor,31)
@@ -292,13 +344,16 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   if(q<.62){
    local(x,y,1.71,false,()=>c.drawImage(poses,29,133,78,116,-29,-113,78,116))
    const a=ease((q-.18)/.44)
-   acoustic(x+58,y-104,mix(.07,1.27,a),mix(166,134,a))
-   local(x,y,1.71,false,()=>c.drawImage(poses,86,184,18,15,28,-62,18,15))
+   acoustic(x+60,y-99+6*a,mix(.07,1.27,a),157)
+   local(x,y,1.71,false,()=>{
+    c.drawImage(poses,86,184,18,15,28,-62,18,15)
+    c.drawImage(poses,54,194,16,15,-4,-52,16,15)
+   })
    return
   }
   const down=ease((q-.62)/.38)
   const strum=(Math.sin(t*10)+.22*Math.sin(t*20))*(Math.cos(t*1.7)>.91?.28:1)
-  const pose=playFrames[Math.floor(t/2.2)%3][4+Math.round(strum*3.6*down)]
+  const pose=playFrames[4+Math.round(strum*3.6*down)]
   shadow(556,325,76)
   c.drawImage(pose,426,126,276,207)
  }
@@ -367,9 +422,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   c.drawImage(studio,0,0,W,H)
   outside(day,twilight,season,weather,t);poster();holiday(season,month,dayDate)
   worklight(lamp)
-  const working=name==='code'||name==='tea'&&!grip||ending&&!lid&&!reach||
-   !lid&&(name==='rise'&&p<.18||name==='seat'&&p>.82)
-  if(!working)notebook(lid)
+  notebook(lid)
   if(!sip)shadow(161,218,11)
   if(!holding)coffee(cupX,cupY,0)
   c.save();c.globalCompositeOperation='screen'
