@@ -139,7 +139,8 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  function resting(){shadow(guitarRest,332,29);acoustic(guitarRest,332,-.04,251)}
   // Match each generated pose to its support before changing elevation.
   function fox(name,p){
-   const pouf=[568,270],rug=[674,333],toe=[589,271],edge=[610,335]
+   // The sleeping and landing poses share the real cushion contact line.
+   const pouf=[552,286],rug=[674,333],toe=[591,284],edge=[610,335]
    const curled=[6,42,110,62],alert=[131,21,115,79]
    const sit=[18,18,91,92],stand=[126,18,110,91],crouch=[252,26,118,86]
    const stepA=[11,143,112,86],stepB=[135,143,105,86],stepC=[259,143,113,86]
