@@ -14,11 +14,14 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5H21M3 12H21M3 19H21"/></svg>
     </button>
     <div id="scene-controls" class="controls" role="group" aria-label="Управление комнатой" hidden>
+      <div class="scenarios lighting" role="group" aria-label="Освещение">
+        <button type="button" data-room-light="day" aria-pressed="false">День</button>
+        <button type="button" data-room-light="evening" aria-pressed="false">Ночь</button>
+        <button type="button" data-room-light="auto" aria-pressed="true">По часам</button>
+      </div>
       <div class="scenarios" role="group" aria-label="Сценарии">
         <button type="button" data-room-test="guitar" aria-pressed="false">Гитара</button>
-        <button type="button" data-room-test="day" aria-pressed="false">День</button>
         <button type="button" data-room-test="night" aria-pressed="false">Ночной уход</button>
-        <button type="button" data-room-test="auto" aria-pressed="true">По часам</button>
       </div>
       <div class="sound"><button data-track="lofi" aria-label="Lo-fi" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 3L22 1V17H20V19H15V17H13V14H15V12H19V6L10 8V20H8V22H3V20H1V17H3V15H7V3Z"/></svg><span>Lo-fi</span></button><input type="range" aria-label="Громкость музыки" value="45"></div>
       <div class="sound"><button data-track="fire" aria-label="Камин" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 1h3v3h3v4h2v3h2V8h2v10h-2v3h-4v2h-2v-6h-2v-3h-2v4H8v5H6v-2H4v-3H2v-7h2V8h2v4h2V6h2Z"/></svg><span>Камин</span></button><input type="range" aria-label="Громкость камина" value="55"></div>

@@ -20,18 +20,27 @@ if(v2){
 }
 const cards=gallery(sheet,reduced)
 const start=performance.now()
-let demo=null
+let demo=null,lighting=null
 const demoButtons=[...document.querySelectorAll('[data-room-test]')]
+const lightButtons=[...document.querySelectorAll('[data-room-light]')]
+function syncRoomControls(){
+ for(const button of demoButtons)button.setAttribute('aria-pressed',String(demo?.mode===button.dataset.roomTest))
+ for(const button of lightButtons)button.setAttribute('aria-pressed',String((lighting||'auto')===button.dataset.roomLight))
+}
 for(const button of demoButtons)button.addEventListener('click',()=>{
- const mode=button.dataset.roomTest
- demo=mode==='auto'?null:{mode,started:performance.now()}
- demoButtons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)))
- tick()
+ demo={mode:button.dataset.roomTest,started:performance.now()}
+ syncRoomControls();tick()
+})
+for(const button of lightButtons)button.addEventListener('click',()=>{
+ const next=button.dataset.roomLight
+ lighting=next==='auto'?null:next
+ if(next==='auto'||demo?.mode==='night')demo=null
+ syncRoomControls();tick()
 })
 function tick(){
  const now=performance.now()
  const t=reduced.matches?0:(now-start)/1000
- paint(t,demo&&{mode:demo.mode,elapsed:(now-demo.started)/1000});cards(t,now)
+ paint(t,demo||lighting?{mode:demo?.mode,lighting,elapsed:demo?(now-demo.started)/1000:0}:null);cards(t,now)
 }
 tick()
 setInterval(()=>{if(!document.hidden&&!reduced.matches)tick()},80)
@@ -58,7 +67,7 @@ function focusRoom(active){
 }
 toggle.onclick=()=>showControls(controls.hidden)
 expand.onclick=()=>focusRoom(!document.body.classList.contains('focus'))
-for(const button of demoButtons)button.addEventListener('click',()=>showControls(false,true))
+for(const button of [...demoButtons,...lightButtons])button.addEventListener('click',()=>showControls(false,true))
 const season=controls.querySelector('select')
 season.addEventListener('change',()=>{
  if(!season.matches(':focus-visible'))showControls(false,true)

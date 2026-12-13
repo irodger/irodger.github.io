@@ -1,9 +1,11 @@
 import {phase,roomTime,weatherAt,clock,query,seasons} from './room.js'
-const W=1086,H=362,desk=179,guitarRest=362,stand=guitarRest-75,returnStand=guitarRest+75,seat=558,floor=335
+const STANDING=1.13
+const W=1086,H=362,desk=179,guitarRest=362,stand=guitarRest-84,returnStand=guitarRest+84,seat=558,floor=335
 const clamp=n=>Math.max(0,Math.min(1,n)), mix=(a,b,t)=>a+(b-a)*clamp(t), ease=t=>clamp(t)**2*(3-2*clamp(t))
 const duration=list=>list.reduce((s,[,d])=>s+d,0)
-const go=[['rise',1.25],['toGuitar',1.55],['pickup',1.55],['carry',5.05],['sit',1.35]]
-const back=[['up',1.35],['carryBack',5.05],['drop',1.55],['toDesk',1.55],['seat',1.25]]
+const CARRY_OUT=3.45,CARRY_BACK=2.40
+const go=[['rise',1.25],['toGuitar',1.55],['pickup',1.55],['carry',CARRY_OUT],['sit',1.35]]
+const back=[['up',1.35],['carryBack',CARRY_BACK],['drop',1.55],['toDesk',1.55],['seat',1.25]]
 const leave=[['close',2.2],['rise',1.25],['exit',4.25]]
 const enter=[['enter',4.25],['seat',1.25],['open',1.6]]
 const guitar=[...go,['play',12],...back]
@@ -29,8 +31,8 @@ function scene(seconds,t,demo,still){
  const sip=(seconds+17)%83
  return !still&&sip>=0&&sip<4.1?['tea',sip/4.1]:['code',0]
 }
-const [studio,items,hound,logo,performance,workstation,facingDesk,seatAction,beanbag]=await Promise.all(
- ['clear-room.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','roman-seat.png','beanbag.png'].map(async file=>{
+const [studio,items,hound,logo,performance,workstation,facingDesk,seatAction,beanbag,guitarGait,standingGuitar,riseCels]=await Promise.all(
+ ['room-no-pouf.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','roman-seat.png','beanbag.png','guitar-gait.png','guitar-stand.png','rise.png'].map(async file=>{
   const img=new Image();img.src=new URL('./references/room-v2-'+file,import.meta.url)
   await img.decode();return img
  })
@@ -114,12 +116,16 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   return t<.24?0:t<.72?2:3
  }
  function worklight(lit){
-  c.drawImage(items,272,126,93,119,81,197,44,56)
-  if(!lit)return
-  c.save();c.globalCompositeOperation='screen'
-  path([[110,209],[121,202],[172,246],[100,247]]);c.clip();light(124,225,65,'#ffc980a0');c.restore()
-  shape([[109,211],[113,207],[122,204],[124,205],[119,209],[112,212]],'#ffdd94')
-  c.save();c.globalCompositeOperation='screen';light(120,215,34,'#ffa85c58');c.restore()
+  // Draw the shade and its beam in the same lamp-local coordinates.
+  c.save();c.translate(75,202);c.scale(39/93,50/119)
+  c.drawImage(items,272,126,93,119,0,0,93,119)
+  if(lit){
+   const lip=[[54,48],[63,41],[80,35],[87,34],[89,36],[81,43],[64,51],[56,52]]
+   c.save();c.globalCompositeOperation='screen'
+   path([[55,50],[88,35],[235,115],[71,115]]);c.clip();light(73,45,165,'#ffc980a0');c.restore()
+   shape(lip,'#ffdd94')
+  }
+  c.restore()
  }
  function workstationFrame(name,p,t,lid,tea){
   const rising=name==='rise'?p:name==='seat'?1-p:null
@@ -131,12 +137,11 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   return Math.floor(t*4)%4===2?1:0
  }
 
- // One acoustic, one set of contours, three grips.
- function acoustic(x,y,angle=0,pivot=157){
-  c.save();c.translate(Math.round(x),Math.round(y));c.rotate(angle)
-  c.scale(1.00,1.00);c.drawImage(workstation,160,0,60,138,-30,114-pivot,60,138);c.restore()
+ // The upright prop is generated from the same pickup cel as the carried instrument.
+ function resting(){
+  shadow(guitarRest,332,29)
+  c.drawImage(standingGuitar,guitarRest-29,184,58,148)
  }
- function resting(){shadow(guitarRest,332,29);acoustic(guitarRest,332,-.04,251)}
   // Match each generated pose to its support before changing elevation.
   function fox(name,p){
    // The sleeping and landing poses share the real cushion contact line.
@@ -166,7 +171,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
     return
    }
    if(name==='carry'){
-    const t=p*5.05
+    const t=p*CARRY_OUT
     if(t<.12)dog(pouf,items,alert)
     else if(t<.31)dog(pouf,hound,sit)
     else if(t<.60)walkDog(pouf,toe,(t-.31)/.29,true)
@@ -180,7 +185,8 @@ export function roomV2({plate,roman,world,atlas,reduced}){
     return
    }
    if(name==='carryBack'){
-    const t=p*5.05
+    const elapsed=p*CARRY_BACK
+    const t=elapsed<.34?elapsed*(2.55/.34):2.55+(elapsed-.34)*(2.5/(CARRY_BACK-.34))
     if(t<2.05)dog(rug,items,curled)
     else if(t<2.32)dog(rug,items,alert)
     else if(t<2.55)dog(rug,hound,stand)
@@ -199,7 +205,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   }
  // Full cels share one authored head/body scale. They are never cut or warped.
  function fullCel(n,x,y,left=false){
-  c.save();c.translate(Math.round(x),Math.round(y));if(left)c.scale(-1,1)
+  c.save();c.translate(Math.round(x),Math.round(y));c.scale(left?-STANDING:STANDING,STANDING)
   c.drawImage(performance,n%4*218,Math.floor(n/4)*218,218,218,-109,-214,218,218)
   c.restore()
  }
@@ -208,18 +214,34 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  // the planted shoe along with a continuously moving origin.
  function step(from,to,p,held){
   const dir=Math.sign(to-from),distance=Math.abs(to-from)
-  const steps=Math.max(1,Math.round(distance/45)),stride=distance/steps
+  const steps=Math.max(1,held?Math.floor(distance/47):Math.round(distance/45)),stride=distance/steps
   const i=Math.min(steps-1,Math.floor(p*steps)),u=clamp(p*steps-i)
   const base=held?4:0
   if(p<.025||p>.978){
    const x=p<.025?from:to
    shadow(x,floor,27);fullCel(base,x,floor,dir<0);return
   }
+  if(held){
+   const cel=(i%2)*4+Math.min(3,Math.floor(u*4))
+   const sole=[129,118,97,82,129,117,99,81][cel]
+   const x=from+dir*(stride*i+stride*.42+(109-sole)*STANDING)
+   shadow(x,floor,27)
+   c.save();c.translate(Math.round(x),floor);c.scale(dir<0?-STANDING:STANDING,STANDING)
+   c.drawImage(guitarGait,cel%4*218,Math.floor(cel/4)*218,218,218,-109,-214,218,218)
+   c.restore()
+   return
+  }
   const contact=(i%2===0?1:3)
   const point=from+dir*(stride*i+stride*.42)
-  const x=point-dir*(u<.51? (held?(contact===1?124:135):(contact===1?122:126))-109:95-109)
+  const x=point-dir*(u<.51?(contact===1?122:126)-109:95-109)*STANDING
   shadow(x,floor,27)
-  fullCel(base+(u<.51?contact:2),x,floor,dir<0)
+  fullCel(u<.51?contact:2,x,floor,dir<0)
+ }
+ function risingCel(p,left){
+  const n=p<.54?0:p<.72?1:2
+  c.save();c.translate(desk,floor);if(left)c.scale(-1,1)
+  c.drawImage(riseCels,n*224,0,224,240,-112,-237,224,240)
+  c.restore()
  }
  function pickup(p,returning){
   const x=returning?returnStand:stand;
@@ -229,7 +251,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   // finish in the direction of travel instead of turning back to the desk.
   if(p>=.68){fullCel(4,x,floor,returning);return}
   const i=p<.41?0:1,centre=[130,119][i]
-  fullCel(8+i,x+(returning?1:-1)*(109-centre),floor,!returning)
+  fullCel(8+i,x+(returning?1:-1)*(109-centre)*STANDING,floor,!returning)
  }
  function musician(t,q,returning){
   if(q<.13){fullCel(4,seat,floor,returning);return}
@@ -273,12 +295,14 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   if(!manual)select.value=String(Math.floor(month%12/3));
   const season=+select.value;
   if(chosen!==season){icon.innerHTML='<path fill="none" stroke="currentColor" stroke-width="2" d="'+seasonIcons[season]+'"/>';chosen=season;}
-  if(demo?.mode==='day'){hour=14;minute=0;seconds=14*3600;}
-  if(demo?.mode==='night'){hour=4;minute=0;seconds=4*3600+demo.elapsed;}
+  const lighting=demo?.mode==='night'?'leave':demo?.lighting
+  if(lighting==='day'){hour=14;minute=0;seconds=14*3600;}
+  if(lighting==='evening'){hour=23;minute=0;seconds=23*3600;}
+  if(lighting==='leave'){hour=4;minute=0;seconds=4*3600+demo.elapsed;}
 
   const [name,p]=scene(seconds,t,demo,reduced.matches)
   const hr=hour+minute/60,[rise,set]=[[9,16.3],[6,20.1],[4.5,22.3],[7.5,18.75]][season];
-  const day=hr>=rise&&hr<set, twilight=!day&&demo?.mode!=='night'&&(Math.abs(hr-rise)<.8||Math.abs(hr-set)<.8);
+  const day=hr>=rise&&hr<set, twilight=!day&&!lighting&&(Math.abs(hr-rise)<.8||Math.abs(hr-set)<.8);
   const weather=weatherAt({...parts,month,day:dayDate},hour,minute,season);
 
   const ending=name==='close'||name==='open'
@@ -287,10 +311,17 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const lid=ease((shut-.22)/.48)
   const lamp=!day&&name!=='absent'&&!(name==='exit'&&p>=.48)&&!(name==='enter'&&p<.52)
   const tea=name==='tea'?teaFrame(p):0
-  Object.assign(hero.dataset,{state:name,weather,light:day?'day':twilight?'twilight':'night',deskLight:lamp?'on':'off',test:demo?.mode||'auto',lid:lid===1?'closed':lid===0?'open':'moving'})
+  Object.assign(hero.dataset,{state:name,weather,light:day?'day':twilight?'twilight':'night',deskLight:lamp?'on':'off',test:demo?.mode||lighting||'auto',lid:lid===1?'closed':lid===0?'open':'moving'})
   c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H)
   c.drawImage(studio,0,0,W,H)
-  outside(day,twilight,season,weather,t);poster();holiday(season,month,dayDate)
+  outside(day,twilight,season,weather,t)
+  // Daylight spill belongs to the room, not a screen wash over every sprite.
+  if(day){
+   c.save();c.globalCompositeOperation='screen'
+   light(442,179,446,season===0?'#adcfff48':'#f9d38949');light(156,202,267,season===0?'#86accc25':'#fdc58b28')
+   c.restore()
+  }
+  poster();holiday(season,month,dayDate)
   const rising=name==='rise'?p:name==='seat'?1-p:null
   const furniture=workstationFrame(name,p,t,lid,tea)
   workstationCel(furniture)
@@ -304,7 +335,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
    // occlude him as he follows the wall on the far side of the desk.
    if(leavingBehindDesk)step(desk,-99,p,false)
    else if(walkBehindDesk)step(walkingToStand?desk:returnStand,walkingToStand?stand:desk,p,false)
-   else fullCel(0,desk,floor,lid>=.88||name==='seat')
+   else risingCel(rising,lid>=.88||name==='seat')
    const sx=furniture%4*224,scale=217/224
    const front=(x,y,w,h)=>c.drawImage(facingDesk,sx+x,224+y,w,h,71+x*scale,122+y*scale,w*scale,h*scale)
    if(lid<.88)front(74,90,78,43)
@@ -323,11 +354,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const occupied=name==='play'||name==='sit'&&p>=.13||name==='up'&&p<=.87
   if(!occupied)c.drawImage(beanbag,470,222)
   fox(name,p);actor(name,p,t,walkBehindDesk,standBehindDesk)
-  c.save()
-  if(day){
-   c.globalCompositeOperation='screen';light(442,179,446,season===0?'#adcfff48':'#f9d38949');light(156,202,267,season===0?'#86accc25':'#fdc58b28')
-  }else if(!lamp)box(0,0,W,H,'#0a0c235e')
-  c.restore()
+  if(!day&&!lamp)box(0,0,W,H,'#0a0c235e')
  }
 }
 

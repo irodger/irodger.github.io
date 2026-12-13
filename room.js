@@ -196,9 +196,10 @@ export function room(atlas,world,reducedMotion,{fox,guitar}){
   const now=new Date()
   const parts=Object.fromEntries(clock.formatToParts(now).map(({type,value})=>[type,+value]))
   let {hour,minute,seconds}=roomTime(parts,now)
-  if(demo?.mode==='day'){hour=14;minute=0;seconds=14*3600}
+  if(demo?.lighting==='day'){hour=14;minute=0;seconds=14*3600}
+  if(demo?.lighting==='evening'){hour=23;minute=0;seconds=23*3600}
   if(demo?.mode==='night'){hour=4;minute=0;seconds=4*3600+demo.elapsed}
-  if(demo?.mode==='guitar'){hour=1;minute=45;seconds=playStart+demo.elapsed}
+  if(demo?.mode==='guitar'&&!demo?.lighting){hour=1;minute=45;seconds=playStart+demo.elapsed}
   const month=+query.get('month')||parts.month
   const day=+query.get('day')||parts.day
   if(!select.options.length){
@@ -216,7 +217,7 @@ export function room(atlas,world,reducedMotion,{fox,guitar}){
   const reduced=reducedMotion.matches
   const [name,p]=demo?.mode==='guitar'?(reduced?['play',0]:phase(acts.guitar,demo.elapsed))
    :demo?.mode==='night'?(reduced?['absent',0]:demo.elapsed<7.5?phase(acts.leave,demo.elapsed):['absent',0])
-   :demo?.mode==='day'?['code',0]:activity(seconds,t,reduced)
+   :demo?.lighting?['code',0]:activity(seconds,t,reduced)
   const weather=weatherAt({...parts,month,day},hour,minute,season)
   const lightTime=hour+minute/60,[sunrise,sunset]=[[9,16.3],[6,20.1],[4.5,22.3],[7.5,18.75]][season]
   const daylight=lightTime>=sunrise&&lightTime<sunset
@@ -226,7 +227,7 @@ export function room(atlas,world,reducedMotion,{fox,guitar}){
   hero.dataset.light=daylight?'day':twilight?'twilight':'night'
   const off=name==='absent'||name==='enter'||(name==='exit'&&p>=.16)
   hero.dataset.deskLight=off||daylight?'off':'on'
-  hero.dataset.test=demo?.mode||'auto'
+  hero.dataset.test=demo?.mode||demo?.lighting||'auto'
   box(0,0,790,246,'#140c25')
   c.save();if(off)c.filter='brightness(42%) saturate(55%)'
   if(daylight)c.drawImage(deskDay,0,0)

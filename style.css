@@ -104,6 +104,7 @@ header{grid-template-columns:65% 35%;background:#241932}
 }
 .controls button,.controls label{font-size:15px;height:44px}
 .scenarios{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:12px;border-bottom:1px solid #49346b}
+.scenarios.lighting{grid-template-columns:repeat(3,minmax(0,1fr))}
 .scenarios button[aria-pressed=true]{border-color:#ad86eb}
 .sound{display:grid;grid-template-columns:calc(50% - 4px) 1fr;gap:12px}
 .sound input{width:100%;min-width:0;height:32px;margin:0;accent-color:#c599ff;cursor:pointer}
