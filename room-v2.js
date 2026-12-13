@@ -435,7 +435,9 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const furniture=workstationFrame(name,p,t,lid,tea)
   workstationCel(furniture)
   const walkingToStand=name==='toGuitar'
-  const walkingBackToDesk=name==='toDesk'
+  // Hand off depth in the open aisle, after his whole silhouette clears the pouf
+  // and before it can touch the desk. On either side there is only one actor draw.
+  const walkingBackToDesk=name==='toDesk'&&mix(returnStand,desk,p)<=376
   const leavingBehindDesk=name==='exit'
   const walkBehindDesk=walkingToStand||walkingBackToDesk||leavingBehindDesk
   const standBehindDesk=rising!==null&&rising>=.36
