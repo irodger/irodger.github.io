@@ -31,8 +31,8 @@ function scene(seconds,t,demo,still){
  const sip=(seconds+17)%83
  return !still&&sip>=0&&sip<4.1?['tea',sip/4.1]:['code',0]
 }
-const [studio,items,hound,logo,performance,workstation,facingDesk,seatAction,beanbag,guitarGait,standingGuitar,riseCels]=await Promise.all(
- ['room-no-pouf.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','roman-seat.png','beanbag.png','guitar-gait.png','guitar-stand.png','rise.png'].map(async file=>{
+const [studio,items,hound,logo,performance,workstation,facingDesk,seatAction,beanbag,guitarGait,standingGuitar,riseCels,teaCels]=await Promise.all(
+ ['room-no-pouf.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','roman-seat.png','beanbag.png','guitar-gait.png','guitar-stand.png','rise.png','tea-cels.png'].map(async file=>{
   const img=new Image();img.src=new URL('./references/room-v2-'+file,import.meta.url)
   await img.decode();return img
  })
@@ -109,10 +109,19 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  // Keep the perimeter, front fascia, drawer block and right leg on a
  // single reference cel. Only Roman, the laptop and the cup change poses.
  const deskSections=[[0,120,31,104],[174,120,50,104],[31,140,143,12],[31,152,43,72]]
- const deskCels=Array.from({length:8},(_,i)=>{
+ const deskCels=Array.from({length:12},(_,i)=>{
   const cel=document.createElement('canvas');cel.width=cel.height=224
   const g=cel.getContext('2d');g.imageSmoothingEnabled=false
-  g.drawImage(facingDesk,i%4*224,Math.floor(i/4)*224,224,224,0,0,224,224)
+  if(i<8)g.drawImage(facingDesk,i%4*224,Math.floor(i/4)*224,224,224,0,0,224,224)
+  else{
+   const source=(i%4)*224
+   g.drawImage(teaCels,source,0,224,224,0,0,224,224)
+   g.clearRect(26,0,149,140)
+   g.drawImage(teaCels,source+26,0,149,140,31,0,149,140)
+   // The open lid is fixed in the world while the new tea cels animate behind it.
+   g.save();g.beginPath();g.roundRect(76,88,75,51,3);g.clip()
+   g.drawImage(facingDesk,0,0,224,224,0,0,224,224);g.restore()
+  }
   for(const [x,y,w,h] of deskSections){
    g.clearRect(x,y,w,h)
    g.drawImage(facingDesk,x,y,w,h,x,y,w,h)
@@ -124,7 +133,25 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  }
  function teaFrame(p){
   const t=4.1*Math.min(p,1-p)
-  return t<.24?0:t<.72?2:3
+  return t<.16?0:t<.38?1:t<.64?2:t<.94?3:4
+ }
+ // The origin follows the rim of the mug in each authored pose.
+ function steam(t,tea,warmth){
+  const [x,y]=[[119,232],[126,232],[135,218],[161,199],[169,181]][tea]
+  c.save();c.lineWidth=1.2;c.lineCap='round'
+  for(let i=0;i<2;i++){
+   const age=(t*.58+i*.5)%1
+   const rise=age*17
+   c.strokeStyle='rgba(222,198,197,'+(.55*warmth*Math.sin(age*Math.PI))+')'
+   c.beginPath()
+   for(let j=0;j<5;j++){
+    const dx=Math.sin(age*7+j*.8+i)*1.6-age*3
+    const px=x+i*2+dx,py=y-2-rise-j*1.6
+    if(j)c.lineTo(px,py);else c.moveTo(px,py)
+   }
+   c.stroke()
+  }
+  c.restore()
  }
  function worklight(lit){
   // Draw the shade and its beam in the same lamp-local coordinates.
@@ -142,7 +169,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const rising=name==='rise'?p:name==='seat'?1-p:null
   const working=['code','tea','close','open'].includes(name)||rising!==null&&rising<.36
   if(!working)return lid>=.88?6:7
-  if(tea)return tea
+  if(tea)return 7+tea
   if(lid>=.88)return 5
   if(lid>.055)return 4
   return Math.floor(t*4)%4===2?1:0
@@ -156,15 +183,16 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   // Match each generated pose to its support before changing elevation.
   function fox(name,p){
    // The sleeping and landing poses share the real cushion contact line.
-   const pouf=[552,286],rug=[674,333],toe=[591,284],edge=[610,335]
-   const curled=[6,42,110,62],alert=[131,21,115,79]
-   const sit=[18,18,91,92],stand=[126,18,110,91],crouch=[252,26,118,86]
-   const stepA=[11,143,112,86],stepB=[135,143,105,86],stepC=[259,143,113,86]
+   const pouf=[552,286],rug=[674,335],toe=[591,284],edge=[610,335]
+   const curled=[6,42,110,62,59],alert=[131,21,115,79,78]
+   const sit=[18,18,91,92,88],stand=[126,18,110,91,87],crouch=[252,26,118,86,83]
+   const stepA=[11,143,112,86,84],stepB=[135,143,105,86,83],stepC=[259,143,113,86,83]
    function dog([x,y],sprite,frame,faceRight=false,air=false){
-    if(!air)shadow(x,y,30)
+    // Cushion art already has its own contact shading; the floor gets a shadow.
+    if(!air&&y>=310)shadow(x,y,frame===curled?32:25)
     local(x,y,.78,faceRight,()=>{
-     const [sx,sy,w,h]=frame
-     c.drawImage(sprite,sx,sy,w,h,-w/2,-h,w,h)
+     const [sx,sy,w,h,sole]=frame
+     c.drawImage(sprite,sx,sy,w,h,-w/2,-sole,w,h)
     })
    }
    function walkDog(from,to,u,right){
@@ -322,7 +350,10 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const lid=ease((shut-.22)/.48)
   const lamp=!day&&name!=='absent'&&!(name==='exit'&&p>=.48)&&!(name==='enter'&&p<.52)
   const tea=name==='tea'?teaFrame(p):0
-  Object.assign(hero.dataset,{state:name,weather,light:day?'day':twilight?'twilight':'night',deskLight:lamp?'on':'off',test:demo?.mode||lighting||'auto',lid:lid===1?'closed':lid===0?'open':'moving'})
+  // Heat fades on the room clock, not on page entry, and never survives departure.
+  const brewAge=seconds%1800
+  const warmth=(name==='code'||name==='tea')?clamp((240-brewAge)/175):0
+  Object.assign(hero.dataset,{state:name,weather,light:day?'day':twilight?'twilight':'night',deskLight:lamp?'on':'off',teaSteam:warmth>0?'on':'off',test:demo?.mode||lighting||'auto',lid:lid===1?'closed':lid===0?'open':'moving'})
   c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H)
   c.drawImage(studio,0,0,W,H)
   outside(day,twilight,season,weather,t)
@@ -356,6 +387,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
    front(184,149,30,74)
   }
   worklight(lamp)
+  if(warmth>0)steam(reduced.matches ? .86 : t,tea,warmth)
   c.drawImage(workstation,222,0,57,41,guitarRest-33,298,66,39)
 
   c.save();c.globalCompositeOperation='screen'
