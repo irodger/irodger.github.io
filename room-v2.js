@@ -29,8 +29,8 @@ function scene(seconds,t,demo,still){
  const sip=(seconds+17)%83
  return !still&&sip>=0&&sip<4.1?['tea',sip/4.1]:['code',0]
 }
-const [studio,items,poses,walk,hound,logo,strings,actions,workstation]=await Promise.all(
- ['studio.png','props.png','poses.png','walk.png','hound.png','nefors.svg','strings.png','actions.png','workstation.png'].map(async file=>{
+const [studio,items,poses,walk,hound,logo,strings,workstation,deskArt]=await Promise.all(
+ ['studio.png','props.png','poses.png','walk.png','hound.png','nefors.svg','strings.png','workstation.png','desk-actions.png'].map(async file=>{
   const img=new Image();img.src=new URL('./references/room-v2-'+file,import.meta.url)
   await img.decode();return img
  })
@@ -131,62 +131,40 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   g.drawImage(player,0,0);g.translate(57,73);g.rotate((i-4)*.036)
   g.drawImage(forearm,-57,-73)
  }))
- // The desk actor and the two laptop parts are registered in room coordinates.
- const headBorder=[[38,0],[138,0],[141,58],[112,61],[105,70],[99,79],[88,85],[76,77],[59,72],[56,54],[38,44]]
- const seatedHead=layer(workstation,g=>{
-  clipSprite(g,headBorder);g.drawImage(workstation,0,0,158,230,0,0,158,230)
- })
- const atKeys=layer(workstation,g=>{
-  g.drawImage(workstation,0,0,158,230,0,0,158,230)
-  g.globalCompositeOperation='destination-out'
-  g.drawImage(seatedHead,0,0)
- })
- // Keep both wrists attached to their sleeves in every typing frame.
- // The motion is a one-pixel flex of the fingertips inside the original sprite.
- const typing=Array.from({length:4},(_,i)=>layer(workstation,g=>{
-  const source=atKeys.getContext('2d').getImageData(0,0,158,230)
-  const frame=g.createImageData(158,230)
+ // The workstation uses complete registered frames: hands, neck, torso
+ // and chair are drawn together. Only the small typing motion bends fingers.
+ const typing=Array.from({length:4},(_,i)=>layer(deskArt,g=>{
+  g.drawImage(deskArt,0,0,158,230,0,0,158,230)
+  if(!i)return
+  const source=g.getImageData(0,0,158,230),frame=g.createImageData(158,230)
   const pixels=new Uint32Array(source.data.buffer),out=new Uint32Array(frame.data.buffer)
   out.set(pixels)
-  for(let y=107;y<129;y++)for(let x=0;x<29;x++){
-   const far=(i&1)&&x<15&&y<119?ease(1-Math.abs(x-5)/10)*ease(1-Math.abs(y-114)/6):0
-   const near=(i&2)&&x>=12&&y>=116?ease(1-Math.abs(x-19)/10)*ease(1-Math.abs(y-123)/7):0
+  for(let y=112;y<135;y++)for(let x=11;x<31;x++){
+   const far=(i&1)&&x<24&&y<126?ease(1-Math.abs(x-17)/8)*ease(1-Math.abs(y-120)/6):0
+   const near=(i&2)&&x>=20&&y>=119?ease(1-Math.abs(x-26)/7)*ease(1-Math.abs(y-128)/7):0
    out[x+y*158]=pixels[x+(y+Math.round(Math.max(far,near)))*158]
   }
   g.putImageData(frame,0,0)
  }))
- // Set the hinge across the direction of his gaze. The tray projects
- // rightward toward both hands instead of opening straight at the camera.
- const hingeY=206,lidX=175
- const lidBack=layer(workstation,g=>{
-  g.drawImage(workstation,160,146,91,49,0,0,91,49)
-  g.globalCompositeOperation='source-atop';g.fillStyle='#32243d';g.fillRect(2,2,68,43)
+ function teaFrame(p){
+  const t=4.1*Math.min(p,1-p)
+  return t<.24?0:t<.46?1:t<.66?2:3
+ }
+ const lidBack=layer(deskArt,g=>{
+  g.drawImage(deskArt,520,230,94,64,0,0,94,64)
+  g.globalCompositeOperation='source-atop';g.fillStyle='#32243d';g.fillRect(0,0,94,64)
  })
  function notebook(q){
-  c.save();c.translate(lidX,hingeY)
-  c.transform(.774,-.059,.936,1,0,0)
-  if(q>=.86){
-   c.drawImage(actions,148,201,68,21,-4,-9,91,29)
-   c.restore();return
-  }
-  c.drawImage(workstation,160,216,91,28,-3,-8,91,28)
-  c.restore()
-  const a=q*1.73,u=Math.sin(a),slope=-.79*u,down=Math.cos(a)-.36*u
-  c.save();c.translate(lidX,hingeY)
-  c.transform((45+8*slope)/69,(-12+8*down)/69,slope,down,0,0)
-  c.drawImage(workstation,160,146,91,49,-2,-45,91,49)
+  const x=167,y=161
+  if(q<.025){c.drawImage(deskArt,320,230,94,64,x,y,94,64);return}
+  if(q>=.88){c.drawImage(deskArt,320,297,81,23,x+13,y+41,81,23);return}
+  c.drawImage(deskArt,420,230,94,64,x,y,94,64)
+  const a=q*1.72,u=Math.sin(a),slope=-.86*u,down=Math.max(-.11,Math.cos(a)-.24*u)
+  c.save();c.translate(x+14,y+56)
+  c.transform((33+14*slope)/33,(-14+14*down)/33,slope,down,0,0)
+  c.drawImage(deskArt,520,230,94,64,-14,-56,94,64)
   c.globalAlpha=ease((q-.38)/.43)
-  c.drawImage(lidBack,0,0,91,49,-2,-45,91,49)
-  c.restore()
- }
- const reachingArm=[[0,101],[61,101],[70,111],[72,120],[62,131],[14,132],[0,127]];
- const workingTorso=layer(workstation,g=>{
-  g.drawImage(atKeys,0,0);g.globalCompositeOperation='destination-out';clipSprite(g,reachingArm);g.drawImage(atKeys,0,0)
- });
- function workPose(t,reach=false,lean=-.27){
-  c.save();c.translate(189,92)
-  c.drawImage(reach?workingTorso:typing[[0,1,0,2,3,2,0,1][Math.floor(t*9)%8]],0,0)
-  c.translate(91,74);c.rotate(lean);c.drawImage(seatedHead,-91,-74)
+  c.drawImage(lidBack,0,0,94,64,-14,-56,94,64)
   c.restore()
  }
  function worklight(lit){
@@ -201,43 +179,16 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   c.save();c.translate(x-10,y);c.rotate(angle);c.scale(-1,1)
   c.drawImage(items,153,165,79,71,-23,-13,27,24);c.restore()
  }
- function seated(sip,reach,t){
-  if(!grip&&!reach&&!lid){workPose(t);return}
-  workPose(t,true,mix(-.27,-.11,sip))
-  // Keep the seated silhouette on its anchors as the generated sleeve and
-  // hand follow the lid or cup; never switch to a different chair or head.
-  const a=lid*1.72,armX=275,armY=192
-  if(holding){
-   // Hinge the sleeve at the elbow; the generated fingers and cup move as
-   // a single unit. Both anchor points coincide with the complete sip frame.
-   const elbowX=mix(236,245,sip),elbowY=mix(212,191,sip)
-   const sleeve=(x,y,u,v)=>{
-    c.save();c.translate(x,y);c.rotate(Math.atan2(y-v,x-u))
-    const len=Math.hypot(u-x,v-y)
-    c.drawImage(actions,37,54,28,13,-len-3,-10,len+6,21);c.restore()
-   }
-   sleeve(armX+1,armY,elbowX,elbowY)
-   sleeve(elbowX,elbowY,cupX-14,cupY+8)
-   c.save();c.translate(cupX,cupY);c.rotate(-.23*(1-sip))
-   c.scale(1.65,1.62);c.translate(-172,-51)
-   path([[157,43],[172,43],[178,45],[180,48],[178,55],[178,60],[157,60]])
-   c.clip();c.drawImage(actions,0,0);c.restore()
+ function seated(name,p,t,lid,tea){
+  if(tea){c.drawImage(deskArt,158*tea,0,158,230,189,92,158,230);return}
+  const move=name==='close'?p:name==='open'?1-p:0
+  if(lid>=.88||move>.10){
+   const raised=lid<.64
+   c.drawImage(deskArt,raised?0:158,230,158,230,189,92,158,230)
    return
   }
-  // As the lid flattens, transfer the fingertip from its raised outside
-  // corner to the inset top of the case, then release the grip.
-  const contact=ease((lid-.77)/.14)
-  const tx=mix(mix(230,cupX-17,grip),219+30*Math.sin(a),reach)
-  const ty=mix(mix(210,cupY+6,grip)+6*Math.sin(grip*Math.PI),mix(hingeY-12-40*Math.cos(a)+14*Math.sin(a),210,contact),reach)
-  const dx=armX-tx,dy=armY-ty
-  c.save();c.translate(armX,armY);c.rotate(Math.atan2(dy,dx))
-  // Stretch the sleeve only: never stretch the fingers as they reach.
-  const length=Math.hypot(dx,dy),hand=Math.min(length*.6,29)
-  c.drawImage(actions,29,54,37,13,-length+hand-1,-10,length-hand+5,21)
-  c.drawImage(actions,14,54,15,13,-length,-10,hand,21)
-  c.restore()
+  c.drawImage(typing[[0,1,0,2,3,2,0,1][Math.floor(t*9)%8]],189,92)
  }
- let holding=false,grip=0,cupX=0,cupY=0,lid=0
 
  // One acoustic, one set of contours, three grips.
  function acoustic(x,y,angle=0,pivot=157){
@@ -376,13 +327,13 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   shadow(556,325,76)
   c.drawImage(pose,426,126,276,207)
  }
- function actor(name,p,t,sip,reach){
+ function actor(name,p,t,lid,tea){
   const rising=name==='rise'?p:name==='seat'?1-p:null
   const atDesk=['code','tea','close','open'].includes(name)||rising!==null&&rising<.18
   if(!['pickup','carry','sit','play','up','carryBack','drop'].includes(name))resting()
   const chair=289+54*(atDesk?0:rising===null?1:ease((rising-.18)/.72))
   shadow(chair,323,45)
-  if(atDesk){seated(sip,reach,t);return}
+  if(atDesk){seated(name,p,t,lid,tea);return}
   local(chair,323,1.64,false,()=>c.drawImage(roman,0,0,118,132,-59,-130,118,132))
   if(name==='absent')return
   if(rising!==null){
@@ -427,14 +378,9 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const ending=name==='close'||name==='open'
   const closed=name==='absent'||name==='enter'||name==='exit'||name==='rise'&&(demo?.mode==='night'||query.get('act')==='leave'||!demo&&hour===4)||name==='seat'&&(query.get('act')==='return'||!demo&&hour===11&&minute===0&&seconds<39600+duration(enter))
   const shut=ending?(name==='close'?p:1-p):closed?1:0
-  lid=ease((shut-.22)/.48)
+  const lid=ease((shut-.22)/.48)
   const lamp=!day&&name!=='absent'&&!(name==='exit'&&p>=.48)&&!(name==='enter'&&p<.52)
-  const reach=ending?ease(shut/.22)*ease((.84-shut)/.15):0
-  const sip=name==='tea'?ease((Math.min(p,1-p)-.13)/.30):0
-  grip=name==='tea'?ease(Math.min(p,1-p)/.13):0
-  holding=grip>.925
-  cupX=161+78*sip
-  cupY=208-52*Math.sin(sip*1.57)
+  const tea=name==='tea'?teaFrame(p):0
   Object.assign(hero.dataset,{state:name,weather,light:day?'day':twilight?'twilight':'night',deskLight:lamp?'on':'off',test:demo?.mode||'auto',lid:lid===1?'closed':lid===0?'open':'moving'})
   c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H)
   c.drawImage(studio,0,0,W,H)
@@ -442,13 +388,16 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   worklight(lamp)
   c.drawImage(workstation,222,0,57,41,53,298,66,39)
   notebook(lid)
-  if(!sip)shadow(161,218,11)
-  if(!holding)coffee(cupX,cupY,0)
+
   c.save();c.globalCompositeOperation='screen'
   light(693,267,106,'rgba(255,87,20,'+(.35+.07*Math.sin(t*8))+')')
   const fx=[943,992,1045,1097][Math.floor(t*8)%4]
   c.drawImage(atlas,fx,282,42,58,669,224,43,59);c.restore()
-   fox(name,p);actor(name,p,t,sip,reach)
+   const seatedAtDesk=['code','tea','close','open'].includes(name)||name==='rise'&&p<.18||name==='seat'&&p>.82
+  const mug=()=>{shadow(250,223,10);coffee(250,213,0)}
+  if(!tea&&!seatedAtDesk)mug()
+  fox(name,p);actor(name,p,t,lid,tea)
+  if(!tea&&seatedAtDesk)mug()
   c.save()
   if(day){
    c.globalCompositeOperation='screen';light(442,179,446,season===0?'#adcfff79':'#f9d38977');light(156,202,267,season===0?'#86accc40':'#fdc58b47')
