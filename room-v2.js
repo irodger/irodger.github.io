@@ -29,8 +29,8 @@ function scene(seconds,t,demo,still){
  const sip=(seconds+17)%83
  return !still&&sip>=0&&sip<4.1?['tea',sip/4.1]:['code',0]
 }
-const [studio,items,poses,walk,hound,logo]=await Promise.all(
- ['studio.png','props.png','poses.png','walk.png','hound.png','nefors.svg'].map(async file=>{
+const [studio,items,poses,walk,hound,logo,keys,strings,actions]=await Promise.all(
+ ['studio.png','props.png','poses.png','walk.png','hound.png','nefors.svg','keys.png','strings.png','actions.png'].map(async file=>{
   const img=new Image();img.src=new URL('./references/room-v2-'+file,import.meta.url)
   await img.decode();return img
  })
@@ -50,13 +50,21 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  function light(x,y,r,color){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');box(x-r,y-r,r*2,r*2,g);}
  const skyline=document.createElement('canvas');skyline.width=188;skyline.height=69;
  const skyLayer=skyline.getContext('2d');skyLayer.imageSmoothingEnabled=false;
- skyLayer.drawImage(world,592,153,79,111,0,0,94,69);
- skyLayer.drawImage(world,700,153,155,111,94,0,94,69);
+ // The concept drawing has a second plant baked into its lower left pane.
+ skyLayer.drawImage(world,594,156,78,64,0,0,94,69);
+ skyLayer.drawImage(world,700,132,155,116,94,0,94,69);
  skyLayer.globalCompositeOperation='destination-in';
  const edge=skyLayer.createLinearGradient(0,0,0,69);edge.addColorStop(0,'transparent');edge.addColorStop(.28,'#fff');edge.addColorStop(1,'#fff');
  skyLayer.fillStyle=edge;skyLayer.fillRect(0,0,188,69);
- const leftPane=[[350,40],[438,40],[438,188],[393,188],[393,172],[382,163],[371,165],[359,172],[358,188],[350,188]];
- const rightPane=[[459,39],[556,39],[556,190],[459,190]];
+ // Only the studio glass is saturated blue. Keep leaf, pot and outline pixels
+ // at native resolution, then composite them in front of ALL sky and weather.
+ const plant=document.createElement('canvas');plant.width=26;plant.height=18;
+ const leaf=plant.getContext('2d');leaf.drawImage(studio,-236,-107);
+ const matte=leaf.getImageData(0,0,26,18);
+ for(let i=0;i<matte.data.length;i+=4)if(matte.data[i+2]>62)matte.data[i+3]=0
+ leaf.putImageData(matte,0,0)
+ const leftPane=[[350,40],[440,40],[440,189],[350,189]];
+ const rightPane=[[460,39],[556,39],[556,189],[460,189]];
  function outside(day,twilight,season,weather,t){
   for(const [j,p] of [leftPane,rightPane].entries()){
    c.save();path(p);c.clip();
@@ -67,11 +75,11 @@ export function roomV2({plate,roman,world,atlas,reduced}){
    if(!day&&!twilight)for(let i=0;i<38;i++)box(350+(i*43)%207,42+(i*19)%72,1+(i%7===0),1,'#cabdfa8e');
    if(j===1&&weather!=='rain'&&!twilight){
     const y=day?(season===0?102:season===2?64:80):69,rad=day&&season===0?6:9;
-    light(515,y,21,day?'#fff5b480':'#bfd9ff70');
+    c.save();c.globalCompositeOperation='screen';light(515,y,21,day?'#fff5b480':'#bfd9ff70');c.restore()
     c.fillStyle=day?'#fff0c8':'#e0e0fc';c.beginPath();c.arc(515,y,rad,0,Math.PI*2);c.fill();
    }
    c.globalAlpha=day?.58:twilight?.77:.92;
-   c.drawImage(skyline,j*94,0,94,69,j?461:350,122,94,69);
+   c.drawImage(skyline,j*94,0,94,69,j?460:350,122,j?96:90,69);
    c.globalAlpha=1;
    if(weather!=='clear')for(let i=0;i<46;i++){
     const snow=weather==='snow',x=348+(i*53+t*(snow?2+(i%3):16))%210,y=41+(i*17+t*(snow?10+(i%7):108))%147;
@@ -80,6 +88,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
    }
    c.restore();
   }
+  c.drawImage(plant,356,161,39,28)
  }
 
  const print=document.createElement('canvas');print.width=66;print.height=14
@@ -95,26 +104,48 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  function local(x,y,s,flip,fn){
   c.save();c.translate(Math.round(x),Math.round(y));c.scale(flip?-s:s,s);fn();c.restore()
  }
- // Project the generated lid about its hinge independently from the keyboard.
- function notebook(q,t){
-  c.save();c.translate(171,208);c.scale(1.78,1.78)
-  c.save();path([[0,-1],[44,-2],[56,4],[55,6],[9,7],[0,1]]);c.clip();c.drawImage(plate,-136,-138);c.restore()
-  c.save()
-  const a=q*1.78
-  c.transform(1,0,-.32*Math.sin(a)+.14*(1-Math.cos(a)),Math.cos(a),0,0)
-  path([[0,0],[-6,-33],[-5,-35],[37,-36],[39,-34],[45,-2],[44,0]])
-  c.clip();c.drawImage(plate,-136,-138)
-  if(q<.6){
-   path([[-3,-32],[36,-33],[42,-5],[2,-4]]);c.clip()
-   box(-6,-35,54,38,q>.26?'#130f26':'#192851')
-   if(q<.26)for(let i=0;i<6;i++)box(2+i%3*2,-29+i*4,7+(i*7+(i===5?Math.floor(t*4):0))%20,1,i%3===0?'#cf94b8':'#7fa6cd')
+ // Use whole, co-designed poses; small deformations move fingers but do not
+ // separate a wrist from its sleeve or paint over any instrument edges.
+ function variants(image){
+  const w=image.width,h=image.height,source=document.createElement('canvas')
+  source.width=w;source.height=h
+  const read=source.getContext('2d');read.drawImage(image,0,0)
+  const data=read.getImageData(0,0,w,h),src=new Uint32Array(data.data.buffer)
+  return (l,top,r,b,sample)=>{
+   const frame=document.createElement('canvas');frame.width=w;frame.height=h
+   const dest=frame.getContext('2d'),out=dest.createImageData(w,h),pixels=new Uint32Array(out.data.buffer)
+   pixels.set(src)
+   for(let y=top;y<b;y++)for(let x=l;x<r;x++){
+    const [u,v]=sample(x,y)
+    pixels[x+w*y]=src[Math.round(u)+w*Math.round(v)]
+   }
+   dest.putImageData(out,0,0);return frame
   }
-  c.restore()
-  if(q>.89){
-   shape([[0,-1],[44,-2],[56,4],[10,6]],'#35243e');shape([[1,-1],[44,-2],[54,3],[10,4]],'#67415c')
-   shape([[22,1],[29,1],[31,2],[24,2]],'#ad7281')
-  }
-  c.restore()
+ }
+ const musicianFrame=variants(strings),typingFrame=variants(keys)
+ const falloff=(x,center,width)=>ease(1-Math.abs(x-center)/width)
+ const playFrames=Array.from({length:3},(_,chord)=>Array.from({length:9},(_,i)=>
+  musicianFrame(48,49,149,106,(x,y)=>{
+   const stroke=(i-4)*falloff(x,80,31)*falloff(y,83,21)
+   const slide=(chord-1)*2*falloff(x,130,18)*falloff(y,72,16)
+   return [x-.32*stroke-slide,y-stroke+.39*slide]
+  })))
+ const typeFrames=Array.from({length:4},(_,i)=>typingFrame(47,76,80,94,(x,y)=>{
+  const left=(i&1)*falloff(x,54,10)*falloff(y,86,8)
+  const right=(i>>1)*falloff(x,61,11)*falloff(y,90,7)
+  return [x,y+.94*Math.max(left,right)]
+ }))
+ const openX=174,hingeY=201
+ function notebook(q){
+  // When shut, draw ONLY the complete closed device, not the keyboard/lid
+  // under it. The two sprites share a fixed back corner and front edge.
+  if(q>=.91){c.drawImage(actions,148,201,68,21,188,198,74,22);return}
+  if(!q){c.drawImage(actions,20,162,84,59,openX,144,90,77);return}
+  c.drawImage(actions,34,205,70,16,189,200,75,21)
+  const a=q*1.72
+  c.save();c.translate(189,hingeY)
+  c.transform(1+.4*q,0,-.87*Math.sin(a),Math.cos(a),0,0)
+  c.drawImage(actions,20,162,46,44,-15,-57,49,58);c.restore()
  }
  function worklight(lit){
   c.drawImage(items,272,126,93,119,76,108,84,108)
@@ -125,33 +156,59 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   c.save();c.globalCompositeOperation='screen';light(141,154,56,'#ffa85c66');c.restore()
  }
  function coffee(x,y,angle){
-  c.save();c.translate(x,y);c.rotate(angle)
+  c.save();c.translate(x-10,y);c.rotate(angle);c.scale(-1,1)
   c.drawImage(items,153,165,79,71,-23,-13,27,24);c.restore()
  }
  function seated(sip,reach,t){
-  local(268,323,1.64,false,()=>{
-   c.translate(-175,-130)
-   // Back hand stays on the keys; only the nearer arm reaches for cup or lid.
-   const arm=[[138,62],[156,62],[159,63],[167,63],[167,78],[165,79],[138,79]]
-   c.save();c.beginPath();c.rect(118,0,118,132);c.moveTo(...arm[0]);for(const [x,y] of arm)c.lineTo(x,y)
-   c.closePath();c.clip('evenodd');c.drawImage(roman,118,0,118,132,118,0,118,132);c.restore()
-   const active=grip||reach
-   c.save();c.translate(181,71);c.rotate(.175+(active?0:Math.sin(t*12)*.024));c.translate(-181,-71)
-   path([[137,62],[161,62],[171,65],[176,71],[166,71],[164,67],[153,67],[148,76],[137,76]])
-   c.clip();c.drawImage(roman,0,0);c.restore()
-   // Fingertip targets, measured in stage coordinates. Move the elbow with the reach.
-   const a=lid*1.78
-   const x=mix(mix(229,cupX-2,grip),236+20*Math.sin(a)-9*(1-Math.cos(a)),reach)
-   const y=mix(mix(215+(active?0:Math.sin(t*14)*1.6),cupY-4,grip),208-62*Math.cos(a),reach)
-   const ex=181-7*grip*(1-sip)-5*reach,ey=71-10*sip-reach*17*(1-lid)
-   const dx=ex-(175+(x-268)/1.64),dy=ey-(130+(y-323)/1.64)
-   c.save();c.translate(ex,ey);c.rotate(Math.atan2(dy,dx)+.09)
-   c.scale(Math.hypot(dx,dy)/32,1);c.translate(-181,-71)
-   path([[148,72],[154,67],[164,67],[171,68],[183,68],[183,78],[164,80],[148,80]])
-   c.clip();c.drawImage(roman,0,0);c.restore()
-  })
+  if(!grip&&!reach&&!lid){
+   const f=typeFrames[[0,1,3,2,0,2,1,0][Math.floor(t*8)%8]]
+   c.drawImage(f,0,0,160,100,135,69,244,152)
+   c.drawImage(f,0,100,160,48,135,221,244,102)
+   return
+  }
+  // Alternate pose: forearm and palm pivot as one from the shoulder. The
+  // keyboard is separate only when his hands are no longer resting on it.
+  if(sip>.96){
+   c.drawImage(actions,116,0,115,90,146,73,190,146)
+   c.drawImage(actions,116,90,115,46,146,219,190,104)
+   return
+  }
+  c.drawImage(actions,0,0,115,54,146,73,190,88)
+  c.drawImage(actions,63,54,52,13,250,161,86,21)
+  c.drawImage(actions,0,67,115,23,146,182,190,37)
+  c.drawImage(actions,0,90,115,46,146,219,190,104)
+  const a=lid*1.72,armX=255,armY=170
+  if(holding){
+   // Hinge the sleeve at the elbow; the generated fingers and cup move as
+   // a single unit. Both anchor points coincide with the complete sip frame.
+   const elbowX=mix(199,226,sip),elbowY=mix(204,184,sip)
+   const sleeve=(x,y,u,v)=>{
+    c.save();c.translate(x,y);c.rotate(Math.atan2(y-v,x-u))
+    const len=Math.hypot(u-x,v-y)
+    c.drawImage(actions,37,54,28,13,-len-3,-10,len+6,21);c.restore()
+   }
+   sleeve(armX+1,armY,elbowX,elbowY)
+   sleeve(elbowX,elbowY,cupX-14,cupY+8)
+   c.save();c.translate(cupX,cupY);c.rotate(-.23*(1-sip))
+   c.scale(1.65,1.62);c.translate(-172,-51)
+   path([[157,43],[172,43],[178,45],[180,48],[178,55],[178,60],[157,60]])
+   c.clip();c.drawImage(actions,0,0);c.restore()
+   return
+  }
+  // As the lid flattens, transfer the fingertip from its raised outside
+  // corner to the inset top of the case, then release the grip.
+  const contact=ease((lid-.77)/.14)
+  const tx=mix(mix(228,cupX-19,grip),201+44*Math.sin(a)-17*contact,reach)
+  const ty=mix(mix(202+5*contact,cupY+6,grip)+6*Math.sin(grip*Math.PI),mix(hingeY-56*Math.cos(a),206,contact),reach)
+  const dx=armX-tx,dy=armY-ty
+  c.save();c.translate(armX,armY);c.rotate(Math.atan2(dy,dx))
+  // Stretch the sleeve only: never stretch the fingers as they reach.
+  const length=Math.hypot(dx,dy),hand=Math.min(length*.6,29)
+  c.drawImage(actions,29,54,37,13,-length+hand-1,-10,length-hand+5,21)
+  c.drawImage(actions,14,54,15,13,-length,-10,hand,21)
+  c.restore()
  }
- let grip=0,cupX=0,cupY=0,lid=0
+ let holding=false,grip=0,cupX=0,cupY=0,lid=0
 
  // One acoustic, one set of contours, three grips.
  function acoustic(x,y,angle=0,pivot=157){
@@ -239,19 +296,11 @@ export function roomV2({plate,roman,world,atlas,reduced}){
    local(x,y,1.71,false,()=>c.drawImage(poses,86,184,18,15,28,-62,18,15))
    return
   }
-  const down=ease((q-.62)/.38),x0=x-3,y0=y-3
+  const down=ease((q-.62)/.38)
   const strum=(Math.sin(t*10)+.22*Math.sin(t*20))*(Math.cos(t*1.7)>.91?.28:1)
-  local(x0,y0,1.61,false,()=>c.drawImage(poses,136,133,96,115,-37,-112,96,115))
-  acoustic(x0-8,y0-77,1.27+.014*Math.sin(t*3)*down,200)
-  local(x0,y0,1.61,false,()=>{
-   c.translate(-25,-51);c.rotate(.27*strum*down);c.translate(25,51)
-   path([[-34,-55],[-23,-59],[-11,-54],[-5,-54],[4,-50],[6,-43],[-4,-39],[-20,-41],[-33,-45]])
-   c.clip();c.drawImage(poses,-173,-245)
-  })
-  local(x0,y0,1.61,false,()=>{
-   const chord=(Math.floor(t/2.2)%3)*-2
-   c.drawImage(poses,212,176,17,17,39+chord,-69-chord*.25,17,17)
-  })
+  const pose=playFrames[Math.floor(t/2.2)%3][4+Math.round(strum*3.6*down)]
+  shadow(556,325,76)
+  c.drawImage(pose,426,126,276,207)
  }
  function actor(name,p,t,sip,reach){
   const rising=name==='rise'?p:name==='seat'?1-p:null
@@ -310,14 +359,19 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const reach=ending?ease(shut/.22)*ease((.84-shut)/.15):0
   const sip=name==='tea'?ease((Math.min(p,1-p)-.13)/.30):0
   grip=name==='tea'?ease(Math.min(p,1-p)/.13):0
-  cupX=203+57*sip
-  cupY=217-37*Math.sin(sip*1.46)
+  holding=grip>.925
+  cupX=161+78*sip
+  cupY=208-52*Math.sin(sip*1.57)
   Object.assign(hero.dataset,{state:name,weather,light:day?'day':twilight?'twilight':'night',deskLight:lamp?'on':'off',test:demo?.mode||'auto',lid:lid===1?'closed':lid===0?'open':'moving'})
   c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H)
   c.drawImage(studio,0,0,W,H)
   outside(day,twilight,season,weather,t);poster();holiday(season,month,dayDate)
-  worklight(lamp);notebook(lid,t)
-  coffee(cupX,cupY,sip*.28)
+  worklight(lamp)
+  const working=name==='code'||name==='tea'&&!grip||ending&&!lid&&!reach||
+   !lid&&(name==='rise'&&p<.18||name==='seat'&&p>.82)
+  if(!working)notebook(lid)
+  if(!sip)shadow(161,218,11)
+  if(!holding)coffee(cupX,cupY,0)
   c.save();c.globalCompositeOperation='screen'
   light(693,267,106,'rgba(255,87,20,'+(.35+.07*Math.sin(t*8))+')')
   const fx=[943,992,1045,1097][Math.floor(t*8)%4]
@@ -330,3 +384,4 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   c.restore()
  }
 }
+
