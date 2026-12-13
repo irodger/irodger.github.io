@@ -295,16 +295,22 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   workstationCel(furniture)
   const walkingToStand=name==='toGuitar'&&mix(desk,stand,p)<263
   const walkingBackToDesk=name==='toDesk'&&mix(returnStand,desk,p)<263
-  const walkBehindDesk=walkingToStand||walkingBackToDesk
-  const standBehindDesk=rising!==null&&rising>=.36&&(lid<.88||rising<.74)
+  const leavingBehindDesk=name==='exit'
+  const walkBehindDesk=walkingToStand||walkingBackToDesk||leavingBehindDesk
+  const standBehindDesk=rising!==null&&rising>=.36
   if(standBehindDesk||walkBehindDesk){
-   // While still at the workstation, the tabletop remains in front of Roman.
-   if(walkBehindDesk)step(walkingToStand?desk:returnStand,walkingToStand?stand:desk,p,false)
+   // The chair is behind the walker; the authored tabletop and supports
+   // occlude him as he follows the wall on the far side of the desk.
+   if(leavingBehindDesk)step(desk,-99,p,false)
+   else if(walkBehindDesk)step(walkingToStand?desk:returnStand,walkingToStand?stand:desk,p,false)
    else fullCel(0,desk,floor,lid>=.88||name==='seat')
    const sx=furniture%4*224,scale=217/224
    const front=(x,y,w,h)=>c.drawImage(facingDesk,sx+x,224+y,w,h,71+x*scale,122+y*scale,w*scale,h*scale)
    if(lid<.88)front(74,90,78,43)
+   front(29,107,39,22)
    front(9,124,206,25)
+   front(10,149,64,74)
+   front(184,149,30,74)
   }
   worklight(lamp)
   c.drawImage(workstation,222,0,57,41,guitarRest-33,298,66,39)
