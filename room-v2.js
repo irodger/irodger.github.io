@@ -1,5 +1,5 @@
 import {phase,roomTime,weatherAt,clock,query,seasons} from './room.js'
-const W=1086,H=362,desk=179,stand=154,seat=558,floor=335
+const W=1086,H=362,desk=179,guitarRest=362,stand=guitarRest-75,returnStand=guitarRest+75,seat=558,floor=335
 const clamp=n=>Math.max(0,Math.min(1,n)), mix=(a,b,t)=>a+(b-a)*clamp(t), ease=t=>clamp(t)**2*(3-2*clamp(t))
 const duration=list=>list.reduce((s,[,d])=>s+d,0)
 const go=[['rise',1.25],['toGuitar',1.55],['pickup',1.55],['carry',5.05],['sit',1.35]]
@@ -136,7 +136,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   c.save();c.translate(Math.round(x),Math.round(y));c.rotate(angle)
   c.scale(1.00,1.00);c.drawImage(workstation,160,0,60,138,-30,114-pivot,60,138);c.restore()
  }
- function resting(){shadow(86,332,29);acoustic(83,332,-.04,251)}
+ function resting(){shadow(guitarRest,332,29);acoustic(guitarRest,332,-.04,251)}
   // Match each generated pose to its support before changing elevation.
   function fox(name,p){
    const pouf=[568,270],rug=[674,333],toe=[589,271],edge=[610,335]
@@ -221,11 +221,14 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   fullCel(base+(u<.51?contact:2),x,floor,dir<0)
  }
  function pickup(p,returning){
-  shadow(stand,floor,27)
-  if(p<.11){resting();fullCel(0,stand,floor,true);return}
-  const i=returning?Math.min(1,Math.floor((p-.11)*3)):Math.min(3,Math.floor((p-.11)*4.65))
-  const centre=[130,119,112,109][i]
-  fullCel(8+i,stand+109-centre,floor)
+  const x=returning?returnStand:stand;
+  shadow(x,floor,27)
+  if(p<.11){resting();fullCel(0,x,floor,returning);return}
+  // Reach across the same instrument from each side of its stand, then
+  // finish in the direction of travel instead of turning back to the desk.
+  if(p>=.68){fullCel(4,x,floor,returning);return}
+  const i=p<.41?0:1,centre=[130,119][i]
+  fullCel(8+i,x+(returning?1:-1)*(109-centre),floor,!returning)
  }
  function musician(t,q,returning){
   if(q<.13){fullCel(4,seat,floor,returning);return}
@@ -238,18 +241,18 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const frame=q<.99?13:beat[Math.floor(t*11)%beat.length]
   c.drawImage(performance,frame%4*218,3*218,218,218,445,121,218,218)
  }
- function actor(name,p,t){
+ function actor(name,p,t,walkBehindDesk,standBehindDesk){
   const rising=name==='rise'?p:name==='seat'?1-p:null
   if(!['pickup','carry','sit','play','up','carryBack','drop'].includes(name))resting()
   if(name==='absent'||['code','tea','close','open'].includes(name))return
   if(rising!==null){
-   if(rising>=.74)fullCel(0,desk,floor,true)
+   if(rising>=.74&&!standBehindDesk)fullCel(0,desk,floor,true)
    return
   }
   if(name==='pickup'||name==='drop'){pickup(name==='drop'?1-p:p,name==='drop');return}
   if(name==='play'||name==='sit'||name==='up'){musician(t,name==='play'?1:name==='sit'?p:1-p,name==='up');return}
-  const routes={toGuitar:[desk,stand],carry:[stand,seat],carryBack:[seat,stand],toDesk:[stand,desk],exit:[desk,-99],enter:[-99,desk]}
-  if(routes[name]){
+  const routes={toGuitar:[desk,stand],carry:[stand,seat],carryBack:[seat,returnStand],toDesk:[returnStand,desk],exit:[desk,-99],enter:[-99,desk]}
+  if(routes[name]&&!walkBehindDesk){
    const [a,b]=routes[name]
    step(a,b,p,name==='carry'||name==='carryBack')
   }
@@ -290,16 +293,21 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const rising=name==='rise'?p:name==='seat'?1-p:null
   const furniture=workstationFrame(name,p,t,lid,tea)
   workstationCel(furniture)
-  if(rising!==null&&rising>=.36&&rising<.74){
-   // During the rise the chair is behind Roman; the tabletop is in front.
-   fullCel(0,desk,floor,true)
+  const walkingToStand=name==='toGuitar'&&mix(desk,stand,p)<263
+  const walkingBackToDesk=name==='toDesk'&&mix(returnStand,desk,p)<263
+  const walkBehindDesk=walkingToStand||walkingBackToDesk
+  const standBehindDesk=rising!==null&&rising>=.36&&(lid<.88||rising<.74)
+  if(standBehindDesk||walkBehindDesk){
+   // While still at the workstation, the tabletop remains in front of Roman.
+   if(walkBehindDesk)step(walkingToStand?desk:returnStand,walkingToStand?stand:desk,p,false)
+   else fullCel(0,desk,floor,lid>=.88||name==='seat')
    const sx=furniture%4*224,scale=217/224
    const front=(x,y,w,h)=>c.drawImage(facingDesk,sx+x,224+y,w,h,71+x*scale,122+y*scale,w*scale,h*scale)
    if(lid<.88)front(74,90,78,43)
    front(9,124,206,25)
   }
   worklight(lamp)
-  c.drawImage(workstation,222,0,57,41,53,298,66,39)
+  c.drawImage(workstation,222,0,57,41,guitarRest-33,298,66,39)
 
   c.save();c.globalCompositeOperation='screen'
   light(693,267,106,'rgba(255,87,20,'+(.35+.07*Math.sin(t*8))+')')
@@ -307,7 +315,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   c.drawImage(atlas,fx,282,42,58,669,224,43,59);c.restore()
   const occupied=name==='play'||name==='sit'&&p>=.13||name==='up'&&p<=.87
   if(!occupied)c.drawImage(beanbag,470,222)
-  fox(name,p);actor(name,p,t)
+  fox(name,p);actor(name,p,t,walkBehindDesk,standBehindDesk)
   c.save()
   if(day){
    c.globalCompositeOperation='screen';light(442,179,446,season===0?'#adcfff48':'#f9d38949');light(156,202,267,season===0?'#86accc25':'#fdc58b28')
