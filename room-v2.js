@@ -1,5 +1,6 @@
 import {phase,roomTime,weatherAt,clock,query,seasons} from './room.js'
 const STANDING=1.13
+const MUG_RIMS=[[62, 111], [62, 111], [71, 96], [96, 75], [102, 65]]
 const W=1086,H=362,desk=179,guitarRest=405,stand=guitarRest-84,returnStand=guitarRest+84,seat=558,floor=335
 const clamp=n=>Math.max(0,Math.min(1,n)), mix=(a,b,t)=>a+(b-a)*clamp(t), ease=t=>clamp(t)**2*(3-2*clamp(t))
 const duration=list=>list.reduce((s,[,d])=>s+d,0)
@@ -31,8 +32,8 @@ function scene(seconds,t,demo,still){
  const sip=(seconds+17)%83
  return !still&&sip>=0&&sip<4.1?['tea',sip/4.1]:['code',0]
 }
-const [studio,items,hound,logo,performance,workstation,facingDesk,beanbag,guitarMaster,guitarWalk,riseCels,teaCels,switchCels]=await Promise.all(
- ['room-no-pouf.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','beanbag.png','guitar-master.png','guitar-master-walk.png','rise.png','tea-cels.png','lamp-switch.png'].map(async file=>{
+const [studio,items,hound,logo,performance,workstation,facingDesk,beanbag,guitarMaster,guitarWalk,riseCels,mugCels,tableTop,switchCels]=await Promise.all(
+ ['room-no-pouf.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','beanbag.png','guitar-master.png','guitar-master-walk.png','rise.png','mug-action.png','table-top.png','lamp-switch.png'].map(async file=>{
   const img=new Image();img.src=new URL('./references/room-v2-'+file,import.meta.url)
   await img.decode();return img
  })
@@ -106,19 +107,28 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  function local(x,y,s,flip,fn){
   c.save();c.translate(Math.round(x),Math.round(y));c.scale(flip?-s:s,s);fn();c.restore()
  }
- // Keep the perimeter, front fascia, drawer block and right leg on a
- // single reference cel. Only Roman, the laptop and the cup change poses.
+ // The parked mug is an independent prop. The generated mug action
+ // contains no furniture; the table and laptop are registered once.
+ const deskScale=217/224, deskX=71, deskY=122
  const deskSections=[[0,120,31,104],[174,120,50,104],[31,140,143,12],[31,152,43,72]]
  const deskCels=Array.from({length:12},(_,i)=>{
   const cel=document.createElement('canvas');cel.width=cel.height=224
   const g=cel.getContext('2d');g.imageSmoothingEnabled=false
-  if(i<8)g.drawImage(facingDesk,i%4*224,Math.floor(i/4)*224,224,224,0,0,224,224)
-  else{
-   const source=(i%4)*224
-   g.drawImage(teaCels,source,0,224,224,0,0,224,224)
-   g.clearRect(26,0,149,140)
-   g.drawImage(teaCels,source+26,0,149,140,31,0,149,140)
-   // The open lid is fixed in the world while the new tea cels animate behind it.
+  const f=i<8?i:7
+  g.drawImage(facingDesk,f%4*224,Math.floor(f/4)*224,224,224,0,0,224,224)
+  g.save();g.globalCompositeOperation='destination-out'
+  g.drawImage(facingDesk,2*224+32,224+106,34,19,32,106,34,19);g.restore()
+  g.clearRect(32,125,38,14)
+  g.drawImage(tableTop,0,0,34,13,32,125,38,13)
+  g.drawImage(tableTop,0,12,34,1,32,138,38,1)
+  if(i>=8){
+   const n=i-7
+   // Beneath the unmoving table, use the same shoes and chair as coding.
+   g.clearRect(0,149,224,75)
+   g.drawImage(facingDesk,0,149,224,75,0,149,224,75)
+   g.save();g.beginPath();g.rect(0,0,224,113);g.rect(0,113,72,111);g.rect(76,113,148,111);g.clip()
+   g.drawImage(mugCels,n*224,0,224,224,0,0,224,224)
+   g.restore()
    g.save();g.beginPath();g.roundRect(76,88,75,51,3);g.clip()
    g.drawImage(facingDesk,0,0,224,224,0,0,224,224);g.restore()
   }
@@ -129,7 +139,10 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   return cel
  })
  function workstationCel(i){
-  c.drawImage(deskCels[i],71,122,217,217)
+  c.drawImage(deskCels[i],deskX,deskY,217,217)
+ }
+ function parkedMug(){
+  c.drawImage(mugCels,0,0,224,224,deskX,deskY,217,217)
  }
  function teaFrame(p){
   const t=4.1*Math.min(p,1-p)
@@ -137,7 +150,8 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  }
  // The origin follows the rim of the mug in each authored pose.
  function steam(t,tea,warmth){
-  const [x,y]=[[119,232],[126,232],[135,218],[161,199],[169,181]][tea]
+  const [mx,my]=MUG_RIMS[tea]
+  const x=deskX+mx*deskScale,y=deskY+my*deskScale
   c.save();c.lineWidth=1.2;c.lineCap='round'
   for(let i=0;i<2;i++){
    const age=(t*.58+i*.5)%1
@@ -172,7 +186,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   if(tea)return 7+tea
   if(lid>=.88)return 5
   if(lid>.055)return 4
-  return Math.floor(t*4)%4===2?1:0
+  return 0
  }
 
  // One sheet supplies all the instrument poses, including the parked prop.
@@ -288,15 +302,17 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  function deskRouteGround(x){
   return floor-11*ease((x-desk)/43)*(1-ease((x-278)/(stand-278)))
  }
- const farFloor=floor-11
+ const farFloor=floor-5
  function risingCel(p,left,y=floor){
   const n=p<.54?0:p<.72?1:2
+  if(y<floor)shadow(desk-6,y,25)
   c.save();c.translate(desk,Math.round(y));if(left)c.scale(-1,1)
   c.drawImage(riseCels,n*224,0,224,240,-112,-237,224,240)
   c.restore()
  }
  function switchCel(p){
   const n=p<.28?0:p<.66?1:2
+  shadow(desk-7,farFloor,25)
   c.drawImage(switchCels,n*256,0,256,240,desk-112,farFloor-237,256,240)
  }
  function pickup(p,returning){
@@ -361,9 +377,9 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const lid=ease((shut-.22)/.48)
   const lamp=!day&&name!=='absent'&&name!=='exit'&&!(name==='switch'&&p>=.28)&&!(name==='enter'&&p<.52)
   const tea=name==='tea'?teaFrame(p):0
-  // Heat fades on the room clock, not on page entry, and never survives departure.
+  // Show steam while the desk is in use, never in the empty room.
   const brewAge=seconds%1800
-  const warmth=(name==='code'||name==='tea')?clamp((240-brewAge)/175):0
+  const warmth=name==='tea'?1:name==='code'?.42+.58*clamp((240-brewAge)/175):0
   Object.assign(hero.dataset,{state:name,weather,light:day?'day':twilight?'twilight':'night',deskLight:lamp?'on':'off',teaSteam:warmth>0?'on':'off',test:demo?.mode||lighting||'auto',lid:lid===1?'closed':lid===0?'open':'moving'})
   c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H)
   c.drawImage(studio,0,0,W,H)
@@ -398,6 +414,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
    front(10,149,64,74)
    front(184,149,30,74)
   }
+  if(!tea)parkedMug()
   worklight(lamp)
   if(warmth>0)steam(reduced.matches ? .86 : t,tea,warmth)
   c.drawImage(workstation,222,0,57,41,guitarRest-33,298,66,39)
