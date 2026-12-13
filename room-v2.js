@@ -1,5 +1,5 @@
 import {phase,roomTime,weatherAt,clock,query,seasons} from './room.js'
-import {activitySlot,walkAt,walkOutSeconds} from './room-timetable.js'
+import {activitySlot,walkAt,walkOutSeconds,walkInSeconds} from './room-timetable.js'
 import {guitarMaterials} from './room-guitar-materials.js'
 const STANDING=1.13
 const MUG_RIMS=[[62, 111], [62, 111], [71, 96], [96, 75], [102, 65]]
@@ -14,7 +14,14 @@ const enter=[['enter',4.25],['seat',1.25],['open',1.6]]
 const guitar=[...go,['play',12],...back]
 const toWindow=[['rise',1.25],['windowOut',2.45],['windowTurn',.58]]
 const fromWindow=[['windowUnturn',.58],['windowBack',2.45],['seat',1.25]]
-const vacationOut=[...leave.slice(0,3),['exit',walkOutSeconds-4.17]]
+const vacationOut=[...leave.slice(0,3),['exit',walkOutSeconds-duration(leave.slice(0,3))]]
+const windowDemo=[...toWindow,['windowLook',7],...fromWindow]
+const walkDemoReturn=walkOutSeconds+6
+function walkDemoAt(elapsed){
+ if(elapsed<walkOutSeconds)return {type:'out',elapsed}
+ if(elapsed<walkDemoReturn)return {type:'away',elapsed}
+ return {type:'in',elapsed:elapsed-walkDemoReturn}
+}
 const windowStates=['windowOut','windowTurn','windowLook','windowUnturn','windowBack']
 const awayAt=seconds=>seconds>=14400&&seconds<39600
 const guitarDuration=duration(guitar)
@@ -25,6 +32,12 @@ function scene(seconds,t,demo,still,party,slot){
  const requested=query.get('act')
  if(demo?.mode==='night')return still||demo.elapsed>=duration(leave)?['absent',0]:phase(leave,demo.elapsed)
  if(demo?.mode==='guitar')return still?['play',0]:phase(guitar,demo.elapsed)
+ if(demo?.mode==='window')return still?['windowLook',0]:phase(windowDemo,demo.elapsed)
+ if(demo?.mode==='walk'){
+  if(party.type==='out')return still?['absent',0]:phase(vacationOut,party.elapsed)
+  if(party.type==='away')return ['absent',0]
+  return still?['code',0]:phase(enter,party.elapsed)
+ }
  if(!demo?.mode){
   if(requested==='absent')return ['absent',0]
   if(Object.hasOwn(demos,requested)){
@@ -472,7 +485,7 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
   const now=new Date(),parts=timeParts(now);
   let {hour,minute,seconds}=roomTime(parts,now);
   const scheduleTime=seconds
-  let party=!demo?.mode&&!query.get('act')?walkAt(scheduleTime):null
+  let party=demo?.mode==='walk'?walkDemoAt(demo.elapsed):!demo?.mode&&!query.get('act')?walkAt(scheduleTime):null
   const interval=activitySlot(scheduleTime)
   const away=awayAt(scheduleTime)||party?.type==='out'||party?.type==='away'
   const month=+query.get('month')||parts.month,dayDate=+query.get('day')||parts.day;
@@ -533,7 +546,7 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
     }
    }
   }
-  targetAvailable=!away&&started===null&&windowExit===null&&['code','tea','enter','open','seat',...windowStates].includes(name)
+  targetAvailable=!away&&!['window','walk','night'].includes(demo?.mode)&&started===null&&windowExit===null&&['code','tea','enter','open','seat',...windowStates].includes(name)
   onGuitarTarget?.(targetAvailable?[guitarRest-34,floor-161,69,161]:null)
   const hr=hour+minute/60,[rise,set]=[[9,16.3],[6,20.1],[4.5,22.3],[7.5,18.75]][season];
   const day=hr>=rise&&hr<set, twilight=!day&&!lighting&&(Math.abs(hr-rise)<.8||Math.abs(hr-set)<.8);
@@ -613,6 +626,7 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
   return true
  }
  render.cancelGuitar=()=>{requestPending=false;started=null;windowExit=null}
+ render.demoDuration=mode=>mode==='window'?duration(windowDemo):mode==='walk'?walkDemoReturn+walkInSeconds:Infinity
  return render
 }
 

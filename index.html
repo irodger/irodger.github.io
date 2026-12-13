@@ -24,6 +24,8 @@
         <button type="button" data-room-light="auto" aria-pressed="true">По часам</button>
       </div>
       <div class="scenarios departure-scenario" role="group" aria-label="Сценарии">
+        <button type="button" data-room-test="window" data-room-v2 aria-pressed="false" hidden>К окну</button>
+        <button type="button" data-room-test="walk" data-room-v2 aria-pressed="false" hidden>Прогулка с Фоксом</button>
         <button type="button" data-room-test="night" aria-pressed="false">Ночной уход</button>
       </div>
       <div class="sound"><button data-track="lofi" aria-label="Lo-fi" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 3L22 1V17H20V19H15V17H13V14H15V12H19V6L10 8V20H8V22H3V20H1V17H3V15H7V3Z"/></svg><span>Lo-fi</span></button><input type="range" aria-label="Громкость музыки" value="45"></div>
@@ -73,6 +75,6 @@
     </ul>
   </div>
 </dialog>
-<script type="module" src="app.js?v=room-routine"></script>
+<script type="module" src="app.js?v=room-demos"></script>
 </body></html>
 

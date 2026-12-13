@@ -7,7 +7,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const load=async name=>{const img=new Image();img.src='./references/'+name+'.png';await img.decode();return img}
 const [sheet,world,atlas,assets]=await Promise.all([
  load('01-site-concept'),load('02-expanded-world'),load('03-asset-atlas-concept'),
- v2?Promise.all([import('./room-v2.js?v=room-routine'),load('room-v2-plate'),load('room-v2-roman')])
+ v2?Promise.all([import('./room-v2.js?v=room-demos'),load('room-v2-plate'),load('room-v2-roman')])
    :Promise.all([load('fox-generated'),load('guitar-generated')])
 ])
 let paint,foxFrame,guitarTarget
@@ -28,6 +28,7 @@ const start=performance.now()
 let demo=null,lighting=null
 const demoButtons=[...document.querySelectorAll('[data-room-test]')]
 const lightButtons=[...document.querySelectorAll('[data-room-light]')]
+if(v2)for(const button of demoButtons)if(button.hasAttribute('data-room-v2'))button.hidden=false
 function syncRoomControls(){
  for(const button of demoButtons)button.setAttribute('aria-pressed',String(demo?.mode===button.dataset.roomTest))
  for(const button of lightButtons)button.setAttribute('aria-pressed',String((lighting||'auto')===button.dataset.roomLight))
@@ -46,6 +47,10 @@ for(const button of lightButtons)button.addEventListener('click',()=>{
 function tick(){
  const now=performance.now()
  const t=reduced.matches?0:(now-start)/1000
+ if(demo&&now-demo.started>=(paint.demoDuration?.(demo.mode)??Infinity)*1000){
+  demo=null
+  syncRoomControls()
+ }
  paint(t,demo||lighting?{mode:demo?.mode,lighting,elapsed:demo?(now-demo.started)/1000:0}:null);cards(t,now)
 }
 tick()
