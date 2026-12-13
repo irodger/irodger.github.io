@@ -29,8 +29,8 @@ function scene(seconds,t,demo,still){
  const sip=(seconds+17)%83
  return !still&&sip>=0&&sip<4.1?['tea',sip/4.1]:['code',0]
 }
-const [studio,items,poses,walk,hound,logo,keys,strings,actions]=await Promise.all(
- ['studio.png','props.png','poses.png','walk.png','hound.png','nefors.svg','keys.png','strings.png','actions.png'].map(async file=>{
+const [studio,items,poses,walk,hound,logo,strings,actions,workstation]=await Promise.all(
+ ['studio.png','props.png','poses.png','walk.png','hound.png','nefors.svg','strings.png','actions.png','workstation.png'].map(async file=>{
   const img=new Image();img.src=new URL('./references/room-v2-'+file,import.meta.url)
   await img.decode();return img
  })
@@ -121,7 +121,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   g.drawImage(strings,0,0)
   g.clearRect(138,47,30,27)
   g.save();g.translate(92,82);g.rotate(1.23);g.scale(.79,.81)
-  g.drawImage(items,35,114,65,138,-33,-87,65,138);g.restore()
+  g.drawImage(workstation,160,0,60,138,-30,-87,60,138);g.restore()
   g.save();clipSprite(g,[[48,66],[60,60],[70,69],[72,73],[57,79],[48,79]])
   g.drawImage(strings,0,0);g.restore()
   clipSprite(g,[[124,73],[129,65],[132,65],[137,69],[137,75],[132,82],[126,82]])
@@ -131,67 +131,49 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   g.drawImage(player,0,0);g.translate(57,73);g.rotate((i-4)*.036)
   g.drawImage(forearm,-57,-73)
  }))
- const typist=layer(keys,g=>{
-  clipSprite(g,[[0,0],[160,0],[160,148],[0,148],[0,98],[80,98],[80,93],[57,93],[57,89],[50,89],[50,84],[55,78],[68,78],[68,49],[0,49]])
-  g.drawImage(keys,0,0)
+ // The desk actor and the two laptop parts are registered in room coordinates.
+ const headBorder=[[38,0],[138,0],[141,58],[112,61],[105,70],[99,79],[88,85],[76,77],[59,72],[56,54],[38,44]]
+ const seatedHead=layer(workstation,g=>{
+  clipSprite(g,headBorder);g.drawImage(workstation,0,0,158,230,0,0,158,230)
  })
- function variants(image){
-  const w=image.width,h=image.height,source=document.createElement('canvas')
-  source.width=w;source.height=h
-  const read=source.getContext('2d');read.drawImage(image,0,0)
-  const data=read.getImageData(0,0,w,h),src=new Uint32Array(data.data.buffer)
-  return (l,top,r,b,sample)=>{
-   const frame=document.createElement('canvas');frame.width=w;frame.height=h
-   const dest=frame.getContext('2d'),out=dest.createImageData(w,h),pixels=new Uint32Array(out.data.buffer)
-   pixels.set(src)
-   for(let y=top;y<b;y++)for(let x=l;x<r;x++){
-    const [u,v]=sample(x,y)
-    pixels[x+w*y]=src[Math.round(u)+w*Math.round(v)]
-   }
-   dest.putImageData(out,0,0);return frame
-  }
- }
- const typingFrame=variants(typist)
- const falloff=(x,center,width)=>ease(1-Math.abs(x-center)/width)
- const typeFrames=Array.from({length:4},(_,i)=>typingFrame(47,76,80,94,(x,y)=>{
-  const left=(i&1)*falloff(x,54,10)*falloff(y,86,8)
-  const right=(i>>1)*falloff(x,61,11)*falloff(y,90,7)
-  return [x,y+.94*Math.max(left,right)]
- }))
- // Register each row of the perspective-drawn display to the same hinge.
- // Doing this once avoids magnifying the sprite's stair steps when it folds.
- const display=layer(actions,g=>{
-  const raw=layer(actions,a=>a.drawImage(actions,0,0))
-  const {data}=raw.getContext('2d').getImageData(0,0,actions.width,actions.height)
-  for(let y=163;y<=204;y++){
-   let l=20,r=65
-   while(l<r&&data[4*(y*actions.width+l)+3]<128)l++
-   while(r>l&&data[4*(y*actions.width+r)+3]<128)r--
-   if(y>=169){
-    const lit=x=>{
-     const k=4*(y*actions.width+x)
-     return data[k+2]>64&&data[k+2]-data[k]>28&&data[k+1]>34
-    }
-    while(l<r&&!lit(l))l++
-    while(r>l&&!lit(r))r--
-    // Register the original bezel and LCD independently, keeping their widths constant.
-    g.drawImage(actions,22,173,7,1,0,y-163,6,1)
-    g.drawImage(actions,l,y,r-l+1,1,6,y-163,55,1)
-    g.drawImage(actions,52,173,3,1,61,y-163,4,1)
-    continue
-   }
-   const inset=y<165?3:0
-   g.drawImage(actions,l,y,r-l+1,1,inset,y-163,65-inset*2,1)
-  }
+ const atKeys=layer(workstation,g=>{
+  g.drawImage(workstation,0,0,158,230,0,0,158,230)
+  g.globalCompositeOperation='destination-out'
+  g.drawImage(seatedHead,0,0)
+ })
+ const palms=[[0,105],[38,103],[41,110],[49,121],[41,130],[14,132],[0,123]]
+ const keyboardHands=layer(workstation,g=>{
+  clipSprite(g,palms);g.drawImage(atKeys,0,0)
+ })
+ const withoutHands=layer(workstation,g=>{
+  g.drawImage(atKeys,0,0);g.globalCompositeOperation='destination-out';g.drawImage(keyboardHands,0,0)
  })
  const hingeY=200
  function notebook(q){
-  if(q>=.86){c.drawImage(actions,148,201,68,21,188,198,74,22);return}
-  c.drawImage(actions,34,205,70,16,189,200,75,21)
-  const a=q*1.84
-  c.save();c.translate(189,hingeY)
-  c.transform(1,0,.20-.38*Math.sin(a),Math.cos(a),0,0)
-  c.drawImage(display,0,0,65,42,0,-42,65,42);c.restore()
+  const x=175,y=154
+  if(q>=.86){
+   c.drawImage(actions,148,201,68,21,x+1,y+45,89,23)
+   return
+  }
+  c.drawImage(workstation,160,216,91,28,x,y+37,91,28)
+  c.save()
+  c.translate(x+4,y+45)
+  // Rotate around the hinge line, which is slightly diagonal in this view.
+  const a=q*1.72,k=Math.cos(a),r=.11,d=Math.sin(a)*.35
+  c.transform(1,0,-d,k,0,0);c.transform(1,0,r*(1-k),1,0,0)
+  c.drawImage(workstation,160,146,91,49,-4,-45,91,49)
+  c.restore()
+ }
+ const reachingArm=[[0,101],[61,101],[70,111],[72,120],[62,131],[14,132],[0,127]];
+ const workingTorso=layer(workstation,g=>{
+  g.drawImage(atKeys,0,0);g.globalCompositeOperation='destination-out';clipSprite(g,reachingArm);g.drawImage(atKeys,0,0)
+ });
+ function workPose(t,reach=false,lean=-.27){
+  c.save();c.translate(189,92)
+  c.drawImage(reach?workingTorso:withoutHands,0,0)
+  if(!reach)c.drawImage(keyboardHands,0,Math.floor(t*9)%4===2?1:0)
+  c.translate(91,74);c.rotate(lean);c.drawImage(seatedHead,-91,-74)
+  c.restore()
  }
  function worklight(lit){
   c.drawImage(items,272,126,93,119,76,108,84,108)
@@ -205,37 +187,16 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   c.save();c.translate(x-10,y);c.rotate(angle);c.scale(-1,1)
   c.drawImage(items,153,165,79,71,-23,-13,27,24);c.restore()
  }
- // Restore the actual desk lip between the leg and torso layers, not a patch over the laptop.
- function deskLip(){
-  c.save();path([[183,221],[287,221],[287,227],[275,231],[183,232]]);c.clip()
-  c.drawImage(studio,0,0,W,H);c.restore()
- }
  function seated(sip,reach,t){
-  if(!grip&&!reach&&!lid){
-   const f=typeFrames[[0,1,3,2,0,2,1,0][Math.floor(t*8)%8]]
-   c.drawImage(f,0,100,160,48,135,221,244,102)
-   deskLip()
-   c.drawImage(f,0,0,160,100,135,69,244,152)
-   return
-  }
-  // Alternate pose: forearm and palm pivot as one from the shoulder. The
-  // keyboard is separate only when his hands are no longer resting on it.
-  if(sip>.96){
-   c.drawImage(actions,116,90,115,46,146,219,190,104)
-   deskLip()
-   c.drawImage(actions,116,0,115,90,146,73,190,146)
-   return
-  }
-  c.drawImage(actions,0,90,115,46,146,219,190,104)
-  deskLip()
-  c.drawImage(actions,0,0,115,54,146,73,190,88)
-  c.drawImage(actions,63,54,52,13,250,161,86,21)
-  c.drawImage(actions,0,67,115,23,146,182,190,37)
-  const a=lid*1.84,armX=255,armY=170
+  if(!grip&&!reach&&!lid){workPose(t);return}
+  workPose(t,true,mix(-.27,-.11,sip))
+  // Keep the seated silhouette on its anchors as the generated sleeve and
+  // hand follow the lid or cup; never switch to a different chair or head.
+  const a=lid*1.72,armX=275,armY=192
   if(holding){
    // Hinge the sleeve at the elbow; the generated fingers and cup move as
    // a single unit. Both anchor points coincide with the complete sip frame.
-   const elbowX=mix(199,226,sip),elbowY=mix(204,184,sip)
+   const elbowX=mix(236,245,sip),elbowY=mix(212,191,sip)
    const sleeve=(x,y,u,v)=>{
     c.save();c.translate(x,y);c.rotate(Math.atan2(y-v,x-u))
     const len=Math.hypot(u-x,v-y)
@@ -252,8 +213,8 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   // As the lid flattens, transfer the fingertip from its raised outside
   // corner to the inset top of the case, then release the grip.
   const contact=ease((lid-.77)/.14)
-  const tx=mix(mix(228,cupX-19,grip),209+16*Math.sin(a),reach)
-  const ty=mix(mix(202+5*contact,cupY+6,grip)+6*Math.sin(grip*Math.PI),mix(hingeY-42*Math.cos(a),206,contact),reach)
+  const tx=mix(mix(230,cupX-17,grip),237+14*Math.sin(a),reach)
+  const ty=mix(mix(210,cupY+6,grip)+6*Math.sin(grip*Math.PI),mix(hingeY-42*Math.cos(a),207,contact),reach)
   const dx=armX-tx,dy=armY-ty
   c.save();c.translate(armX,armY);c.rotate(Math.atan2(dy,dx))
   // Stretch the sleeve only: never stretch the fingers as they reach.
@@ -267,9 +228,9 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  // One acoustic, one set of contours, three grips.
  function acoustic(x,y,angle=0,pivot=157){
   c.save();c.translate(Math.round(x),Math.round(y));c.rotate(angle)
-  c.scale(1.12,1.12);c.drawImage(items,35,114,65,138,-33,114-pivot,65,138);c.restore()
+  c.scale(1.12,1.12);c.drawImage(workstation,160,0,60,138,-30,114-pivot,60,138);c.restore()
  }
- function resting(){shadow(86,332,29);acoustic(86,332,-.10,251)}
+ function resting(){shadow(86,332,29);acoustic(86,329,-.08,251)}
   // Match each generated pose to its support before changing elevation.
   function fox(name,p){
    const pouf=[568,270],rug=[674,333],toe=[589,271],edge=[610,335]
@@ -462,6 +423,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   c.drawImage(studio,0,0,W,H)
   outside(day,twilight,season,weather,t);poster();holiday(season,month,dayDate)
   worklight(lamp)
+  c.drawImage(workstation,222,0,57,41,53,298,66,39)
   notebook(lid)
   if(!sip)shadow(161,218,11)
   if(!holding)coffee(cupX,cupY,0)
