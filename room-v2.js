@@ -1,7 +1,9 @@
 import {phase,roomTime,weatherAt,clock,query,seasons} from './room.js'
+import {activitySlot,walkAt,walkOutSeconds} from './room-timetable.js'
+import {guitarMaterials} from './room-guitar-materials.js'
 const STANDING=1.13
 const MUG_RIMS=[[62, 111], [62, 111], [71, 96], [96, 75], [102, 65]]
-const W=1086,H=362,desk=179,guitarRest=405,stand=guitarRest-84,returnStand=guitarRest+84,seat=558,floor=335
+const W=1086,H=362,desk=179,guitarRest=405,stand=guitarRest-84,returnStand=guitarRest+84,seat=558,floor=335,windowX=382,windowY=302
 const clamp=n=>Math.max(0,Math.min(1,n)), mix=(a,b,t)=>a+(b-a)*clamp(t), ease=t=>clamp(t)**2*(3-2*clamp(t))
 const duration=list=>list.reduce((s,[,d])=>s+d,0)
 const CARRY_OUT=2.18,CARRY_BACK=1.30,BACK_WALK=.92,DOG_BACK=2.40,DROP=1.55,SIT=1.35
@@ -10,16 +12,20 @@ const back=[['up',1.35],['carryBack',CARRY_BACK],['drop',DROP],['toDesk',1.55],[
 const leave=[['close',2.2],['rise',1.25],['switch',.72],['exit',4.25]]
 const enter=[['enter',4.25],['seat',1.25],['open',1.6]]
 const guitar=[...go,['play',12],...back]
+const toWindow=[['rise',1.25],['windowOut',2.45],['windowTurn',.58]]
+const fromWindow=[['windowUnturn',.58],['windowBack',2.45],['seat',1.25]]
+const vacationOut=[...leave.slice(0,3),['exit',walkOutSeconds-4.17]]
+const windowStates=['windowOut','windowTurn','windowLook','windowUnturn','windowBack']
 const awayAt=seconds=>seconds>=14400&&seconds<39600
 const guitarDuration=duration(guitar)
 const leaveDuration=duration(leave)
 const demos={guitar,leave,return:enter,tea:[['tea',4.1]]}
 // Choreography follows real local time. The manual demo shortens only the performance.
-function scene(seconds,t,demo,still){
+function scene(seconds,t,demo,still,party,slot){
  const requested=query.get('act')
  if(demo?.mode==='night')return still||demo.elapsed>=duration(leave)?['absent',0]:phase(leave,demo.elapsed)
  if(demo?.mode==='guitar')return still?['play',0]:phase(guitar,demo.elapsed)
- if(!demo){
+ if(!demo?.mode){
   if(requested==='absent')return ['absent',0]
   if(Object.hasOwn(demos,requested)){
    const list=demos[requested]
@@ -29,14 +35,28 @@ function scene(seconds,t,demo,still){
   }
   if(awayAt(seconds))return !still&&seconds<14400+duration(leave)?phase(leave,seconds-14400):['absent',0]
   if(!still&&seconds>=39600&&seconds<39600+duration(enter))return phase(enter,seconds-39600)
-  if(seconds>=6300&&seconds<7200)return !still&&seconds<6300+duration(go)?phase(go,seconds-6300):['play',0]
-  if(!still&&seconds>=7200&&seconds<7200+duration(back))return phase(back,seconds-7200)
+  if(party?.type==='out')return still?['absent',0]:phase(vacationOut,party.elapsed)
+  if(party?.type==='away')return ['absent',0]
+  if(party?.type==='in'&&!still)return phase(enter,party.elapsed)
+  if(slot&&seconds>=slot.start){
+   const before=seconds-slot.start,after=seconds-slot.end
+   if(slot.type==='guitar'){
+    if(still)return ['play',0]
+    if(before<duration(go))return phase(go,before)
+    if(after>=-duration(back))return phase(back,after+duration(back))
+    return ['play',0]
+   }
+   if(still)return ['windowLook',0]
+   if(before<duration(toWindow))return phase(toWindow,before)
+   if(after>=-duration(fromWindow))return phase(fromWindow,after+duration(fromWindow))
+   return ['windowLook',0]
+  }
  }
  const sip=(seconds+17)%83
  return !still&&sip>=0&&sip<4.1?['tea',sip/4.1]:['code',0]
 }
-const [studio,items,hound,logo,performance,workstation,facingDesk,beanbag,guitarMaster,guitarWalk,guitarSeat,riseCels,mugCels,tableTop,switchCels]=await Promise.all(
- ['room-no-pouf.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','beanbag.png','guitar-master.png','guitar-master-walk.png','guitar-seat-poses.png','rise.png','mug-action.png','table-top.png','lamp-switch.png'].map(async file=>{
+const [studio,items,hound,logo,performance,workstation,facingDesk,beanbag,guitarMasterSource,guitarWalkSource,guitarSeatSource,riseCels,mugCels,tableTop,switchCels,windowTurns,foxWalk]=await Promise.all(
+ ['room-no-pouf.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','beanbag.png','guitar-master.png','guitar-master-walk.png','guitar-seat-poses.png','rise.png','mug-action.png','table-top.png','lamp-switch.png','window-turns.png','fox-walk.png'].map(async file=>{
   const img=new Image();img.src=new URL('./references/room-v2-'+file,import.meta.url)
   await img.decode();return img
  })
@@ -45,6 +65,9 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
  const hero=document.querySelector('.room'),canvas=hero.querySelector('canvas'),c=canvas.getContext('2d');
  canvas.width=W;canvas.height=H;c.imageSmoothingEnabled=false;
  const select=document.querySelector('#seasonIcon').nextElementSibling;
+ const guitarMaster=guitarMaterials(guitarMasterSource,'master',256,256)
+ const guitarWalk=guitarMaterials(guitarWalkSource,'walk',224,248)
+ const guitarSeat=guitarMaterials(guitarSeatSource,'seat',224,256)
  const seasonIcons=['M12 1V23M2 6L22 18M2 18L22 6','M12 23V10Q3 12 3 3Q12 2 12 10Q12 3 21 3Q21 12 12 10','M12 7a5 5 0 1 0 .1 0M12 1V5M12 19V23M1 12H5M19 12H23','M3 22L16 9M6 19Q1 5 21 3Q21 22 6 19'];
  const icon=document.querySelector('#seasonIcon');
  seasons.forEach((s,i)=>select.add(new Option(s,i)));
@@ -217,7 +240,7 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
   guitarCel(0,guitarRest,floor)
  }
   // Match each generated pose to its support before changing elevation.
-  function fox(name,p){
+  function fox(name,p,party){
    // The sleeping and landing poses share the real cushion contact line.
    const pouf=[552,286],rug=[674,335],toe=[591,284],edge=[610,335]
    const curled=[6,42,110,62,59],alert=[131,21,115,79,78]
@@ -241,6 +264,34 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
     const x=mix(from[0],to[0],u),y=mix(from[1],to[1],u)-23*4*u*(1-u)
     shadow(x,334,18)
     dog([x,y],hound,stepA,right,true)
+   }
+   if(party){
+    const t=party.elapsed
+    if(party.type==='away'||reduced.matches&&party.type==='out'){
+     onFoxFrame?.(null);return
+    }
+    const ledge=[591,284],front=[607,348]
+    function travel(from,to,u){
+     const x=mix(from[0],to[0],u),y=mix(from[1],to[1],u)
+     const strides=Math.abs(to[0]-from[0])/57
+     const cel=Math.floor(u*strides*6)%6
+     dog([x,y],foxWalk,[cel*144,0,144,112,106],to[0]>from[0])
+    }
+    if(party.type==='out'){
+     if(t<.38)dog(pouf,items,curled)
+     else if(t<.74)dog(pouf,items,alert)
+     else if(t<1.32)walkDog(pouf,ledge,(t-.74)/.58,true)
+     else if(t<1.86)hop(ledge,front,(t-1.32)/.54,true)
+     else travel(front,[-84,348],clamp((t-1.86)/(walkOutSeconds-1.86)))
+    }else{
+     if(reduced.matches||t>=10.1)dog(pouf,items,curled)
+     else if(t<.72)onFoxFrame?.(null)
+     else if(t<8.48)travel([-84,348],front,(t-.72)/7.76)
+     else if(t<9.07)hop(front,ledge,(t-8.48)/.59,false)
+     else if(t<9.68)walkDog(ledge,pouf,(t-9.07)/.61,false)
+     else dog(pouf,items,alert)
+    }
+    return
    }
    if(name==='pickup'){
     if(p<.45)dog(pouf,items,curled)
@@ -322,6 +373,15 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
  function deskRouteGround(x){
   return floor-11*ease((x-desk)/43)*(1-ease((x-278)/(stand-278)))
  }
+ function windowGround(x){
+  const atDesk=floor-11*ease((x-desk)/43)
+  return mix(atDesk,windowY,ease((x-277)/(windowX-277)))
+ }
+ function windowPose(n){
+  shadow(windowX,windowY,24)
+  c.drawImage(windowTurns,n*218,0,218,218,
+   Math.round(windowX-109*STANDING),Math.round(windowY-214*STANDING),218*STANDING,218*STANDING)
+ }
  const farFloor=floor-5
  function risingCel(p,left,y=floor){
   const n=p<.54?0:p<.72?1:2
@@ -373,12 +433,20 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
   const depth=x>=front?(seat-x)/(seat-front):(x-returnStand)/(front-returnStand)
   return floor+13*clamp(depth)
  }
- function actor(name,p,t,walkBehindDesk,standBehindDesk){
+ function actor(name,p,t,walkBehindDesk,standBehindDesk,party){
   const rising=name==='rise'?p:name==='seat'?1-p:null
-  if(!['pickup','carry','sit','play','up','carryBack','drop'].includes(name))resting()
+  if(!party&&!['pickup','carry','sit','play','up','carryBack','drop',...windowStates].includes(name))resting()
   if(name==='absent'||['code','tea','close','open'].includes(name))return
   if(rising!==null){
    if(rising>=.74&&!standBehindDesk)fullCel(0,desk,floor,true)
+   return
+  }
+  if(name==='windowTurn'||name==='windowLook'||name==='windowUnturn'){
+   windowPose(name==='windowLook'?1:name==='windowTurn'?Number(p>=.55):p<.42?1:2)
+   return
+  }
+  if(name==='windowOut'||name==='windowBack'){
+   if(!walkBehindDesk)step(name==='windowOut'?desk:windowX,name==='windowOut'?windowX:desk,p,false,windowGround)
    return
   }
   if(name==='pickup'||name==='drop'){pickup(name==='drop'?1-p:p,name==='drop');return}
@@ -398,12 +466,15 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
   }
   if(season===3&&((month===10&&date>=20)||(month===11&&date<=2)||manual))c.drawImage(atlas,1480,319,56,55,731,282,38,37)
  }
- let requestPending=false,started=null,targetAvailable=false
+ let requestPending=false,started=null,targetAvailable=false,skippedWindow=null,windowExit=null,lateGuitar=null
  const timeParts=now=>Object.fromEntries(clock.formatToParts(now).map(({type,value})=>[type,+value]))
  function render(t,demo){
   const now=new Date(),parts=timeParts(now);
   let {hour,minute,seconds}=roomTime(parts,now);
-  const away=awayAt(seconds)
+  const scheduleTime=seconds
+  let party=!demo?.mode&&!query.get('act')?walkAt(scheduleTime):null
+  const interval=activitySlot(scheduleTime)
+  const away=awayAt(scheduleTime)||party?.type==='out'||party?.type==='away'
   const month=+query.get('month')||parts.month,dayDate=+query.get('day')||parts.day;
   if(!manual)select.value=String(Math.floor(month%12/3));
   const season=+select.value;
@@ -413,35 +484,64 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
   if(lighting==='evening'){hour=23;minute=0;seconds=23*3600;}
   if(lighting==='leave'){hour=4;minute=0;seconds=4*3600+demo.elapsed;}
 
-  let [name,p]=scene(seconds,t,demo,reduced.matches)
+  const slot=interval?.start===skippedWindow?null:interval&&lateGuitar?.slot===interval.start?{...interval,start:lateGuitar.start}:interval
+  let [name,p]=scene(scheduleTime,t,demo,reduced.matches,party,slot)
   if(away)requestPending=false
-  if(requestPending&&name==='code'&&started===null){
+  if(requestPending&&name==='windowLook'&&interval&&windowExit===null){
+   skippedWindow=interval.start
+   windowExit=globalThis.performance.now()
+  }
+  if(windowExit!==null){
+   const elapsed=(globalThis.performance.now()-windowExit)/1000
+   if(elapsed<duration(fromWindow)&&!reduced.matches){[name,p]=phase(fromWindow,elapsed)}
+   else {windowExit=null;name='code';p=0}
+  }
+  if(requestPending&&name==='code'&&started===null&&windowExit===null){
    started=globalThis.performance.now()
    requestPending=false
   }
   let secret=''
   if(started!==null){
    const elapsed=(globalThis.performance.now()-started)/1000
-   if(elapsed<guitarDuration){
-    ;[name,p]=reduced.matches?['play',0]:phase(guitar,elapsed)
+   const elapsedAfterPlay=elapsed-guitarDuration
+   const scheduledGuitar=interval?.type==='guitar'&&!away&&!party&&!demo?.mode
+   const playingNow=reduced.matches||elapsed>=duration(go)&&elapsed<duration(go)+12
+   if(elapsed<guitarDuration&&scheduledGuitar&&name==='play'&&playingNow){
+    // Already in the same armchair pose: continue the clock-driven performance.
+    started=null
+   }else if(elapsed<guitarDuration){
+    [name,p]=reduced.matches?['play',0]:phase(guitar,elapsed)
+    if(interval?.type==='window')skippedWindow=interval.start
+    if(party?.type==='out'||party?.type==='away')party=null
     secret='guitar'
-   }else if(away&&!reduced.matches&&elapsed<guitarDuration+leaveDuration){
-    ;[name,p]=phase(leave,elapsed-guitarDuration)
+   }else if(awayAt(scheduleTime)&&!reduced.matches&&elapsedAfterPlay<leaveDuration){
+    [name,p]=phase(leave,elapsedAfterPlay)
     hour=4;minute=0;lighting='leave';secret='leave'
+   }else if((party?.type==='out'||party?.type==='away')&&!reduced.matches&&elapsedAfterPlay<walkOutSeconds){
+    // If a double-click landed just before departure, finish putting the guitar
+    // away and then leave together. Do not cut either actor to the doorway.
+    party={type:'out',elapsed:elapsedAfterPlay}
+    ;[name,p]=phase(vacationOut,elapsedAfterPlay)
    }else{
     started=null
-    if(away){name='absent';p=0;hour=4;minute=0;lighting='leave'}
+    if(scheduledGuitar&&scheduleTime-interval.start<guitarDuration){
+     lateGuitar={slot:interval.start,start:scheduleTime}
+     name=reduced.matches?'play':'rise';p=0
+    }else if(away){
+     name='absent';p=0
+     if(awayAt(scheduleTime)){hour=4;minute=0;lighting='leave'}
+    }
    }
   }
-  targetAvailable=!away&&started===null&&['code','tea','enter','open','seat'].includes(name)
+  targetAvailable=!away&&started===null&&windowExit===null&&['code','tea','enter','open','seat',...windowStates].includes(name)
   onGuitarTarget?.(targetAvailable?[guitarRest-34,floor-161,69,161]:null)
   const hr=hour+minute/60,[rise,set]=[[9,16.3],[6,20.1],[4.5,22.3],[7.5,18.75]][season];
   const day=hr>=rise&&hr<set, twilight=!day&&!lighting&&(Math.abs(hr-rise)<.8||Math.abs(hr-set)<.8);
   const weather=weatherAt({...parts,month,day:dayDate},hour,minute,season);
 
   const ending=name==='close'||name==='open'
-  const nightRise=name==='rise'&&(secret==='leave'||demo?.mode==='night'||query.get('act')==='leave'||!demo&&!secret&&hour===4)
-  const closed=name==='absent'||name==='enter'||name==='exit'||name==='switch'||nightRise||name==='seat'&&(query.get('act')==='return'||!demo&&hour===11&&minute===0&&seconds<39600+duration(enter))
+  const nightRise=name==='rise'&&(secret==='leave'||party?.type==='out'||demo?.mode==='night'||query.get('act')==='leave'||!demo&&!secret&&scheduleTime<14500)
+  const closed=name==='absent'||name==='enter'||name==='exit'||name==='switch'||nightRise||name==='seat'&&(party?.type==='in'&&party.elapsed<duration(enter)||query.get('act')==='return'||!demo&&scheduleTime>=39600&&scheduleTime<39600+duration(enter))
   const shut=ending?(name==='close'?p:1-p):closed?1:0
   const lid=ease((shut-.22)/.48)
   const lamp=!day&&name!=='absent'&&name!=='exit'&&!(name==='switch'&&p>=.28)&&!(name==='enter'&&p<.52)
@@ -449,7 +549,7 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
   // Show steam while the desk is in use, never in the empty room.
   const brewAge=seconds%1800
   const warmth=name==='tea'?1:name==='code'?.42+.58*clamp((240-brewAge)/175):0
-  Object.assign(hero.dataset,{state:name,weather,light:day?'day':twilight?'twilight':'night',deskLight:lamp?'on':'off',teaSteam:warmth>0?'on':'off',test:secret==='guitar'?'guitar-shortcut':demo?.mode||lighting||'auto',lid:lid===1?'closed':lid===0?'open':'moving'})
+  Object.assign(hero.dataset,{state:name,weather,light:day?'day':twilight?'twilight':'night',deskLight:lamp?'on':'off',teaSteam:warmth>0?'on':'off',outing:party?.type||'home',test:secret==='guitar'?'guitar-shortcut':demo?.mode||lighting||'auto',lid:lid===1?'closed':lid===0?'open':'moving'})
   c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H)
   c.drawImage(studio,0,0,W,H)
   outside(day,twilight,season,weather,t)
@@ -468,13 +568,17 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
   // and before it can touch the desk. On either side there is only one actor draw.
   const walkingBackToDesk=name==='toDesk'&&mix(returnStand,desk,p)<=376
   const leavingBehindDesk=name==='exit'
-  const walkBehindDesk=walkingToStand||walkingBackToDesk||leavingBehindDesk
+  const walkingAtWindow=name==='windowOut'||name==='windowBack'
+  const windowFrom=name==='windowOut'?desk:windowX,windowTo=name==='windowOut'?windowX:desk
+  const windowBehindDesk=walkingAtWindow&&mix(windowFrom,windowTo,p)<306
+  const walkBehindDesk=walkingToStand||walkingBackToDesk||leavingBehindDesk||windowBehindDesk
   const standBehindDesk=rising!==null&&rising>=.36
   if(standBehindDesk||walkBehindDesk||name==='switch'){
    // The chair is behind the walker; the authored tabletop and supports
    // occlude him as he follows the wall on the far side of the desk.
    if(leavingBehindDesk)step(desk,-99,p,false,()=>farFloor)
     else if(name==='switch')switchCel(p)
+   else if(windowBehindDesk)step(windowFrom,windowTo,p,false,windowGround)
    else if(walkBehindDesk)step(walkingToStand?desk:returnStand,walkingToStand?stand:desk,p,false,deskRouteGround)
    else risingCel(rising,name==='seat',nightRise?mix(floor,farFloor,ease((rising-.36)/.5)):floor)
    const scale=217/224
@@ -496,16 +600,19 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
   const fx=[943,992,1045,1097][Math.floor(t*8)%4]
   c.drawImage(atlas,fx,282,42,58,669,224,43,59);c.restore()
   c.drawImage(beanbag,467,215,182,120)
-  fox(name,p);actor(name,p,t,walkBehindDesk,standBehindDesk)
+  if(party)resting()
+  fox(name,p,party);actor(name,p,t,walkBehindDesk,standBehindDesk,party)
+  if(windowStates.includes(name))resting()
   if(!day&&!lamp)box(0,0,W,H,'#0a0c235e')
  }
  render.requestGuitar=()=>{
   const now=new Date()
-  if(!targetAvailable||awayAt(roomTime(timeParts(now),now).seconds))return false
+  const time=roomTime(timeParts(now),now).seconds
+  if(!targetAvailable||awayAt(time)||['out','away'].includes(walkAt(time)?.type))return false
   requestPending=true
   return true
  }
- render.cancelGuitar=()=>{requestPending=false;started=null}
+ render.cancelGuitar=()=>{requestPending=false;started=null;windowExit=null}
  return render
 }
 

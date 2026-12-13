@@ -7,7 +7,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const load=async name=>{const img=new Image();img.src='./references/'+name+'.png';await img.decode();return img}
 const [sheet,world,atlas,assets]=await Promise.all([
  load('01-site-concept'),load('02-expanded-world'),load('03-asset-atlas-concept'),
- v2?Promise.all([import('./room-v2.js?v=guitar-secret'),load('room-v2-plate'),load('room-v2-roman')])
+ v2?Promise.all([import('./room-v2.js?v=room-routine'),load('room-v2-plate'),load('room-v2-roman')])
    :Promise.all([load('fox-generated'),load('guitar-generated')])
 ])
 let paint,foxFrame,guitarTarget
@@ -15,7 +15,7 @@ let placeFox=()=>{},placeGuitar=()=>{}
 if(v2){
  const [{roomV2},plate,roman]=assets
  paint=roomV2({plate,roman,world,atlas,reduced,onFoxFrame:(...bounds)=>{
-  foxFrame=bounds;placeFox()
+  foxFrame=bounds[0]===null?null:bounds;placeFox()
  },onGuitarTarget:bounds=>{
   guitarTarget=bounds;placeGuitar()
  }})
@@ -101,7 +101,7 @@ if(v2&&filters&&document.querySelector('#fox-card')){
   Object.assign(target.style,Object.fromEntries(['left','top','width','height'].map((name,i)=>[name,rect[i]+'px'])))
   target.hidden=false
  }
- placeFox=()=>{if(foxFrame)place(fox,foxFrame)}
+ placeFox=()=>{if(foxFrame){place(fox,foxFrame);fox.hidden=false}else fox.hidden=true}
  placeGuitar=()=>{
   if(!guitar)return
   if(guitarTarget){place(guitar,guitarTarget);guitar.hidden=false}
