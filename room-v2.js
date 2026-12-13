@@ -155,20 +155,28 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   }
   g.putImageData(frame,0,0)
  }))
- const hingeY=200
+ // Set the hinge across the direction of his gaze. The tray projects
+ // rightward toward both hands instead of opening straight at the camera.
+ const hingeY=206,lidX=175
+ const lidBack=layer(workstation,g=>{
+  g.drawImage(workstation,160,146,91,49,0,0,91,49)
+  g.globalCompositeOperation='source-atop';g.fillStyle='#32243d';g.fillRect(2,2,68,43)
+ })
  function notebook(q){
-  const x=175,y=154
+  c.save();c.translate(lidX,hingeY)
+  c.transform(.774,-.059,.936,1,0,0)
   if(q>=.86){
-   c.drawImage(actions,148,201,68,21,x+1,y+45,89,23)
-   return
+   c.drawImage(actions,148,201,68,21,-4,-9,91,29)
+   c.restore();return
   }
-  c.drawImage(workstation,160,216,91,28,x,y+37,91,28)
-  c.save()
-  c.translate(x+4,y+45)
-  // Rotate around the hinge line, which is slightly diagonal in this view.
-  const a=q*1.72,k=Math.cos(a),r=.11,d=Math.sin(a)*.35
-  c.transform(1,0,-d,k,0,0);c.transform(1,0,r*(1-k),1,0,0)
-  c.drawImage(workstation,160,146,91,49,-4,-45,91,49)
+  c.drawImage(workstation,160,216,91,28,-3,-8,91,28)
+  c.restore()
+  const a=q*1.73,u=Math.sin(a),slope=-.79*u,down=Math.cos(a)-.36*u
+  c.save();c.translate(lidX,hingeY)
+  c.transform((45+8*slope)/69,(-12+8*down)/69,slope,down,0,0)
+  c.drawImage(workstation,160,146,91,49,-2,-45,91,49)
+  c.globalAlpha=ease((q-.38)/.43)
+  c.drawImage(lidBack,0,0,91,49,-2,-45,91,49)
   c.restore()
  }
  const reachingArm=[[0,101],[61,101],[70,111],[72,120],[62,131],[14,132],[0,127]];
@@ -219,8 +227,8 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   // As the lid flattens, transfer the fingertip from its raised outside
   // corner to the inset top of the case, then release the grip.
   const contact=ease((lid-.77)/.14)
-  const tx=mix(mix(230,cupX-17,grip),237+14*Math.sin(a),reach)
-  const ty=mix(mix(210,cupY+6,grip)+6*Math.sin(grip*Math.PI),mix(hingeY-42*Math.cos(a),207,contact),reach)
+  const tx=mix(mix(230,cupX-17,grip),219+30*Math.sin(a),reach)
+  const ty=mix(mix(210,cupY+6,grip)+6*Math.sin(grip*Math.PI),mix(hingeY-12-40*Math.cos(a)+14*Math.sin(a),210,contact),reach)
   const dx=armX-tx,dy=armY-ty
   c.save();c.translate(armX,armY);c.rotate(Math.atan2(dy,dx))
   // Stretch the sleeve only: never stretch the fingers as they reach.
@@ -336,15 +344,18 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  function pickup(p,returning){
   shadow(stand,floor,31)
   if(p>.55){turning(stand,floor,returning?0:(p-.55)/.45);return}
-  if(p<.19){
+  if(p<.16){
    resting()
    local(stand,floor,1.64,false,()=>c.drawImage(roman,148,136,59,126,-30,-126,59,126))
    return
   }
-  const q=ease((p-.27)/.27)
-  local(stand,floor,1.78,false,()=>c.drawImage(poses,274,10,69,113,-40,-111,69,113))
-  acoustic(mix(75,81,q),mix(232,216,q),mix(-.10,-.055,q))
-  local(stand,floor,1.78,false,()=>c.drawImage(poses,276,60,17,11,-38,-61,17,11))
+  // The neck is already within standing reach. Plant both feet and lift
+  // from the exact position of the guitar on its stand, without a squat.
+  const q=ease((p-.26)/.29),tilt=-.08,delta=(157-251)*1.12
+  const x=mix(86-Math.sin(tilt)*delta,stand-43,q)
+  const y=mix(329+Math.cos(tilt)*delta,floor-120,q)
+  acoustic(x,y,mix(tilt,-.05,q))
+  local(stand,floor,1.78,false,()=>c.drawImage(poses,156,2,63,121,-36,-119,63,121))
  }
  function musician(t,q,returning){
   const x=seat,y=floor
