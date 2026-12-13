@@ -1,6 +1,6 @@
 import {phase,roomTime,weatherAt,clock,query,seasons} from './room.js'
 import {activitySlot,walkAt,walkOutSeconds,walkInSeconds} from './room-timetable.js'
-import {guitarMaterials} from './room-guitar-materials.js'
+import {guitarMaterials} from './room-guitar-materials.js?v=full-guitar-cels'
 const STANDING=1.13
 const MUG_RIMS=[[62, 111], [62, 111], [71, 96], [96, 75], [102, 65]]
 const W=1086,H=362,desk=179,guitarRest=405,stand=guitarRest-84,returnStand=guitarRest+84,seat=558,floor=335,windowX=382,windowY=302
@@ -68,7 +68,7 @@ function scene(seconds,t,demo,still,party,slot){
  const sip=(seconds+17)%83
  return !still&&sip>=0&&sip<4.1?['tea',sip/4.1]:['code',0]
 }
-const [studio,items,hound,logo,performance,workstation,facingDesk,beanbag,guitarMasterSource,guitarWalkSource,guitarSeatSource,riseCels,mugCels,tableTop,switchCels,windowTurns,foxWalk]=await Promise.all(
+const [studio,items,hound,logo,performanceSource,workstation,facingDesk,beanbag,guitarMasterSource,guitarWalkSource,guitarSeatSource,riseCels,mugCels,tableTop,switchCels,windowTurns,foxWalk]=await Promise.all(
  ['room-no-pouf.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','beanbag.png','guitar-master.png','guitar-master-walk.png','guitar-seat-poses.png','rise.png','mug-action.png','table-top.png','lamp-switch.png','window-turns.png','fox-walk.png'].map(async file=>{
   const img=new Image();img.src=new URL('./references/room-v2-'+file,import.meta.url)
   await img.decode();return img
@@ -78,6 +78,7 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
  const hero=document.querySelector('.room'),canvas=hero.querySelector('canvas'),c=canvas.getContext('2d');
  canvas.width=W;canvas.height=H;c.imageSmoothingEnabled=false;
  const select=document.querySelector('#seasonIcon').nextElementSibling;
+ const performance=guitarMaterials(performanceSource,'front',218,218)
  const guitarMaster=guitarMaterials(guitarMasterSource,'master',256,256)
  const guitarWalk=guitarMaterials(guitarWalkSource,'walk',224,248)
  const guitarSeat=guitarMaterials(guitarSeatSource,'seat',224,256)

@@ -1,6 +1,7 @@
 // Materials for the existing art. Only the binding and hardware are graded;
 // the alpha, geometry, characters, and all pose frames stay untouched.
 const regions={
+ front:{10:[[88,130,139,196],[97,75,122,98]]},
  master:{
   0:[[80,162,145,245],[96,91,127,124]],
   2:[[168,164,233,245],[184,90,215,124]],
@@ -19,6 +20,12 @@ const regions={
   7:[[104,142,162,213],[117,85,145,112]]
  }
 }
+const bindingTones={
+ front:[[232,202,175]],
+ master:[[216,179,149]],
+ walk:[[214,179,149],[236,199,167]],
+ seat:[]
+}
 export function guitarMaterials(image,kind,cellWidth,cellHeight){
  const canvas=document.createElement('canvas')
  canvas.width=image.width;canvas.height=image.height
@@ -31,7 +38,10 @@ export function guitarMaterials(image,kind,cellWidth,cellHeight){
    for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
     const i=((oy+y)*canvas.width+ox+x)*4
     const [r,g,b,a]=data.subarray(i,i+4)
-    if(!a||r<114||g<103||Math.abs(r-g)>27||g-b< -9)continue
+    // The amber edge pixels are intentional variants of the cream binding,
+    // not skin. Match them only inside the instrument's body region.
+    const edgeTone=material===0&&bindingTones[kind].some(([rr,gg,bb])=>r===rr&&g===gg&&b===bb)
+    if(!a||!edgeTone&&(r<114||g<103||Math.abs(r-g)>27||g-b< -9))continue
     const level=(r*.32+g*.55+b*.13)
     // Keep a soft gray light on the side wall without a bright front outline.
     // The tiny chrome pins keep a brighter cool reflection than the binding.
