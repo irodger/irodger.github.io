@@ -1,5 +1,5 @@
 import {phase,roomTime,weatherAt,clock,query,seasons} from './room.js'
-const W=1086,H=362,desk=244,stand=154,seat=558,floor=335
+const W=1086,H=362,desk=179,stand=154,seat=558,floor=335
 const clamp=n=>Math.max(0,Math.min(1,n)), mix=(a,b,t)=>a+(b-a)*clamp(t), ease=t=>clamp(t)**2*(3-2*clamp(t))
 const duration=list=>list.reduce((s,[,d])=>s+d,0)
 const go=[['rise',1.25],['toGuitar',1.55],['pickup',1.55],['carry',5.05],['sit',1.35]]
@@ -29,8 +29,8 @@ function scene(seconds,t,demo,still){
  const sip=(seconds+17)%83
  return !still&&sip>=0&&sip<4.1?['tea',sip/4.1]:['code',0]
 }
-const [studio,items,poses,hound,logo,performance,workstation,deskArt,seatAction,beanbag]=await Promise.all(
- ['studio.png','props.png','poses.png','hound.png','nefors.svg','roman-performance.png','workstation.png','desk-actions.png','roman-seat.png','beanbag.png'].map(async file=>{
+const [studio,items,hound,logo,performance,workstation,facingDesk,seatAction,beanbag]=await Promise.all(
+ ['clear-room.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','roman-seat.png','beanbag.png'].map(async file=>{
   const img=new Image();img.src=new URL('./references/room-v2-'+file,import.meta.url)
   await img.decode();return img
  })
@@ -104,68 +104,31 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  function local(x,y,s,flip,fn){
   c.save();c.translate(Math.round(x),Math.round(y));c.scale(flip?-s:s,s);fn();c.restore()
  }
- // Split generated sprites on their existing ink outlines, at native resolution.
- function layer(img,paint){
-  const out=document.createElement('canvas');out.width=img.width;out.height=img.height
-  const g=out.getContext('2d');g.imageSmoothingEnabled=false;paint(g);return out
+ // The table, person, laptop and crockery are one registered cel.
+ // The matte hides torso and hands where table and laptop are in front.
+ function workstationCel(i){
+  c.drawImage(facingDesk,i%4*224,Math.floor(i/4)*224,224,224,71,122,217,217)
  }
- // The workstation uses complete registered frames: hands, neck, torso
- // and chair are drawn together. Only the small typing motion bends fingers.
- const typing=Array.from({length:4},(_,i)=>layer(deskArt,g=>{
-  g.drawImage(deskArt,0,0,158,230,0,0,158,230)
-  if(!i)return
-  const source=g.getImageData(0,0,158,230),frame=g.createImageData(158,230)
-  const pixels=new Uint32Array(source.data.buffer),out=new Uint32Array(frame.data.buffer)
-  out.set(pixels)
-  for(let y=112;y<135;y++)for(let x=11;x<31;x++){
-   const far=(i&1)&&x<24&&y<126?ease(1-Math.abs(x-17)/8)*ease(1-Math.abs(y-120)/6):0
-   const near=(i&2)&&x>=20&&y>=119?ease(1-Math.abs(x-26)/7)*ease(1-Math.abs(y-128)/7):0
-   out[x+y*158]=pixels[x+(y+Math.round(Math.max(far,near)))*158]
-  }
-  g.putImageData(frame,0,0)
- }))
  function teaFrame(p){
   const t=4.1*Math.min(p,1-p)
-  return t<.24?0:t<.46?1:t<.66?2:3
- }
- const lidBack=layer(deskArt,g=>{
-  g.drawImage(deskArt,520,230,94,64,0,0,94,64)
-  g.globalCompositeOperation='source-atop';g.fillStyle='#32243d';g.fillRect(0,0,94,64)
- })
- function notebook(q){
-  const x=167,y=161
-  if(q<.025){c.drawImage(deskArt,320,230,94,64,x,y,94,64);return}
-  if(q>=.88){c.drawImage(deskArt,320,297,81,23,x+13,y+41,81,23);return}
-  c.drawImage(deskArt,420,230,94,64,x,y,94,64)
-  const a=q*1.72,u=Math.sin(a),slope=-.86*u,down=Math.max(-.11,Math.cos(a)-.24*u)
-  c.save();c.translate(x+14,y+56)
-  c.transform((33+14*slope)/33,(-14+14*down)/33,slope,down,0,0)
-  c.drawImage(deskArt,520,230,94,64,-14,-56,94,64)
-  c.globalAlpha=ease((q-.38)/.43)
-  c.drawImage(lidBack,0,0,94,64,-14,-56,94,64)
-  c.restore()
+  return t<.24?0:t<.72?2:3
  }
  function worklight(lit){
-  c.drawImage(items,272,126,93,119,76,108,84,108)
+  c.drawImage(items,272,126,93,119,81,197,44,56)
   if(!lit)return
   c.save();c.globalCompositeOperation='screen'
-  path([[120,154],[154,135],[242,222],[113,222]]);c.clip();light(151,159,102,'#ffc980ae');c.restore()
-  shape([[121,154],[127,148],[151,137],[155,138],[148,144],[127,154]],'#ffdd94')
-  c.save();c.globalCompositeOperation='screen';light(141,154,56,'#ffa85c66');c.restore()
+  path([[110,209],[121,202],[172,246],[100,247]]);c.clip();light(124,225,65,'#ffc980a0');c.restore()
+  shape([[109,211],[113,207],[122,204],[124,205],[119,209],[112,212]],'#ffdd94')
+  c.save();c.globalCompositeOperation='screen';light(120,215,34,'#ffa85c58');c.restore()
  }
- function coffee(x,y,angle){
-  c.save();c.translate(x-10,y);c.rotate(angle);c.scale(-1,1)
-  c.drawImage(items,153,165,79,71,-23,-13,27,24);c.restore()
- }
- function seated(name,p,t,lid,tea){
-  if(tea){c.drawImage(deskArt,158*tea,0,158,230,189,92,158,230);return}
-  const move=name==='close'?p:name==='open'?1-p:0
-  if(lid>=.88||move>.10){
-   const raised=lid<.64
-   c.drawImage(deskArt,raised?0:158,230,158,230,189,92,158,230)
-   return
-  }
-  c.drawImage(typing[[0,1,0,2,3,2,0,1][Math.floor(t*9)%8]],189,92)
+ function workstationFrame(name,p,t,lid,tea){
+  const rising=name==='rise'?p:name==='seat'?1-p:null
+  const working=['code','tea','close','open'].includes(name)||rising!==null&&rising<.36
+  if(!working)return lid>=.88?6:7
+  if(tea)return tea
+  if(lid>=.88)return 5
+  if(lid>.055)return 4
+  return Math.floor(t*4)%4===2?1:0
  }
 
  // One acoustic, one set of contours, three grips.
@@ -275,20 +238,12 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const frame=q<.99?13:beat[Math.floor(t*11)%beat.length]
   c.drawImage(performance,frame%4*218,3*218,218,218,445,121,218,218)
  }
- function actor(name,p,t,lid,tea){
+ function actor(name,p,t){
   const rising=name==='rise'?p:name==='seat'?1-p:null
-  const atDesk=['code','tea','close','open'].includes(name)||rising!==null&&rising<.18
   if(!['pickup','carry','sit','play','up','carryBack','drop'].includes(name))resting()
-  const chair=289+54*(atDesk?0:rising===null?1:ease((rising-.18)/.72))
-  shadow(chair,323,45)
-  if(atDesk){seated(name,p,t,lid,tea);return}
-  local(chair,323,1.64,false,()=>c.drawImage(roman,0,0,118,132,-59,-130,118,132))
-  if(name==='absent')return
+  if(name==='absent'||['code','tea','close','open'].includes(name))return
   if(rising!==null){
-   shadow(desk,323+12*ease((rising-.18)/.8),29)
-   if(rising<.47)local(desk,323,1.64,false,()=>c.drawImage(roman,0,132,118,132,-65,-129,118,132))
-   else if(rising<.77)local(desk,326,1.75,false,()=>c.drawImage(poses,274,10,69,113,-40,-111,69,113))
-   else fullCel(0,desk,floor,true)
+   if(rising>=.74)fullCel(0,desk,floor,true)
    return
   }
   if(name==='pickup'||name==='drop'){pickup(name==='drop'?1-p:p,name==='drop');return}
@@ -332,24 +287,30 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H)
   c.drawImage(studio,0,0,W,H)
   outside(day,twilight,season,weather,t);poster();holiday(season,month,dayDate)
+  const rising=name==='rise'?p:name==='seat'?1-p:null
+  const furniture=workstationFrame(name,p,t,lid,tea)
+  workstationCel(furniture)
+  if(rising!==null&&rising>=.36&&rising<.74){
+   // During the rise the chair is behind Roman; the tabletop is in front.
+   fullCel(0,desk,floor,true)
+   const sx=furniture%4*224,scale=217/224
+   const front=(x,y,w,h)=>c.drawImage(facingDesk,sx+x,224+y,w,h,71+x*scale,122+y*scale,w*scale,h*scale)
+   if(lid<.88)front(74,90,78,43)
+   front(9,124,206,25)
+  }
   worklight(lamp)
   c.drawImage(workstation,222,0,57,41,53,298,66,39)
-  notebook(lid)
 
   c.save();c.globalCompositeOperation='screen'
   light(693,267,106,'rgba(255,87,20,'+(.35+.07*Math.sin(t*8))+')')
   const fx=[943,992,1045,1097][Math.floor(t*8)%4]
   c.drawImage(atlas,fx,282,42,58,669,224,43,59);c.restore()
-   const seatedAtDesk=['code','tea','close','open'].includes(name)||name==='rise'&&p<.18||name==='seat'&&p>.82
-  const mug=()=>{shadow(242,219,10);coffee(242,209,0)}
-  if(!tea&&!seatedAtDesk)mug()
   const occupied=name==='play'||name==='sit'&&p>=.13||name==='up'&&p<=.87
   if(!occupied)c.drawImage(beanbag,470,222)
-  fox(name,p);actor(name,p,t,lid,tea)
-  if(!tea&&seatedAtDesk)mug()
+  fox(name,p);actor(name,p,t)
   c.save()
   if(day){
-   c.globalCompositeOperation='screen';light(442,179,446,season===0?'#adcfff79':'#f9d38977');light(156,202,267,season===0?'#86accc40':'#fdc58b47')
+   c.globalCompositeOperation='screen';light(442,179,446,season===0?'#adcfff48':'#f9d38949');light(156,202,267,season===0?'#86accc25':'#fdc58b28')
   }else if(!lamp)box(0,0,W,H,'#0a0c235e')
   c.restore()
  }
