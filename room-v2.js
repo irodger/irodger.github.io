@@ -1,5 +1,5 @@
 import {phase,roomTime,weatherAt,clock,query,seasons} from './room.js'
-const W=1086,H=362,desk=244,stand=124,seat=535,floor=335
+const W=1086,H=362,desk=244,stand=154,seat=583,floor=335
 const clamp=n=>Math.max(0,Math.min(1,n)), mix=(a,b,t)=>a+(b-a)*clamp(t), ease=t=>clamp(t)**2*(3-2*clamp(t))
 const duration=list=>list.reduce((s,[,d])=>s+d,0)
 const go=[['rise',1.25],['toGuitar',1.55],['pickup',1.55],['carry',5.05],['sit',1.35]]
@@ -29,8 +29,8 @@ function scene(seconds,t,demo,still){
  const sip=(seconds+17)%83
  return !still&&sip>=0&&sip<4.1?['tea',sip/4.1]:['code',0]
 }
-const [studio,items,poses,walk,hound,logo,strings,workstation,deskArt]=await Promise.all(
- ['studio.png','props.png','poses.png','walk.png','hound.png','nefors.svg','strings.png','workstation.png','desk-actions.png'].map(async file=>{
+const [studio,items,poses,walk,hound,logo,guitarPlay,guitarSit,guitarWalk,guitarLift,workstation,deskArt]=await Promise.all(
+ ['studio.png','props.png','poses.png','walk.png','hound.png','nefors.svg','guitar-play.png','guitar-sit.png','guitar-walk.png','guitar-lift.png','workstation.png','desk-actions.png'].map(async file=>{
   const img=new Image();img.src=new URL('./references/room-v2-'+file,import.meta.url)
   await img.decode();return img
  })
@@ -109,28 +109,6 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const out=document.createElement('canvas');out.width=img.width;out.height=img.height
   const g=out.getContext('2d');g.imageSmoothingEnabled=false;paint(g);return out
  }
- function clipSprite(g,points){
-  g.beginPath();for(const [x,y] of points)g.lineTo(x,y)
-  g.closePath();g.clip()
- }
- // The entire acoustic is a single fixed projection of the standing instrument.
- // Only the isolated picking arm is transformed between frames.
- const arm=[[53,73],[57,66],[64,67],[70,72],[78,76],[84,76],[90,81],[90,86],[84,91],[79,90],[75,87],[69,86],[59,82]]
- const forearm=layer(strings,g=>{clipSprite(g,arm);g.drawImage(strings,0,0)})
- const player=layer(strings,g=>{
-  g.drawImage(strings,0,0)
-  g.clearRect(138,47,30,27)
-  g.save();g.translate(92,82);g.rotate(1.23);g.scale(.79,.81)
-  g.drawImage(workstation,160,0,60,138,-30,-87,60,138);g.restore()
-  g.save();clipSprite(g,[[48,66],[60,60],[70,69],[72,73],[57,79],[48,79]])
-  g.drawImage(strings,0,0);g.restore()
-  clipSprite(g,[[124,73],[129,65],[132,65],[137,69],[137,75],[132,82],[126,82]])
-  g.drawImage(strings,0,0)
- })
- const playFrames=Array.from({length:9},(_,i)=>layer(strings,g=>{
-  g.drawImage(player,0,0);g.translate(57,73);g.rotate((i-4)*.036)
-  g.drawImage(forearm,-57,-73)
- }))
  // The workstation uses complete registered frames: hands, neck, torso
  // and chair are drawn together. Only the small typing motion bends fingers.
  const typing=Array.from({length:4},(_,i)=>layer(deskArt,g=>{
@@ -193,9 +171,9 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  // One acoustic, one set of contours, three grips.
  function acoustic(x,y,angle=0,pivot=157){
   c.save();c.translate(Math.round(x),Math.round(y));c.rotate(angle)
-  c.scale(1.12,1.12);c.drawImage(workstation,160,0,60,138,-30,114-pivot,60,138);c.restore()
+  c.scale(1.00,1.00);c.drawImage(workstation,160,0,60,138,-30,114-pivot,60,138);c.restore()
  }
- function resting(){shadow(86,332,29);acoustic(86,329,-.08,251)}
+ function resting(){shadow(86,332,29);acoustic(83,332,-.04,251)}
   // Match each generated pose to its support before changing elevation.
   function fox(name,p){
    const pouf=[568,270],rug=[674,333],toe=[589,271],edge=[610,335]
@@ -255,77 +233,45 @@ export function roomV2({plate,roman,world,atlas,reduced}){
    if(['sit','play','up'].includes(name))dog(rug,items,curled)
    else dog(pouf,items,curled)
   }
- function step(x,y,right,distance,grip){
-  // Anchor feet by travelled distance; register each frame on its own hip.
+ function step(x,y,right,distance){
   const phase=distance/21.5,k=Math.floor(phase)%6
   const [hip,sole,belt]=[[72,114,70],[181,114,70],[292,114,70],[72,237,192],[185,237,192],[292,237,192]][k]
   const top=k<3?0:122,col=k%3*122
   local(x,y,1.78,right,()=>{
    const skew=((phase%1)-.5)*21.5/1.78/(sole-belt)
-   if(!grip){
-    c.drawImage(walk,col,top,122,belt-top,col-hip,top-sole,122,belt-top)
-    c.transform(1,0,skew,1,skew*(sole-belt),0)
-    c.drawImage(walk,col,belt,122,sole-belt,col-hip,belt-sole,122,sole-belt)
-   }
-   else{
-    c.save();c.transform(1,0,skew,1,skew*(sole-belt),0);path([[-16,-47],[16,-47],[16,-34],[38,0],[-38,0],[-16,-34]]);c.clip()
-    c.drawImage(walk,col,belt,122,sole-belt,col-hip,belt-sole,122,sole-belt);c.restore()
-    c.drawImage(poses,155,2,63,76,-37,belt-sole-73,63,76)
-    c.drawImage(poses,196,76,17,13,4,belt-sole+1,17,13)
-   }
+   c.drawImage(walk,col,top,122,belt-top,col-hip,top-sole,122,belt-top)
+   c.transform(1,0,skew,1,skew*(sole-belt),0)
+   c.drawImage(walk,col,belt,122,sole-belt,col-hip,belt-sole,122,sole-belt)
   })
-  if(grip){
-   const dir=right?1:-1
-   acoustic(x+dir*42.7,y-119,dir*.055)
-   local(x,y,1.78,right,()=>c.drawImage(poses,162,45,13,13,-30,-74,13,13))
-  }
  }
- function turning(x,y,p){
-  const right=p>=.5,dx=mix(-43,43,ease(p))
-  local(x,y,1.78,right,()=>{
-   // Remove the original fist before bringing the gripping arm across the body.
-   c.save();path([[-36,-119],[27,-119],[27,2],[-36,2],[-36,-56],[-10,-56],[-10,-76],[-36,-76]])
-   c.clip();c.drawImage(poses,156,2,63,121,-36,-119,63,121);c.restore()
-   const hand=-Math.abs(dx)/1.78
-   c.drawImage(poses,162,45,21,17,hand-6,-76,21,17)
-  })
-  acoustic(x+dx,y-120,right?.05:-.05)
-  local(x,y,1.78,right,()=>c.drawImage(poses,162,45,13,13,-Math.abs(dx)/1.78-6,-76,13,13))
+ function guitarCel(atlas,n,x,y,left=false){
+  c.save();c.translate(Math.round(x),Math.round(y));if(left)c.scale(-1,1)
+  c.drawImage(atlas,n%3*240,Math.floor(n/3)*248,240,233,-115,-229,237,231)
+  c.restore()
  }
+ // Grip, lift and pivot are authored cels. At the stand the guitar and
+ // supporting hand enter the same cel; only the stand remains underneath.
  function pickup(p,returning){
   shadow(stand,floor,31)
-  if(p>.55){turning(stand,floor,returning?0:(p-.55)/.45);return}
-  if(p<.16){
+  if(p<.12){
    resting()
    local(stand,floor,1.64,false,()=>c.drawImage(roman,148,136,59,126,-30,-126,59,126))
    return
   }
-  // The neck is already within standing reach. Plant both feet and lift
-  // from the exact position of the guitar on its stand, without a squat.
-  const q=ease((p-.26)/.29),tilt=-.08,delta=(157-251)*1.12
-  const x=mix(86-Math.sin(tilt)*delta,stand-43,q)
-  const y=mix(329+Math.cos(tilt)*delta,floor-120,q)
-  acoustic(x,y,mix(tilt,-.05,q))
-  local(stand,floor,1.78,false,()=>c.drawImage(poses,156,2,63,121,-36,-119,63,121))
+  const cel=returning?Math.min(2,Math.floor((p-.12)*3.65)):Math.min(5,Math.floor((p-.12)*7.1))
+  guitarCel(guitarLift,cel,stand,floor)
  }
  function musician(t,q,returning){
-  const x=seat,y=floor
-  if(q<.18){turning(x,y,returning?q/.18:1);return}
-  if(q<.62){
-   local(x,y,1.71,false,()=>c.drawImage(poses,29,133,78,116,-29,-113,78,116))
-   const a=ease((q-.18)/.44)
-   acoustic(x+60,y-99+6*a,mix(.07,1.27,a),157)
-   local(x,y,1.71,false,()=>{
-    c.drawImage(poses,86,184,18,15,28,-62,18,15)
-    c.drawImage(poses,54,194,16,15,-4,-52,16,15)
-   })
+  shadow(seat,floor,41)
+  if(q<.89){
+   guitarCel(guitarSit,Math.min(5,Math.floor(q*7)),seat,floor,returning&&q<.16)
    return
   }
-  const down=ease((q-.62)/.38)
-  const strum=(Math.sin(t*10)+.22*Math.sin(t*20))*(Math.cos(t*1.7)>.91?.28:1)
-  const pose=playFrames[4+Math.round(strum*3.6*down)]
-  shadow(556,325,76)
-  c.drawImage(pose,426,126,276,207)
+  // The full performer and guitar stay registered throughout each stroke.
+  const beat=[0,0,1,2,2,3,4,5,0,1,2,3,4,5,0,0]
+  const frame=q<.99?0:beat[Math.floor(t*13)%beat.length]
+  c.drawImage(guitarPlay,(frame%3)*192,Math.floor(frame/3)*222,
+   174,218,seat-101,floor-198,161,201)
  }
  function actor(name,p,t,lid,tea){
   const rising=name==='rise'?p:name==='seat'?1-p:null
@@ -349,7 +295,11 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   if(routes[name]){
    const [a,b]=routes[name],x=mix(a,b,p)
    shadow(x,floor,27)
-   step(x,floor,b>a,Math.abs(b-a)*p,name==='carry'||name==='carryBack')
+   const distance=Math.abs(b-a)*p
+   if(name==='carry'||name==='carryBack'){
+    const cel=distance<9||Math.abs(b-x)<9?4:Math.floor(distance/23)%4
+    guitarCel(guitarWalk,cel,x,floor,b<a)
+   }else step(x,floor,b>a,distance)
   }
  }
 
