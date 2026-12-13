@@ -10,6 +10,9 @@ const back=[['up',1.35],['carryBack',CARRY_BACK],['drop',DROP],['toDesk',1.55],[
 const leave=[['close',2.2],['rise',1.25],['switch',.72],['exit',4.25]]
 const enter=[['enter',4.25],['seat',1.25],['open',1.6]]
 const guitar=[...go,['play',12],...back]
+const awayAt=seconds=>seconds>=14400&&seconds<39600
+const guitarDuration=duration(guitar)
+const leaveDuration=duration(leave)
 const demos={guitar,leave,return:enter,tea:[['tea',4.1]]}
 // Choreography follows real local time. The manual demo shortens only the performance.
 function scene(seconds,t,demo,still){
@@ -24,7 +27,7 @@ function scene(seconds,t,demo,still){
    const u=t%(duration(list)+3)
    return requested==='leave'&&u>=duration(list)?['absent',0]:phase(list,u)
   }
-  if(seconds>=14400&&seconds<39600)return !still&&seconds<14400+duration(leave)?phase(leave,seconds-14400):['absent',0]
+  if(awayAt(seconds))return !still&&seconds<14400+duration(leave)?phase(leave,seconds-14400):['absent',0]
   if(!still&&seconds>=39600&&seconds<39600+duration(enter))return phase(enter,seconds-39600)
   if(seconds>=6300&&seconds<7200)return !still&&seconds<6300+duration(go)?phase(go,seconds-6300):['play',0]
   if(!still&&seconds>=7200&&seconds<7200+duration(back))return phase(back,seconds-7200)
@@ -38,7 +41,7 @@ const [studio,items,hound,logo,performance,workstation,facingDesk,beanbag,guitar
   await img.decode();return img
  })
 )
-export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame}){
+export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarget}){
  const hero=document.querySelector('.room'),canvas=hero.querySelector('canvas'),c=canvas.getContext('2d');
  canvas.width=W;canvas.height=H;c.imageSmoothingEnabled=false;
  const select=document.querySelector('#seasonIcon').nextElementSibling;
@@ -395,25 +398,49 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame}){
   }
   if(season===3&&((month===10&&date>=20)||(month===11&&date<=2)||manual))c.drawImage(atlas,1480,319,56,55,731,282,38,37)
  }
- return (t,demo)=>{
-  const now=new Date(),parts=Object.fromEntries(clock.formatToParts(now).map(({type,value})=>[type,+value]));
+ let requestPending=false,started=null,targetAvailable=false
+ const timeParts=now=>Object.fromEntries(clock.formatToParts(now).map(({type,value})=>[type,+value]))
+ function render(t,demo){
+  const now=new Date(),parts=timeParts(now);
   let {hour,minute,seconds}=roomTime(parts,now);
+  const away=awayAt(seconds)
   const month=+query.get('month')||parts.month,dayDate=+query.get('day')||parts.day;
   if(!manual)select.value=String(Math.floor(month%12/3));
   const season=+select.value;
   if(chosen!==season){icon.innerHTML='<path fill="none" stroke="currentColor" stroke-width="2" d="'+seasonIcons[season]+'"/>';chosen=season;}
-  const lighting=demo?.mode==='night'?'leave':demo?.lighting
+  let lighting=demo?.mode==='night'?'leave':demo?.lighting
   if(lighting==='day'){hour=14;minute=0;seconds=14*3600;}
   if(lighting==='evening'){hour=23;minute=0;seconds=23*3600;}
   if(lighting==='leave'){hour=4;minute=0;seconds=4*3600+demo.elapsed;}
 
-  const [name,p]=scene(seconds,t,demo,reduced.matches)
+  let [name,p]=scene(seconds,t,demo,reduced.matches)
+  if(away)requestPending=false
+  if(requestPending&&name==='code'&&started===null){
+   started=globalThis.performance.now()
+   requestPending=false
+  }
+  let secret=''
+  if(started!==null){
+   const elapsed=(globalThis.performance.now()-started)/1000
+   if(elapsed<guitarDuration){
+    ;[name,p]=reduced.matches?['play',0]:phase(guitar,elapsed)
+    secret='guitar'
+   }else if(away&&!reduced.matches&&elapsed<guitarDuration+leaveDuration){
+    ;[name,p]=phase(leave,elapsed-guitarDuration)
+    hour=4;minute=0;lighting='leave';secret='leave'
+   }else{
+    started=null
+    if(away){name='absent';p=0;hour=4;minute=0;lighting='leave'}
+   }
+  }
+  targetAvailable=!away&&started===null&&['code','tea','enter','open','seat'].includes(name)
+  onGuitarTarget?.(targetAvailable?[guitarRest-34,floor-161,69,161]:null)
   const hr=hour+minute/60,[rise,set]=[[9,16.3],[6,20.1],[4.5,22.3],[7.5,18.75]][season];
   const day=hr>=rise&&hr<set, twilight=!day&&!lighting&&(Math.abs(hr-rise)<.8||Math.abs(hr-set)<.8);
   const weather=weatherAt({...parts,month,day:dayDate},hour,minute,season);
 
   const ending=name==='close'||name==='open'
-  const nightRise=name==='rise'&&(demo?.mode==='night'||query.get('act')==='leave'||!demo&&hour===4)
+  const nightRise=name==='rise'&&(secret==='leave'||demo?.mode==='night'||query.get('act')==='leave'||!demo&&!secret&&hour===4)
   const closed=name==='absent'||name==='enter'||name==='exit'||name==='switch'||nightRise||name==='seat'&&(query.get('act')==='return'||!demo&&hour===11&&minute===0&&seconds<39600+duration(enter))
   const shut=ending?(name==='close'?p:1-p):closed?1:0
   const lid=ease((shut-.22)/.48)
@@ -422,7 +449,7 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame}){
   // Show steam while the desk is in use, never in the empty room.
   const brewAge=seconds%1800
   const warmth=name==='tea'?1:name==='code'?.42+.58*clamp((240-brewAge)/175):0
-  Object.assign(hero.dataset,{state:name,weather,light:day?'day':twilight?'twilight':'night',deskLight:lamp?'on':'off',teaSteam:warmth>0?'on':'off',test:demo?.mode||lighting||'auto',lid:lid===1?'closed':lid===0?'open':'moving'})
+  Object.assign(hero.dataset,{state:name,weather,light:day?'day':twilight?'twilight':'night',deskLight:lamp?'on':'off',teaSteam:warmth>0?'on':'off',test:secret==='guitar'?'guitar-shortcut':demo?.mode||lighting||'auto',lid:lid===1?'closed':lid===0?'open':'moving'})
   c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H)
   c.drawImage(studio,0,0,W,H)
   outside(day,twilight,season,weather,t)
@@ -472,5 +499,13 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame}){
   fox(name,p);actor(name,p,t,walkBehindDesk,standBehindDesk)
   if(!day&&!lamp)box(0,0,W,H,'#0a0c235e')
  }
+ render.requestGuitar=()=>{
+  const now=new Date()
+  if(!targetAvailable||awayAt(roomTime(timeParts(now),now).seconds))return false
+  requestPending=true
+  return true
+ }
+ render.cancelGuitar=()=>{requestPending=false;started=null}
+ return render
 }
 

@@ -7,15 +7,17 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const load=async name=>{const img=new Image();img.src='./references/'+name+'.png';await img.decode();return img}
 const [sheet,world,atlas,assets]=await Promise.all([
  load('01-site-concept'),load('02-expanded-world'),load('03-asset-atlas-concept'),
- v2?Promise.all([import('./room-v2.js?v=room-links'),load('room-v2-plate'),load('room-v2-roman')])
+ v2?Promise.all([import('./room-v2.js?v=guitar-secret'),load('room-v2-plate'),load('room-v2-roman')])
    :Promise.all([load('fox-generated'),load('guitar-generated')])
 ])
-let paint,foxFrame
-let placeFox=()=>{}
+let paint,foxFrame,guitarTarget
+let placeFox=()=>{},placeGuitar=()=>{}
 if(v2){
  const [{roomV2},plate,roman]=assets
  paint=roomV2({plate,roman,world,atlas,reduced,onFoxFrame:(...bounds)=>{
   foxFrame=bounds;placeFox()
+ },onGuitarTarget:bounds=>{
+  guitarTarget=bounds;placeGuitar()
  }})
 }else{
  const [fox,guitar]=assets
@@ -31,6 +33,7 @@ function syncRoomControls(){
  for(const button of lightButtons)button.setAttribute('aria-pressed',String((lighting||'auto')===button.dataset.roomLight))
 }
 for(const button of demoButtons)button.addEventListener('click',()=>{
+ paint.cancelGuitar?.()
  demo={mode:button.dataset.roomTest,started:performance.now()}
  syncRoomControls();tick()
 })
@@ -84,6 +87,7 @@ if(v2&&filters&&document.querySelector('#fox-card')){
  const room=document.querySelector('.room'),canvas=room.querySelector('canvas')
  const poster=document.querySelector('#games-poster'),shelf=document.querySelector('#comic-shelf')
  const fox=document.querySelector('#fox-hotspot'),foxCard=document.querySelector('#fox-card')
+ const guitar=document.querySelector('#guitar-hotspot')
  let fit
  const last=new WeakMap()
  function place(target,[x,y,w,h]){
@@ -98,6 +102,11 @@ if(v2&&filters&&document.querySelector('#fox-card')){
   target.hidden=false
  }
  placeFox=()=>{if(foxFrame)place(fox,foxFrame)}
+ placeGuitar=()=>{
+  if(!guitar)return
+  if(guitarTarget){place(guitar,guitarTarget);guitar.hidden=false}
+  else guitar.hidden=true
+ }
  // Match the drawn canvas content, not the room box (mobile clips empty wall).
  function placeHotspots(){
   const bounds=canvas.getBoundingClientRect(),host=room.getBoundingClientRect()
@@ -107,21 +116,25 @@ if(v2&&filters&&document.querySelector('#fox-card')){
    top:bounds.top-host.top+(bounds.height-canvas.height*scale)/2}
   place(shelf,[25,24,122,136])
   place(poster,[166,25,148,62])
-  placeFox()
+  placeFox();placeGuitar()
  }
  const observer=new ResizeObserver(placeHotspots)
  observer.observe(canvas);observer.observe(room)
  placeHotspots()
  function openFox(){if(!foxCard.open)foxCard.showModal()}
- let lastTap=-Infinity
- fox.addEventListener('pointerup',e=>{
-  if(e.pointerType!=='touch')return
-  const now=performance.now()
-  if(now-lastTap<=400){lastTap=-Infinity;openFox()}
-  else lastTap=now
- })
- fox.addEventListener('dblclick',openFox)
- fox.addEventListener('click',e=>{if(e.detail===0)openFox()})
+ function onDoubleActivation(target,action){
+  let lastTap=-Infinity
+  target.addEventListener('pointerup',e=>{
+   if(e.pointerType!=='touch')return
+   const now=performance.now()
+   if(now-lastTap<=400){lastTap=-Infinity;action()}
+   else lastTap=now
+  })
+  target.addEventListener('dblclick',action)
+  target.addEventListener('click',e=>{if(e.detail===0)action()})
+ }
+ onDoubleActivation(fox,openFox)
+ if(guitar)onDoubleActivation(guitar,()=>{if(paint.requestGuitar?.())tick()})
  foxCard.addEventListener('click',e=>{
   if(e.target!==foxCard)return
   const {left,right,top,bottom}=foxCard.getBoundingClientRect()
