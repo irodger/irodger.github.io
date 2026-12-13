@@ -6,6 +6,7 @@ export const projects=[
  ['Руклес','Генератор словосочетаний','Сгенерировать руклес','./rukles/',422,856,461,1140,fox],
  ['A8t0m4t','Антистресс с матюками','Выругаться','https://3uj8k.csb.app/',805,856,846,1139,arcade]
 ]
+const SCENE_DURATION_MS=2400
 function mine({rect,copy,shine,t,p}){
  const y=Math.floor(143*Math.max(0,(p-.38)/.62)**2)
  shine(38,54,33,.29+.12*Math.sin(t*7))
@@ -46,7 +47,7 @@ function bed({rect,shine,t,p}){
 function board({rect,shine,t,p}){
  shine(77,121,22,.3+.1*Math.sin(t*4))
  if(!p)return
- const y=Math.round(121-112*(1-Math.min(1,p*1.6))**2)
+ const y=Math.round(121-112*(1-p)**2)
  rect(60,y-23,34,26,'#512024');rect(62,y-22,14,24,'#f69348');rect(76,y-22,16,24,'#bb5126')
  for(let i=-8;i<=8;i++){const w=17-Math.abs(i)*2;rect(77-w,y-24+i,2*w,1,'#ffcb71')}
 }
@@ -109,7 +110,7 @@ export function gallery(sheet,reduced){
   }
   const copy=(sx,sy,w,h,dx,dy)=>c.drawImage(sheet,x+sx,y+sy,w,h,dx,dy,w,h)
   return (t,now)=>{
-   const p=opened?.button===button?(reduced.matches?1:Math.max(0,Math.min(1,(now-opened.start)/850))):0
+   const p=opened?.button===button?(reduced.matches?1:Math.max(0,Math.min(1,(now-opened.start)/SCENE_DURATION_MS))):0
    if(p===1&&overlay.hidden)reveal()
    copy(0,0,362,195,0,0)
    draw({t,p,rect,copy,shine})
