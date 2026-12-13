@@ -31,8 +31,8 @@ function scene(seconds,t,demo,still){
  const sip=(seconds+17)%83
  return !still&&sip>=0&&sip<4.1?['tea',sip/4.1]:['code',0]
 }
-const [studio,items,hound,logo,performance,workstation,facingDesk,seatAction,beanbag,guitarGait,standingGuitar,riseCels,teaCels,switchCels]=await Promise.all(
- ['room-no-pouf.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','roman-seat.png','beanbag.png','guitar-gait.png','guitar-stand.png','rise.png','tea-cels.png','lamp-switch.png'].map(async file=>{
+const [studio,items,hound,logo,performance,workstation,facingDesk,beanbag,guitarMaster,guitarWalk,riseCels,teaCels,switchCels]=await Promise.all(
+ ['room-no-pouf.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','beanbag.png','guitar-master.png','guitar-master-walk.png','rise.png','tea-cels.png','lamp-switch.png'].map(async file=>{
   const img=new Image();img.src=new URL('./references/room-v2-'+file,import.meta.url)
   await img.decode();return img
  })
@@ -175,10 +175,15 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   return Math.floor(t*4)%4===2?1:0
  }
 
- // The upright prop is generated from the same pickup cel as the carried instrument.
+ // One sheet supplies all the instrument poses, including the parked prop.
+ function guitarCel(n,x,y,left=false){
+  c.save();c.translate(Math.round(x),Math.round(y));if(left)c.scale(-1,1)
+  c.drawImage(guitarMaster,n%4*256,Math.floor(n/4)*256,256,256,-112,-247,256,256)
+  c.restore()
+ }
  function resting(){
-  shadow(guitarRest,332,29)
-  c.drawImage(standingGuitar,guitarRest-29,184,58,148)
+  shadow(guitarRest,333,29)
+  guitarCel(0,guitarRest,floor)
  }
   // Match each generated pose to its support before changing elevation.
   function fox(name,p){
@@ -259,15 +264,15 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   if(p<.025||p>.978){
    const x=p<.025?from:to
    const y=ground(x)
-   shadow(x,y,27);fullCel(base,x,y,dir<0);return
+   shadow(x,y,27);if(held)guitarCel(8,x,y,dir<0);else fullCel(base,x,y,dir<0);return
   }
   if(held){
    const cel=(i%2)*4+Math.min(3,Math.floor(u*4))
-   const sole=[129,118,97,82,129,117,99,81][cel]
-   const x=from+dir*(stride*i+stride*.42+(109-sole)*STANDING)
+   const travel=[32,16,0,-17,32,17,2,-17][cel]
+   const x=from+dir*(stride*i+stride*.54-travel)
    shadow(x,floor,27)
-   c.save();c.translate(Math.round(x),floor);c.scale(dir<0?-STANDING:STANDING,STANDING)
-   c.drawImage(guitarGait,cel%4*218,Math.floor(cel/4)*218,218,218,-109,-214,218,218)
+   c.save();c.translate(Math.round(x),floor);if(dir<0)c.scale(-1,1)
+   c.drawImage(guitarWalk,cel%4*224,Math.floor(cel/4)*248,224,248,-112,-245,224,248)
    c.restore()
    return
   }
@@ -298,22 +303,15 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const x=returning?returnStand:stand;
   shadow(x,floor,27)
   if(p<.11){resting();fullCel(0,x,floor,returning);return}
-  // Reach across the same instrument from each side of its stand, then
-  // finish in the direction of travel instead of turning back to the desk.
-  if(p>=.68){fullCel(4,x,floor,returning);return}
-  const i=p<.41?0:1,centre=[130,119][i]
-  fullCel(8+i,x+(returning?1:-1)*(109-centre)*STANDING,floor,!returning)
+  if(p>=.68){guitarCel(8,x,floor,returning);return}
+  const touch=returning?guitarRest+89:guitarRest-89
+  guitarCel(p<.41?2:3,touch,floor,returning)
  }
  function musician(t,q,returning){
-  if(q<.13){fullCel(4,seat,floor,returning);return}
-  if(q<.86){
-   const cel=q<.48?0:1
-   c.drawImage(seatAction,cel*218,0,218,218,455,121,218,218)
-   return
-  }
-  const beat=[13,13,14,14,15,13,13,14,15,15,13,13]
-  const frame=q<.99?13:beat[Math.floor(t*11)%beat.length]
-  c.drawImage(performance,frame%4*218,3*218,218,218,445,121,218,218)
+  if(q<.13){guitarCel(8,seat,floor,returning);return}
+  if(q<.86){guitarCel(q<.48?9:10,seat,floor);return}
+  const beat=[11,11,12,13,14,15,14,13,12,11]
+  guitarCel(q<.99?11:beat[Math.floor(t*11)%beat.length],seat,floor)
  }
  function actor(name,p,t,walkBehindDesk,standBehindDesk){
   const rising=name==='rise'?p:name==='seat'?1-p:null
@@ -409,7 +407,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const fx=[943,992,1045,1097][Math.floor(t*8)%4]
   c.drawImage(atlas,fx,282,42,58,669,224,43,59);c.restore()
   const occupied=name==='play'||name==='sit'&&p>=.13||name==='up'&&p<=.87
-  if(!occupied)c.drawImage(beanbag,470,222)
+  if(!occupied)c.drawImage(beanbag,467,215,182,120)
   fox(name,p);actor(name,p,t,walkBehindDesk,standBehindDesk)
   if(!day&&!lamp)box(0,0,W,H,'#0a0c235e')
  }
