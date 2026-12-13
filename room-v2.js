@@ -1,6 +1,6 @@
 import {phase,roomTime,weatherAt,clock,query,seasons} from './room.js'
 const STANDING=1.13
-const W=1086,H=362,desk=179,guitarRest=362,stand=guitarRest-84,returnStand=guitarRest+84,seat=558,floor=335
+const W=1086,H=362,desk=179,guitarRest=405,stand=guitarRest-84,returnStand=guitarRest+84,seat=558,floor=335
 const clamp=n=>Math.max(0,Math.min(1,n)), mix=(a,b,t)=>a+(b-a)*clamp(t), ease=t=>clamp(t)**2*(3-2*clamp(t))
 const duration=list=>list.reduce((s,[,d])=>s+d,0)
 const CARRY_OUT=3.45,CARRY_BACK=2.40
@@ -251,14 +251,15 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  // Register the planted heel of the contact pose and the same shoe in the
  // passing pose to one point. Travel occurs at cel changes, not by sliding
  // the planted shoe along with a continuously moving origin.
- function step(from,to,p,held){
+ function step(from,to,p,held,ground=()=>floor){
   const dir=Math.sign(to-from),distance=Math.abs(to-from)
   const steps=Math.max(1,held?Math.floor(distance/47):Math.round(distance/45)),stride=distance/steps
   const i=Math.min(steps-1,Math.floor(p*steps)),u=clamp(p*steps-i)
   const base=held?4:0
   if(p<.025||p>.978){
    const x=p<.025?from:to
-   shadow(x,floor,27);fullCel(base,x,floor,dir<0);return
+   const y=ground(x)
+   shadow(x,y,27);fullCel(base,x,y,dir<0);return
   }
   if(held){
    const cel=(i%2)*4+Math.min(3,Math.floor(u*4))
@@ -273,8 +274,14 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const contact=(i%2===0?1:3)
   const point=from+dir*(stride*i+stride*.42)
   const x=point-dir*(u<.51?(contact===1?122:126)-109:95-109)*STANDING
-  shadow(x,floor,27)
-  fullCel(u<.51?contact:2,x,floor,dir<0)
+  const y=ground(point)
+  shadow(x,y,27)
+  fullCel(u<.51?contact:2,x,y,dir<0)
+ }
+ // Follow the far side of the table, then step around its right end.
+ // Depth follows the planted shoe, not a phase-dependent layer switch.
+ function deskRouteGround(x){
+  return floor-11*ease((x-desk)/43)*(1-ease((x-278)/(stand-278)))
  }
  function risingCel(p,left){
   const n=p<.54?0:p<.72?1:2
@@ -367,8 +374,8 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const rising=name==='rise'?p:name==='seat'?1-p:null
   const furniture=workstationFrame(name,p,t,lid,tea)
   workstationCel(furniture)
-  const walkingToStand=name==='toGuitar'&&mix(desk,stand,p)<263
-  const walkingBackToDesk=name==='toDesk'&&mix(returnStand,desk,p)<263
+  const walkingToStand=name==='toGuitar'
+  const walkingBackToDesk=name==='toDesk'
   const leavingBehindDesk=name==='exit'
   const walkBehindDesk=walkingToStand||walkingBackToDesk||leavingBehindDesk
   const standBehindDesk=rising!==null&&rising>=.36
@@ -376,7 +383,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
    // The chair is behind the walker; the authored tabletop and supports
    // occlude him as he follows the wall on the far side of the desk.
    if(leavingBehindDesk)step(desk,-99,p,false)
-   else if(walkBehindDesk)step(walkingToStand?desk:returnStand,walkingToStand?stand:desk,p,false)
+   else if(walkBehindDesk)step(walkingToStand?desk:returnStand,walkingToStand?stand:desk,p,false,deskRouteGround)
    else risingCel(rising,lid>=.88||name==='seat')
    const scale=217/224
    const front=(x,y,w,h)=>c.drawImage(deskCels[furniture],x,y,w,h,71+x*scale,122+y*scale,w*scale,h*scale)
