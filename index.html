@@ -8,7 +8,26 @@
 <body>
 <header>
   <div class="room"><canvas width="790" height="246" aria-label="Комната Романа с видом на город, гитарой, Фоксом и камином"></canvas>
-    <button id="expand" title="Режим заставки" aria-label="Режим заставки"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+  </div>
+  <div class="room-menu">
+    <button id="scene-toggle" type="button" aria-expanded="false" aria-controls="scene-controls" aria-label="Управление комнатой">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5H21M3 12H21M3 19H21"/></svg>
+    </button>
+    <div id="scene-controls" class="controls" role="group" aria-label="Управление комнатой" hidden>
+      <div class="scenarios" role="group" aria-label="Сценарии">
+        <button type="button" data-room-test="guitar" aria-pressed="false">Гитара</button>
+        <button type="button" data-room-test="day" aria-pressed="false">День</button>
+        <button type="button" data-room-test="night" aria-pressed="false">Ночной уход</button>
+        <button type="button" data-room-test="auto" aria-pressed="true">По часам</button>
+      </div>
+      <div class="sound"><button data-track="lofi" aria-label="Lo-fi" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 3L22 1V17H20V19H15V17H13V14H15V12H19V6L10 8V20H8V22H3V20H1V17H3V15H7V3Z"/></svg><span>Lo-fi</span></button><input type="range" aria-label="Громкость музыки" value="45"></div>
+      <div class="sound"><button data-track="fire" aria-label="Камин" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 1h3v3h3v4h2v3h2V8h2v10h-2v3h-4v2h-2v-6h-2v-3h-2v4H8v5H6v-2H4v-3H2v-7h2V8h2v4h2V6h2Z"/></svg><span>Камин</span></button><input type="range" aria-label="Громкость камина" value="55"></div>
+      <label><svg viewBox="0 0 24 24" id="seasonIcon"></svg><select aria-label="Сезон"></select></label>
+      <button id="expand" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg>
+        <span>Режим заставки</span>
+      </button>
+    </div>
   </div>
   <div class="bio">
     <h1>Роман Дворянов</h1>
@@ -24,15 +43,7 @@
 <main>
 <section class="toolbar">
 <h2><svg viewBox="0 0 26 18"><path d="M4 2h18v2h2v4h2v8h-2v2h-4v-2h-2v-2H8v2H6v2H2v-2H0V8h2V4h2zM6 5v2H4v2h2v2h2V9h2V7H8V5zm10 3v2h2V8zm4-3v2h2V5z" fill-rule="evenodd"/></svg><span>Проекты</span></h2>
-<div class="controls">
-<div class="sound"><button data-track="lofi" aria-label="Lo-fi" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 3L22 1V17H20V19H15V17H13V14H15V12H19V6L10 8V20H8V22H3V20H1V17H3V15H7V3Z"/></svg><span>Lo-fi</span></button><input type="range" aria-label="Громкость музыки" value="45"></div>
-<div class="sound"><button data-track="fire" aria-label="Камин" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 1h3v3h3v4h2v3h2V8h2v10h-2v3h-4v2h-2v-6h-2v-3h-2v4H8v5H6v-2H4v-3H2v-7h2V8h2v4h2V6h2Z"/></svg><span>Камин</span></button><input type="range" aria-label="Громкость камина" value="55"></div>
-<label><svg viewBox="0 0 24 24" id="seasonIcon"></svg><select aria-label="Сезон"></select></label>
-  <button type="button" data-room-test="guitar" aria-pressed="false">Гитара</button>
-  <button type="button" data-room-test="day" aria-pressed="false">День</button>
-  <button type="button" data-room-test="night" aria-pressed="false">Ночной уход</button>
-  <button type="button" data-room-test="auto" aria-pressed="true">По часам</button>
-</div></section>
+</section>
 <div id="grid"></div>
 </main>
 <footer>Спасибо, что заглянули! <svg viewBox="0 0 13 11"><path d="M1 0h4v1h1v1h1V1h1V0h4v1h1v5h-2v2H9v2H8v1H5v-1H4V8H2V6H0V1h1Z"/></svg></footer>
