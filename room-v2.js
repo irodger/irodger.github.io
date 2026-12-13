@@ -298,8 +298,9 @@ export function roomV2({plate,roman,world,atlas,reduced}){
    const cel=(i%2)*4+Math.min(3,Math.floor(u*4))
    const travel=[32,16,0,-17,32,17,2,-17][cel]
    const x=from+dir*(stride*i+stride*.54-travel)
-   shadow(x,floor,27)
-   c.save();c.translate(Math.round(x),floor);if(dir<0)c.scale(-1,1)
+   const y=ground(x)
+   shadow(x,y,27)
+   c.save();c.translate(Math.round(x),Math.round(y));if(dir<0)c.scale(-1,1)
    c.drawImage(guitarWalk,cel%4*224,Math.floor(cel/4)*248,224,248,-112,-245,224,248)
    c.restore()
    return
@@ -359,6 +360,14 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const beat=[2,2,2,3,3,4,4,2,2]
   seatCel(beat[Math.floor(t*10)%beat.length])
  }
+ // Step toward the camera before crossing the pouf, then join the
+ // pickup mark again at its original depth. The standing and pickup
+ // cels stay anchored at either end of this foreground route.
+ function pastPouf(x){
+  const front=524
+  const depth=x>=front?(seat-x)/(seat-front):(x-returnStand)/(front-returnStand)
+  return floor+13*clamp(depth)
+ }
  function actor(name,p,t,walkBehindDesk,standBehindDesk){
   const rising=name==='rise'?p:name==='seat'?1-p:null
   if(!['pickup','carry','sit','play','up','carryBack','drop'].includes(name))resting()
@@ -372,7 +381,8 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const routes={toGuitar:[desk,stand],carry:[stand,seat],carryBack:[seat,returnStand],toDesk:[returnStand,desk],exit:[desk,-99],enter:[-99,desk]}
   if(routes[name]&&!walkBehindDesk){
    const [a,b]=routes[name]
-   step(a,b,name==='carryBack'?clamp(p*CARRY_BACK/1.35):p,name==='carry'||name==='carryBack')
+   if(name==='carryBack')step(a,b,clamp(p*CARRY_BACK/1.35),true,pastPouf)
+   else step(a,b,p,name==='carry')
   }
  }
 
