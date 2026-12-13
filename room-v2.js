@@ -106,10 +106,21 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  function local(x,y,s,flip,fn){
   c.save();c.translate(Math.round(x),Math.round(y));c.scale(flip?-s:s,s);fn();c.restore()
  }
- // The table, person, laptop and crockery are one registered cel.
- // The matte hides torso and hands where table and laptop are in front.
+ // Keep the perimeter, front fascia, drawer block and right leg on a
+ // single reference cel. Only Roman, the laptop and the cup change poses.
+ const deskSections=[[0,120,31,104],[174,120,50,104],[31,140,143,12],[31,152,43,72]]
+ const deskCels=Array.from({length:8},(_,i)=>{
+  const cel=document.createElement('canvas');cel.width=cel.height=224
+  const g=cel.getContext('2d');g.imageSmoothingEnabled=false
+  g.drawImage(facingDesk,i%4*224,Math.floor(i/4)*224,224,224,0,0,224,224)
+  for(const [x,y,w,h] of deskSections){
+   g.clearRect(x,y,w,h)
+   g.drawImage(facingDesk,x,y,w,h,x,y,w,h)
+  }
+  return cel
+ })
  function workstationCel(i){
-  c.drawImage(facingDesk,i%4*224,Math.floor(i/4)*224,224,224,71,122,217,217)
+  c.drawImage(deskCels[i],71,122,217,217)
  }
  function teaFrame(p){
   const t=4.1*Math.min(p,1-p)
@@ -336,8 +347,8 @@ export function roomV2({plate,roman,world,atlas,reduced}){
    if(leavingBehindDesk)step(desk,-99,p,false)
    else if(walkBehindDesk)step(walkingToStand?desk:returnStand,walkingToStand?stand:desk,p,false)
    else risingCel(rising,lid>=.88||name==='seat')
-   const sx=furniture%4*224,scale=217/224
-   const front=(x,y,w,h)=>c.drawImage(facingDesk,sx+x,224+y,w,h,71+x*scale,122+y*scale,w*scale,h*scale)
+   const scale=217/224
+   const front=(x,y,w,h)=>c.drawImage(deskCels[furniture],x,y,w,h,71+x*scale,122+y*scale,w*scale,h*scale)
    if(lid<.88)front(74,90,78,43)
    front(29,107,39,22)
    front(9,124,206,25)
