@@ -4,9 +4,9 @@ const MUG_RIMS=[[62, 111], [62, 111], [71, 96], [96, 75], [102, 65]]
 const W=1086,H=362,desk=179,guitarRest=405,stand=guitarRest-84,returnStand=guitarRest+84,seat=558,floor=335
 const clamp=n=>Math.max(0,Math.min(1,n)), mix=(a,b,t)=>a+(b-a)*clamp(t), ease=t=>clamp(t)**2*(3-2*clamp(t))
 const duration=list=>list.reduce((s,[,d])=>s+d,0)
-const CARRY_OUT=2.90,CARRY_BACK=2.40
-const go=[['rise',1.25],['toGuitar',1.55],['pickup',1.55],['carry',CARRY_OUT],['sit',1.35]]
-const back=[['up',1.35],['carryBack',CARRY_BACK],['drop',1.55],['toDesk',1.55],['seat',1.25]]
+const CARRY_OUT=2.18,CARRY_BACK=1.30,BACK_WALK=.92,DOG_BACK=2.40,DROP=1.55,SIT=1.35
+const go=[['rise',1.25],['toGuitar',1.55],['pickup',1.55],['carry',CARRY_OUT],['sit',SIT]]
+const back=[['up',1.35],['carryBack',CARRY_BACK],['drop',DROP],['toDesk',1.55],['seat',1.25]]
 const leave=[['close',2.2],['rise',1.25],['switch',.72],['exit',4.25]]
 const enter=[['enter',4.25],['seat',1.25],['open',1.6]]
 const guitar=[...go,['play',12],...back]
@@ -242,8 +242,8 @@ export function roomV2({plate,roman,world,atlas,reduced}){
     else dog(pouf,items,alert)
     return
    }
-   if(name==='carry'){
-    const t=p*CARRY_OUT
+   if(name==='carry'||name==='sit'){
+    const t=name==='carry'?p*CARRY_OUT:CARRY_OUT+p*SIT
     if(t<.12)dog(pouf,items,alert)
     else if(t<.31)dog(pouf,hound,sit)
     else if(t<.60)walkDog(pouf,toe,(t-.31)/.29,true)
@@ -256,9 +256,9 @@ export function roomV2({plate,roman,world,atlas,reduced}){
     else dog(rug,items,curled)
     return
    }
-   if(name==='carryBack'){
-    const elapsed=p*CARRY_BACK
-    const t=elapsed<.34?elapsed*(2.55/.34):2.55+(elapsed-.34)*(2.5/(CARRY_BACK-.34))
+   if(name==='carryBack'||name==='drop'){
+    const elapsed=name==='carryBack'?p*CARRY_BACK:CARRY_BACK+p*DROP
+    const t=elapsed<.34?elapsed*(2.55/.34):2.55+(elapsed-.34)*(2.5/(DOG_BACK-.34))
     if(t<2.05)dog(rug,items,curled)
     else if(t<2.32)dog(rug,items,alert)
     else if(t<2.55)dog(rug,hound,stand)
@@ -272,7 +272,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
     else dog(pouf,items,curled)
     return
    }
-   if(['sit','play','up'].includes(name))dog(rug,items,curled)
+   if(['play','up'].includes(name))dog(rug,items,curled)
    else dog(pouf,items,curled)
   }
  // Full cels share one authored head/body scale. They are never cut or warped.
@@ -381,7 +381,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const routes={toGuitar:[desk,stand],carry:[stand,seat],carryBack:[seat,returnStand],toDesk:[returnStand,desk],exit:[desk,-99],enter:[-99,desk]}
   if(routes[name]&&!walkBehindDesk){
    const [a,b]=routes[name]
-   if(name==='carryBack')step(a,b,clamp(p*CARRY_BACK/1.35),true,pastPouf)
+   if(name==='carryBack')step(a,b,clamp(p*CARRY_BACK/BACK_WALK),true,pastPouf)
    else step(a,b,p,name==='carry')
   }
  }
