@@ -109,6 +109,20 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  }
  // The parked mug is an independent prop. The generated mug action
  // contains no furniture; the table and laptop are registered once.
+ // Apply the mug palette at render setup, preserving the sprite and its alpha.
+ const mugInk=document.createElement('canvas')
+ mugInk.width=mugCels.width;mugInk.height=mugCels.height
+ const ink=mugInk.getContext('2d',{willReadFrequently:true})
+ ink.drawImage(mugCels,0,0)
+ const swatch=ink.getImageData(0,0,mugInk.width,mugInk.height)
+ for(let i=0;i<swatch.data.length;i+=4){
+  const [r,g,b,a]=swatch.data.subarray(i,i+4)
+  if(a&&g-r>=7&&g-b>=7){
+   const shade=Math.round(g*.60)
+   swatch.data[i]=shade;swatch.data[i+1]=shade;swatch.data[i+2]=shade+3
+  }
+ }
+ ink.putImageData(swatch,0,0)
  const deskScale=217/224, deskX=71, deskY=122
  const deskSections=[[0,120,31,104],[174,120,50,104],[31,140,143,12],[31,152,43,72]]
  const deskCels=Array.from({length:12},(_,i)=>{
@@ -127,7 +141,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
    g.clearRect(0,149,224,75)
    g.drawImage(facingDesk,0,149,224,75,0,149,224,75)
    g.save();g.beginPath();g.rect(0,0,224,113);g.rect(0,113,72,111);g.rect(76,113,148,111);g.clip()
-   g.drawImage(mugCels,n*224,0,224,224,0,0,224,224)
+   g.drawImage(mugInk,n*224,0,224,224,0,0,224,224)
    g.restore()
    g.save();g.beginPath();g.roundRect(76,88,75,51,3);g.clip()
    g.drawImage(facingDesk,0,0,224,224,0,0,224,224);g.restore()
@@ -142,7 +156,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   c.drawImage(deskCels[i],deskX,deskY,217,217)
  }
  function parkedMug(){
-  c.drawImage(mugCels,0,0,224,224,deskX,deskY,217,217)
+  c.drawImage(mugInk,0,0,224,224,deskX,deskY,217,217)
  }
  function teaFrame(p){
   const t=4.1*Math.min(p,1-p)
