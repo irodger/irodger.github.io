@@ -163,12 +163,9 @@ header{grid-template-columns:65% 35%;background:#241932}
  .room-v2 nav svg{width:15px}
 }
 
-/* Hidden in plain sight: lighting up the poster gives away the shortcut. */
-.room-hotspot{position:absolute;z-index:1;border-radius:4px;touch-action:manipulation}
+/* No pointer cues on room easter eggs. */
+.room-hotspot{position:absolute;z-index:1;border-radius:4px;touch-action:manipulation;cursor:inherit;-webkit-tap-highlight-color:transparent}
 .room-hotspot:focus-visible{outline-offset:0;box-shadow:inset 0 0 16px #f7af692b}
-@media(hover:hover){
- .room-hotspot:not(#fox-hotspot):hover{box-shadow:inset 0 0 16px #f7af693f,0 0 12px #f7af6930}
-}
 .project-filters:not([hidden]){display:flex;gap:6px;flex-shrink:0}
 .project-filters button{min-width:44px;min-height:40px;padding:0 12px;border:1px solid var(--edge);border-radius:8px;background:#19142e}
 .project-filters button[aria-pressed=true]{color:#ffe6ce;background:#48306e;border-color:#ad86eb}
@@ -185,7 +182,6 @@ header{grid-template-columns:65% 35%;background:#241932}
 .fox-copy ul{padding:0 0 0 19px;margin:0;color:#dfcfee;line-height:1.55}
 .fox-copy li+li{margin-top:5px}
 
-#fox-hotspot{cursor:inherit;-webkit-tap-highlight-color:transparent}
 .fox-photos{--avatar-size:clamp(72px,23vw,100px);display:flex;justify-content:center;gap:14px;padding:24px 12px 0}
 .fox-photos figure{margin:0;width:max(108px,var(--avatar-size));text-align:center}
 .fox-photos img{display:block;width:var(--avatar-size);height:var(--avatar-size);border-radius:50%;object-fit:cover;object-position:center 73%;margin:auto;border:1px solid #8466a5}
