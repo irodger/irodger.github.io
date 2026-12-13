@@ -205,24 +205,32 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   c.save();c.translate(x-10,y);c.rotate(angle);c.scale(-1,1)
   c.drawImage(items,153,165,79,71,-23,-13,27,24);c.restore()
  }
+ // Restore the actual desk lip between the leg and torso layers, not a patch over the laptop.
+ function deskLip(){
+  c.save();path([[183,221],[287,221],[287,227],[275,231],[183,232]]);c.clip()
+  c.drawImage(studio,0,0,W,H);c.restore()
+ }
  function seated(sip,reach,t){
   if(!grip&&!reach&&!lid){
    const f=typeFrames[[0,1,3,2,0,2,1,0][Math.floor(t*8)%8]]
-   c.drawImage(f,0,0,160,100,135,69,244,152)
    c.drawImage(f,0,100,160,48,135,221,244,102)
+   deskLip()
+   c.drawImage(f,0,0,160,100,135,69,244,152)
    return
   }
   // Alternate pose: forearm and palm pivot as one from the shoulder. The
   // keyboard is separate only when his hands are no longer resting on it.
   if(sip>.96){
-   c.drawImage(actions,116,0,115,90,146,73,190,146)
    c.drawImage(actions,116,90,115,46,146,219,190,104)
+   deskLip()
+   c.drawImage(actions,116,0,115,90,146,73,190,146)
    return
   }
+  c.drawImage(actions,0,90,115,46,146,219,190,104)
+  deskLip()
   c.drawImage(actions,0,0,115,54,146,73,190,88)
   c.drawImage(actions,63,54,52,13,250,161,86,21)
   c.drawImage(actions,0,67,115,23,146,182,190,37)
-  c.drawImage(actions,0,90,115,46,146,219,190,104)
   const a=lid*1.84,armX=255,armY=170
   if(holding){
    // Hinge the sleeve at the elbow; the generated fingers and cup move as
@@ -262,32 +270,65 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   c.scale(1.12,1.12);c.drawImage(items,35,114,65,138,-33,114-pivot,65,138);c.restore()
  }
  function resting(){shadow(86,332,29);acoustic(86,332,-.10,251)}
- function fox(name,p){
-  let f=0
-  if(name==='pickup')f=p*.36
-  else if(name==='carry')f=.36+p*1.65
-  else if(['sit','play','up'].includes(name))f=2
-  else if(name==='carryBack')f=2-p*1.58
-  else if(name==='drop')f=.42*(1-p)
-  const returning=name==='carryBack'||name==='drop'
-  const x=mix(568,670,ease((f-.44)/.64)),y=mix(270,342,ease((f-.44)/.32))
-  let sprite=items,frame=[6,42,110,62],scale=.77,turn=false,angle=0
-  if(f>0&&f<1.6){
-   if(f<.21||f>1.31){frame=[131,21,115,79];scale=.78}
-   else{
-    sprite=hound;turn=!returning&&f>.3&&f<1.18
-    if(f<.32||f>1.18){frame=[18,18,91,92];scale=.80}
-    else if(f<.45||f>1.06){frame=[126,18,110,91];scale=.78}
-    else if(f<.76){frame=[252,26,118,86];scale=.81;angle=returning?.38:0}
-    else {frame=[[11,143,112,86],[135,143,105,86],[259,143,113,86],[135,143,105,86]][Math.floor((f-.76)*22)%4];scale=.79}
+  // Match each generated pose to its support before changing elevation.
+  function fox(name,p){
+   const pouf=[568,270],rug=[674,333],toe=[589,271],edge=[610,335]
+   const curled=[6,42,110,62],alert=[131,21,115,79]
+   const sit=[18,18,91,92],stand=[126,18,110,91],crouch=[252,26,118,86]
+   const stepA=[11,143,112,86],stepB=[135,143,105,86],stepC=[259,143,113,86]
+   function dog([x,y],sprite,frame,faceRight=false,air=false){
+    if(!air)shadow(x,y,30)
+    local(x,y,.78,faceRight,()=>{
+     const [sx,sy,w,h]=frame
+     c.drawImage(sprite,sx,sy,w,h,-w/2,-h,w,h)
+    })
    }
+   function walkDog(from,to,u,right){
+    const cycle=Math.min(3,Math.floor(clamp(u)*4))
+    dog([mix(from[0],to[0],u),mix(from[1],to[1],u)],hound,[stepA,stepB,stepC,stepB][cycle],right)
+   }
+   function hop(from,to,u,right){
+    const x=mix(from[0],to[0],u),y=mix(from[1],to[1],u)-23*4*u*(1-u)
+    shadow(x,334,18)
+    dog([x,y],hound,stepA,right,true)
+   }
+   if(name==='pickup'){
+    if(p<.45)dog(pouf,items,curled)
+    else dog(pouf,items,alert)
+    return
+   }
+   if(name==='carry'){
+    const t=p*5.05
+    if(t<.12)dog(pouf,items,alert)
+    else if(t<.31)dog(pouf,hound,sit)
+    else if(t<.60)walkDog(pouf,toe,(t-.31)/.29,true)
+    else if(t<.82)dog(toe,hound,crouch,true)
+    else if(t<1.29)hop(toe,edge,(t-.82)/.47,true)
+    else if(t<1.43)dog(edge,hound,crouch,true)
+    else if(t<2.10)walkDog(edge,rug,(t-1.43)/.67,true)
+    else if(t<2.29)dog(rug,hound,stand)
+    else if(t<2.50)dog(rug,items,alert)
+    else dog(rug,items,curled)
+    return
+   }
+   if(name==='carryBack'){
+    const t=p*5.05
+    if(t<2.05)dog(rug,items,curled)
+    else if(t<2.32)dog(rug,items,alert)
+    else if(t<2.55)dog(rug,hound,stand)
+    else if(t<3.22)walkDog(rug,edge,(t-2.55)/.67,false)
+    else if(t<3.44)dog(edge,hound,crouch)
+    else if(t<3.99)hop(edge,toe,(t-3.44)/.55,false)
+    else if(t<4.13)dog(toe,hound,crouch)
+    else if(t<4.43)walkDog(toe,pouf,(t-4.13)/.30,false)
+    else if(t<4.62)dog(pouf,hound,sit)
+    else if(t<4.85)dog(pouf,items,alert)
+    else dog(pouf,items,curled)
+    return
+   }
+   if(['sit','play','up'].includes(name))dog(rug,items,curled)
+   else dog(pouf,items,curled)
   }
-  if(f<.45||f>.76)shadow(x,y,33)
-  local(x,y,scale,turn,()=>{
-   c.rotate(angle);const [sx,sy,w,h]=frame
-   c.drawImage(sprite,sx,sy,w,h,-w/2,-h,w,h)
-  })
- }
  function step(x,y,right,distance,grip){
   // Anchor feet by travelled distance; register each frame on its own hip.
   const phase=distance/21.5,k=Math.floor(phase)%6
@@ -399,7 +440,6 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   if(chosen!==season){icon.innerHTML='<path fill="none" stroke="currentColor" stroke-width="2" d="'+seasonIcons[season]+'"/>';chosen=season;}
   if(demo?.mode==='day'){hour=14;minute=0;seconds=14*3600;}
   if(demo?.mode==='night'){hour=4;minute=0;seconds=4*3600+demo.elapsed;}
-  if(demo?.mode==='guitar'){hour=1;minute=45;seconds=105*60+demo.elapsed;}
 
   const [name,p]=scene(seconds,t,demo,reduced.matches)
   const hr=hour+minute/60,[rise,set]=[[9,16.3],[6,20.1],[4.5,22.3],[7.5,18.75]][season];
@@ -410,7 +450,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const closed=name==='absent'||name==='enter'||name==='exit'||name==='rise'&&(demo?.mode==='night'||query.get('act')==='leave'||!demo&&hour===4)||name==='seat'&&(query.get('act')==='return'||!demo&&hour===11&&minute===0&&seconds<39600+duration(enter))
   const shut=ending?(name==='close'?p:1-p):closed?1:0
   lid=ease((shut-.22)/.48)
-  const lamp=!day&&shut<.84
+  const lamp=!day&&name!=='absent'&&!(name==='exit'&&p>=.48)&&!(name==='enter'&&p<.52)
   const reach=ending?ease(shut/.22)*ease((.84-shut)/.15):0
   const sip=name==='tea'?ease((Math.min(p,1-p)-.13)/.30):0
   grip=name==='tea'?ease(Math.min(p,1-p)/.13):0
@@ -429,7 +469,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   light(693,267,106,'rgba(255,87,20,'+(.35+.07*Math.sin(t*8))+')')
   const fx=[943,992,1045,1097][Math.floor(t*8)%4]
   c.drawImage(atlas,fx,282,42,58,669,224,43,59);c.restore()
-  fox(name,p);actor(name,p,t,sip,reach)
+   fox(name,p);actor(name,p,t,sip,reach)
   c.save()
   if(day){
    c.globalCompositeOperation='screen';light(442,179,446,season===0?'#adcfff79':'#f9d38977');light(156,202,267,season===0?'#86accc40':'#fdc58b47')
