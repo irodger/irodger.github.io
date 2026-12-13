@@ -32,8 +32,8 @@ function scene(seconds,t,demo,still){
  const sip=(seconds+17)%83
  return !still&&sip>=0&&sip<4.1?['tea',sip/4.1]:['code',0]
 }
-const [studio,items,hound,logo,performance,workstation,facingDesk,beanbag,guitarMaster,guitarWalk,riseCels,mugCels,tableTop,switchCels]=await Promise.all(
- ['room-no-pouf.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','beanbag.png','guitar-master.png','guitar-master-walk.png','rise.png','mug-action.png','table-top.png','lamp-switch.png'].map(async file=>{
+const [studio,items,hound,logo,performance,workstation,facingDesk,beanbag,guitarMaster,guitarWalk,guitarSeat,riseCels,mugCels,tableTop,switchCels]=await Promise.all(
+ ['room-no-pouf.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','beanbag.png','guitar-master.png','guitar-master-walk.png','guitar-seat-poses.png','rise.png','mug-action.png','table-top.png','lamp-switch.png'].map(async file=>{
   const img=new Image();img.src=new URL('./references/room-v2-'+file,import.meta.url)
   await img.decode();return img
  })
@@ -337,11 +337,27 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const touch=returning?guitarRest+89:guitarRest-89
   guitarCel(p<.41?2:3,touch,floor,returning)
  }
- function musician(t,q,returning){
-  if(q<.13){guitarCel(8,seat,floor,returning);return}
-  if(q<.86){guitarCel(q<.48?9:10,seat,floor);return}
-  const beat=[11,11,12,13,14,15,14,13,12,11]
-  guitarCel(q<.99?11:beat[Math.floor(t*11)%beat.length],seat,floor)
+ // The pouf is permanent room furniture. Only the player and guitar
+ // change pose, and the same planted feet anchor both directions.
+ function seatCel(n,left=false){
+  c.save();c.translate(seat,floor);if(left)c.scale(-1,1)
+  c.drawImage(guitarSeat,n%4*224,Math.floor(n/4)*256,224,256,-112,-247,224,256)
+  c.restore()
+ }
+ function musician(t,name,p){
+  if(name==='sit'){
+   if(p<.12){guitarCel(8,seat,floor);return}
+   seatCel(p<.40?0:p<.72?1:2)
+   return
+  }
+  if(name==='up'){
+   if(p<.79)seatCel(p<.13?2:p<.38?1:p<.57?5:6)
+   else if(p<.91)fullCel(10,seat,floor)
+   else seatCel(7,true)
+   return
+  }
+  const beat=[2,2,2,3,3,4,4,2,2]
+  seatCel(beat[Math.floor(t*10)%beat.length])
  }
  function actor(name,p,t,walkBehindDesk,standBehindDesk){
   const rising=name==='rise'?p:name==='seat'?1-p:null
@@ -352,7 +368,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
    return
   }
   if(name==='pickup'||name==='drop'){pickup(name==='drop'?1-p:p,name==='drop');return}
-  if(name==='play'||name==='sit'||name==='up'){musician(t,name==='play'?1:name==='sit'?p:1-p,name==='up');return}
+  if(name==='play'||name==='sit'||name==='up'){musician(t,name,p);return}
   const routes={toGuitar:[desk,stand],carry:[stand,seat],carryBack:[seat,returnStand],toDesk:[returnStand,desk],exit:[desk,-99],enter:[-99,desk]}
   if(routes[name]&&!walkBehindDesk){
    const [a,b]=routes[name]
@@ -425,6 +441,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
    if(lid<.88)front(74,90,78,43)
    front(29,107,39,22)
    front(9,124,206,25)
+   front(73,149,112,8) // lower desk rail stays in front of the legs
    front(10,149,64,74)
    front(184,149,30,74)
   }
@@ -437,8 +454,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   light(693,267,106,'rgba(255,87,20,'+(.35+.07*Math.sin(t*8))+')')
   const fx=[943,992,1045,1097][Math.floor(t*8)%4]
   c.drawImage(atlas,fx,282,42,58,669,224,43,59);c.restore()
-  const occupied=name==='play'||name==='sit'&&p>=.13||name==='up'&&p<=.87
-  if(!occupied)c.drawImage(beanbag,467,215,182,120)
+  c.drawImage(beanbag,467,215,182,120)
   fox(name,p);actor(name,p,t,walkBehindDesk,standBehindDesk)
   if(!day&&!lamp)box(0,0,W,H,'#0a0c235e')
  }
