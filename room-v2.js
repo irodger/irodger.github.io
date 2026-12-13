@@ -128,7 +128,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  }
  function worklight(lit){
   // Draw the shade and its beam in the same lamp-local coordinates.
-  c.save();c.translate(75,202);c.scale(39/93,50/119)
+  c.save();c.translate(268,202);c.scale(-39/93,50/119)
   c.drawImage(items,272,126,93,119,0,0,93,119)
   if(lit){
    const lip=[[54,48],[63,41],[80,35],[87,34],[89,36],[81,43],[64,51],[56,52]]
