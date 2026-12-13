@@ -3,10 +3,10 @@ const STANDING=1.13
 const W=1086,H=362,desk=179,guitarRest=405,stand=guitarRest-84,returnStand=guitarRest+84,seat=558,floor=335
 const clamp=n=>Math.max(0,Math.min(1,n)), mix=(a,b,t)=>a+(b-a)*clamp(t), ease=t=>clamp(t)**2*(3-2*clamp(t))
 const duration=list=>list.reduce((s,[,d])=>s+d,0)
-const CARRY_OUT=3.45,CARRY_BACK=2.40
+const CARRY_OUT=2.90,CARRY_BACK=2.40
 const go=[['rise',1.25],['toGuitar',1.55],['pickup',1.55],['carry',CARRY_OUT],['sit',1.35]]
 const back=[['up',1.35],['carryBack',CARRY_BACK],['drop',1.55],['toDesk',1.55],['seat',1.25]]
-const leave=[['close',2.2],['rise',1.25],['exit',4.25]]
+const leave=[['close',2.2],['rise',1.25],['switch',.72],['exit',4.25]]
 const enter=[['enter',4.25],['seat',1.25],['open',1.6]]
 const guitar=[...go,['play',12],...back]
 const demos={guitar,leave,return:enter,tea:[['tea',4.1]]}
@@ -31,8 +31,8 @@ function scene(seconds,t,demo,still){
  const sip=(seconds+17)%83
  return !still&&sip>=0&&sip<4.1?['tea',sip/4.1]:['code',0]
 }
-const [studio,items,hound,logo,performance,workstation,facingDesk,seatAction,beanbag,guitarGait,standingGuitar,riseCels,teaCels]=await Promise.all(
- ['room-no-pouf.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','roman-seat.png','beanbag.png','guitar-gait.png','guitar-stand.png','rise.png','tea-cels.png'].map(async file=>{
+const [studio,items,hound,logo,performance,workstation,facingDesk,seatAction,beanbag,guitarGait,standingGuitar,riseCels,teaCels,switchCels]=await Promise.all(
+ ['room-no-pouf.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','roman-seat.png','beanbag.png','guitar-gait.png','guitar-stand.png','rise.png','tea-cels.png','lamp-switch.png'].map(async file=>{
   const img=new Image();img.src=new URL('./references/room-v2-'+file,import.meta.url)
   await img.decode();return img
  })
@@ -253,7 +253,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  // the planted shoe along with a continuously moving origin.
  function step(from,to,p,held,ground=()=>floor){
   const dir=Math.sign(to-from),distance=Math.abs(to-from)
-  const steps=Math.max(1,held?Math.floor(distance/47):Math.round(distance/45)),stride=distance/steps
+  const steps=Math.max(1,held?Math.floor(distance/54):Math.round(distance/45)),stride=distance/steps
   const i=Math.min(steps-1,Math.floor(p*steps)),u=clamp(p*steps-i)
   const base=held?4:0
   if(p<.025||p>.978){
@@ -283,11 +283,16 @@ export function roomV2({plate,roman,world,atlas,reduced}){
  function deskRouteGround(x){
   return floor-11*ease((x-desk)/43)*(1-ease((x-278)/(stand-278)))
  }
- function risingCel(p,left){
+ const farFloor=floor-11
+ function risingCel(p,left,y=floor){
   const n=p<.54?0:p<.72?1:2
-  c.save();c.translate(desk,floor);if(left)c.scale(-1,1)
+  c.save();c.translate(desk,Math.round(y));if(left)c.scale(-1,1)
   c.drawImage(riseCels,n*224,0,224,240,-112,-237,224,240)
   c.restore()
+ }
+ function switchCel(p){
+  const n=p<.28?0:p<.66?1:2
+  c.drawImage(switchCels,n*256,0,256,240,desk-112,farFloor-237,256,240)
  }
  function pickup(p,returning){
   const x=returning?returnStand:stand;
@@ -323,7 +328,7 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const routes={toGuitar:[desk,stand],carry:[stand,seat],carryBack:[seat,returnStand],toDesk:[returnStand,desk],exit:[desk,-99],enter:[-99,desk]}
   if(routes[name]&&!walkBehindDesk){
    const [a,b]=routes[name]
-   step(a,b,p,name==='carry'||name==='carryBack')
+   step(a,b,name==='carryBack'?clamp(p*CARRY_BACK/1.35):p,name==='carry'||name==='carryBack')
   }
  }
 
@@ -352,10 +357,11 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const weather=weatherAt({...parts,month,day:dayDate},hour,minute,season);
 
   const ending=name==='close'||name==='open'
-  const closed=name==='absent'||name==='enter'||name==='exit'||name==='rise'&&(demo?.mode==='night'||query.get('act')==='leave'||!demo&&hour===4)||name==='seat'&&(query.get('act')==='return'||!demo&&hour===11&&minute===0&&seconds<39600+duration(enter))
+  const nightRise=name==='rise'&&(demo?.mode==='night'||query.get('act')==='leave'||!demo&&hour===4)
+  const closed=name==='absent'||name==='enter'||name==='exit'||name==='switch'||nightRise||name==='seat'&&(query.get('act')==='return'||!demo&&hour===11&&minute===0&&seconds<39600+duration(enter))
   const shut=ending?(name==='close'?p:1-p):closed?1:0
   const lid=ease((shut-.22)/.48)
-  const lamp=!day&&name!=='absent'&&!(name==='exit'&&p>=.48)&&!(name==='enter'&&p<.52)
+  const lamp=!day&&name!=='absent'&&name!=='exit'&&!(name==='switch'&&p>=.28)&&!(name==='enter'&&p<.52)
   const tea=name==='tea'?teaFrame(p):0
   // Heat fades on the room clock, not on page entry, and never survives departure.
   const brewAge=seconds%1800
@@ -379,12 +385,13 @@ export function roomV2({plate,roman,world,atlas,reduced}){
   const leavingBehindDesk=name==='exit'
   const walkBehindDesk=walkingToStand||walkingBackToDesk||leavingBehindDesk
   const standBehindDesk=rising!==null&&rising>=.36
-  if(standBehindDesk||walkBehindDesk){
+  if(standBehindDesk||walkBehindDesk||name==='switch'){
    // The chair is behind the walker; the authored tabletop and supports
    // occlude him as he follows the wall on the far side of the desk.
-   if(leavingBehindDesk)step(desk,-99,p,false)
+   if(leavingBehindDesk)step(desk,-99,p,false,()=>farFloor)
+    else if(name==='switch')switchCel(p)
    else if(walkBehindDesk)step(walkingToStand?desk:returnStand,walkingToStand?stand:desk,p,false,deskRouteGround)
-   else risingCel(rising,lid>=.88||name==='seat')
+   else risingCel(rising,name==='seat',nightRise?mix(floor,farFloor,ease((rising-.36)/.5)):floor)
    const scale=217/224
    const front=(x,y,w,h)=>c.drawImage(deskCels[furniture],x,y,w,h,71+x*scale,122+y*scale,w*scale,h*scale)
    if(lid<.88)front(74,90,78,43)
