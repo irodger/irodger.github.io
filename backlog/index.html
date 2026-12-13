@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#091d23">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffc673'/%3E%3Cpath d='M8 8h16v16H8zM11 12h10M11 16h10M11 20h10' fill='none' stroke='%23091d23' stroke-width='2'/%3E%3C/svg%3E">
+  <title>Backlog Defence</title>
+  <script type="module" crossorigin src="./assets/index-B9P32U-W.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DvXZjeYL.css">
+  <script src="./offline-client.js" defer></script>
+</head>
+<body>
+  <section id="title-screen" class="title-screen" aria-labelledby="title-name">
+    <div class="title-scene" aria-hidden="true">
+      <canvas id="title-city" width="640" height="360"></canvas>
+      <canvas id="title-rain" width="960" height="540"></canvas>
+      <div class="title-interior"></div>
+    </div>
+    <div class="title-menu">
+      <span class="title-emblem" aria-hidden="true"></span>
+      <h1 id="title-name">Backlog <em>Defence</em></h1>
+      <button id="title-continue" class="title-start" type="button" hidden>Продолжить</button>
+      <button id="title-start" class="title-start" type="button">Новая игра</button>
+      <details class="title-settings">
+        <summary>Настройки</summary>
+        <label><input id="title-weather" type="checkbox"> Анимация дождя</label>
+        <div data-audio-settings></div>
+      </details>
+      <button id="apply-game-update" class="title-start" data-update-button type="button" hidden>Установить обновление</button>
+      <p data-update-message role="status" hidden></p>
+      <button id="install-game" type="button" hidden>Установить игру</button>
+      <p class="title-build"><span id="game-version"></span><span id="offline-ready" hidden>Доступно офлайн</span></p>
+    </div>
+  </section>
+  <section id="campaign-screen" class="campaign-screen" aria-label="Карта кампании" hidden></section>
+  <main id="game-screen" hidden>
+    <header class="masthead">
+      <div class="brand"><span class="office-logo" data-office-icon="folder" aria-hidden="true"></span><div class="brand-copy"><small><span id="company-name"></span></small><h1>Backlog Defence</h1></div></div>
+      <div class="stats" id="stats"></div>
+      <div class="masthead-actions">
+        <div class="game-tools"><button id="priority" type="button" data-action="ability:priority" hidden></button>
+        <details id="team-events" hidden><summary id="team-event-count"></summary><div id="team-event-list"></div></details></div>
+        <button id="open-campaign" type="button" aria-label="Карта компании" title="Открыть карту кампании"><span data-office-icon="map"></span><span>Карта</span></button>
+        <button id="open-game-menu" aria-describedby="update-indicator" type="button" aria-haspopup="dialog" aria-label="Меню игры" title="Меню игры"><span data-office-icon="settings"></span><span>Меню</span></button>
+        <span id="update-indicator" role="status" hidden>Готово обновление</span>
+      </div>
+    </header>
+    <nav class="mobile-game-tabs" aria-label="Экраны офиса">
+      <button type="button" data-action="view:flow" aria-controls="office" aria-pressed="true"><span data-icon="monitor"></span> Офис</button>
+      <button type="button" data-action="view:plan" aria-controls="brief" aria-pressed="false"><span data-icon="clipboard"></span> Планирование <span id="mobile-requests" hidden></span></button>
+    </nav>
+    <div class="layout">
+      <div class="play">
+        <section class="panel floor">
+          <div class="bar game-bar"><div class="office-state"><span class="live-dot" aria-hidden="true"></span><span class="pause-mark" data-icon="pause" aria-hidden="true"></span><span id="phase"></span></div><div class="mobile-playback" id="mobile-playback" hidden><button id="mobile-pause" type="button"></button><button id="mobile-speed" type="button" aria-label="Изменить скорость">1×</button></div><button id="plan-focus" data-action="panel:brief" aria-controls="brief" aria-expanded="false"></button></div>
+          <div class="board-view"><div id="office" aria-label="Игровое поле офиса"><button id="rotate-on-field" hidden type="button" aria-label="Повернуть стол: кнопка, R или средняя кнопка мыши" title="Повернуть: нажмите здесь, R или среднюю кнопку мыши"><span data-icon="rotate"></span><kbd aria-hidden="true">R</kbd></button></div>
+            <div class="mobile-field-actions"><button id="hire-toggle" type="button" data-action="shop-menu:team" aria-expanded="false" aria-controls="office-dock" aria-label="Найм и улучшения" title="Найм и улучшения"><span data-icon="plus"></span></button><button id="mobile-start" type="button"></button></div>
+            <aside id="role-introduction" class="role-introduction" aria-label="Подсказка по офису" hidden></aside>
+            <section id="equipment-preview" aria-label="Эффект оборудования" aria-live="polite" hidden></section>
+            <div class="statusline" hidden><span id="hint" role="status"></span><button id="rotate" hidden>↻ Повернуть · R</button><button id="cancel" hidden>Отмена · Esc</button></div>
+          </div>
+        </section>
+        <section class="panel shop" id="office-dock" data-hire-open="false">
+          <div class="bar"><div><h2 id="dock-title"><span data-icon="team"></span>Найм</h2><p id="payroll"></p></div><div class="dock-tabs"><button data-action="dock:team" aria-controls="shop" aria-pressed="true"><span data-icon="team"></span> Команда</button><button id="office-tab" data-action="dock:office" aria-controls="office-shop" hidden><span data-icon="monitor"></span> Офис</button><button id="straight">Выпрямить процесс</button></div><button id="shop-close" data-action="close-shop" aria-label="Закрыть панель">×</button></div>
+          <div id="shop"></div><div class="sprint-controls"><div class="run" id="launch"><div class="launch-control"><button id="start" class="primary">Запустить спринт</button></div></div></div><section id="office-shop" hidden aria-label="Офисное оборудование"></section>
+        </section>
+      </div>
+      <section class="panel inspector" id="inspector" hidden></section><aside>
+        <section class="panel brief" id="brief" aria-label="Планирование"></section>
+      </aside>
+    </div>
+  </main>
+  <dialog id="game-menu" aria-labelledby="game-menu-title">
+    <section id="game-menu-actions">
+      <h2 id="game-menu-title">Меню игры</h2>
+      <div class="update-actions" data-update-panel hidden><span data-update-message role="status"></span><button type="button" data-update-button>Обновить и продолжить</button></div>
+      <div data-audio-settings></div>
+      <button id="game-menu-new" type="button">Новая игра</button>
+      <form method="dialog"><button class="menu-continue" value="continue">Продолжить</button></form>
+    </section>
+    <section id="game-menu-confirm" aria-labelledby="game-menu-confirm-title" hidden>
+      <h2 id="game-menu-confirm-title">Начать новую игру?</h2>
+      <p>Текущая кампания и сохранённый прогресс будут сброшены.</p>
+      <div class="game-menu-decision">
+        <button id="game-menu-back" type="button">Отмена</button>
+        <button id="game-menu-reset" class="menu-confirm" type="button">Начать заново</button>
+      </div>
+    </section>
+  </dialog>
+  <dialog id="pm-report" aria-labelledby="pm-title"></dialog>
+</body>
+</html>
