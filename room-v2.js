@@ -11,10 +11,13 @@ const go=[['rise',1.25],['toGuitar',1.55],['pickup',1.55],['carry',CARRY_OUT],['
 const back=[['up',1.35],['carryBack',CARRY_BACK],['drop',DROP],['toDesk',1.55],['seat',1.25]]
 const leave=[['close',2.2],['rise',1.25],['switch',.72],['exit',4.25]]
 const enter=[['enter',4.25],['seat',1.25],['open',1.6]]
+const arriveInDark=[enter[0],['arrivalSwitch',.72],...enter.slice(1)]
+const romanFollowsFox=1.55
 const guitar=[...go,['play',12],...back]
 const toWindow=[['rise',1.25],['windowOut',2.45],['windowTurn',.58]]
 const fromWindow=[['windowUnturn',.58],['windowBack',2.45],['seat',1.25]]
 const vacationOut=[...leave.slice(0,3),['exit',walkOutSeconds-duration(leave.slice(0,3))]]
+const daylightOut=[...leave.slice(0,2),['exit',walkOutSeconds-duration(leave.slice(0,2))]]
 const windowDemo=[...toWindow,['windowLook',7],...fromWindow]
 const walkDemoReturn=walkOutSeconds+6
 function walkDemoAt(elapsed){
@@ -299,8 +302,8 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
      else travel(front,[-84,348],clamp((t-1.86)/(walkOutSeconds-1.86)))
     }else{
      if(reduced.matches||t>=10.1)dog(pouf,items,curled)
-     else if(t<.72)onFoxFrame?.(null)
-     else if(t<8.48)travel([-84,348],front,(t-.72)/7.76)
+     // Фокс входит первым, Роджер не наступает ему на пятки.
+     else if(t<8.48)travel([-84,348],front,t/8.48)
      else if(t<9.07)hop(front,ledge,(t-8.48)/.59,false)
      else if(t<9.68)walkDog(ledge,pouf,(t-9.07)/.61,false)
      else dog(pouf,items,alert)
@@ -450,7 +453,7 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
  function actor(name,p,t,walkBehindDesk,standBehindDesk,party){
   const rising=name==='rise'?p:name==='seat'?1-p:null
   if(!party&&!['pickup','carry','sit','play','up','carryBack','drop',...windowStates].includes(name))resting()
-  if(name==='absent'||['code','tea','close','open'].includes(name))return
+  if(['absent','arrivalPause','arrivalSwitch','code','tea','close','open'].includes(name))return
   if(rising!==null){
    if(rising>=.74&&!standBehindDesk)fullCel(0,desk,floor,true)
    return
@@ -552,13 +555,20 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
   const hr=hour+minute/60,[rise,set]=[[9,16.3],[6,20.1],[4.5,22.3],[7.5,18.75]][season];
   const day=hr>=rise&&hr<set, twilight=!day&&!lighting&&(Math.abs(hr-rise)<.8||Math.abs(hr-set)<.8);
   const weather=weatherAt({...parts,month,day:dayDate},hour,minute,season);
+  if(party&&!reduced.matches&&secret!=='guitar'){
+   if(party.type==='out'&&day)[name,p]=phase(daylightOut,party.elapsed)
+   else if(party.type==='in'){
+    const elapsed=party.elapsed-romanFollowsFox
+    ;[name,p]=elapsed<0?['arrivalPause',0]:phase(day?enter:arriveInDark,elapsed)
+   }
+  }
 
   const ending=name==='close'||name==='open'
   const nightRise=name==='rise'&&(secret==='leave'||party?.type==='out'||demo?.mode==='night'||query.get('act')==='leave'||!demo&&!secret&&scheduleTime<14500)
-  const closed=name==='absent'||name==='enter'||name==='exit'||name==='switch'||nightRise||name==='seat'&&(party?.type==='in'&&party.elapsed<duration(enter)||query.get('act')==='return'||!demo&&scheduleTime>=39600&&scheduleTime<39600+duration(enter))
+  const closed=['absent','arrivalPause','enter','exit','switch','arrivalSwitch'].includes(name)||nightRise||name==='seat'&&(party?.type==='in'||query.get('act')==='return'||!demo&&scheduleTime>=39600&&scheduleTime<39600+duration(enter))
   const shut=ending?(name==='close'?p:1-p):closed?1:0
   const lid=ease((shut-.22)/.48)
-  const lamp=!day&&name!=='absent'&&name!=='exit'&&!(name==='switch'&&p>=.28)&&!(name==='enter'&&p<.52)
+  const lamp=!day&&!['absent','arrivalPause','exit','enter'].includes(name)&&!(name==='switch'&&p>=.28)&&!(name==='arrivalSwitch'&&p<.72)
   const tea=name==='tea'?teaFrame(p):0
   // Show steam while the desk is in use, never in the empty room.
   const brewAge=seconds%1800
@@ -581,20 +591,20 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
   // Hand off depth in the open aisle, after his whole silhouette clears the pouf
   // and before it can touch the desk. On either side there is only one actor draw.
   const walkingBackToDesk=name==='toDesk'&&mix(returnStand,desk,p)<=376
-  const leavingBehindDesk=name==='exit'
+  const doorPath=name==='exit'||name==='enter',lampGesture=name==='switch'||name==='arrivalSwitch'
   const walkingAtWindow=name==='windowOut'||name==='windowBack'
   const windowFrom=name==='windowOut'?desk:windowX,windowTo=name==='windowOut'?windowX:desk
   const windowBehindDesk=walkingAtWindow&&mix(windowFrom,windowTo,p)<306
-  const walkBehindDesk=walkingToStand||walkingBackToDesk||leavingBehindDesk||windowBehindDesk
+  const walkBehindDesk=walkingToStand||walkingBackToDesk||doorPath||windowBehindDesk
   const standBehindDesk=rising!==null&&rising>=.36
-  if(standBehindDesk||walkBehindDesk||name==='switch'){
+  if(standBehindDesk||walkBehindDesk||lampGesture){
    // The chair is behind the walker; the authored tabletop and supports
    // occlude him as he follows the wall on the far side of the desk.
-   if(leavingBehindDesk)step(desk,-99,p,false,()=>farFloor)
-    else if(name==='switch')switchCel(p)
+   if(doorPath)step(name==='exit'?desk:-99,name==='exit'?-99:desk,p,false,()=>farFloor)
+   else if(lampGesture)switchCel(name==='arrivalSwitch'?1-p:p)
    else if(windowBehindDesk)step(windowFrom,windowTo,p,false,windowGround)
    else if(walkBehindDesk)step(walkingToStand?desk:returnStand,walkingToStand?stand:desk,p,false,deskRouteGround)
-   else risingCel(rising,name==='seat',nightRise?mix(floor,farFloor,ease((rising-.36)/.5)):floor)
+   else risingCel(rising,name==='seat',(nightRise||name==='seat'&&closed)?mix(floor,farFloor,ease((rising-.36)/.5)):floor)
    const scale=217/224
    const front=(x,y,w,h)=>c.drawImage(deskCels[furniture],x,y,w,h,71+x*scale,122+y*scale,w*scale,h*scale)
    if(lid<.88)front(74,90,78,43)
