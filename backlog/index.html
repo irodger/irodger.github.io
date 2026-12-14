@@ -8,8 +8,8 @@
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffc673'/%3E%3Cpath d='M8 8h16v16H8zM11 12h10M11 16h10M11 20h10' fill='none' stroke='%23091d23' stroke-width='2'/%3E%3C/svg%3E">
   <title>Backlog Defence</title>
-  <script type="module" crossorigin src="./assets/index-B9P32U-W.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DvXZjeYL.css">
+  <script type="module" crossorigin src="./assets/index-57ydelDp.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DW3HTJ36.css">
   <script src="./offline-client.js" defer></script>
 </head>
 <body>
@@ -40,10 +40,11 @@
     <header class="masthead">
       <div class="brand"><span class="office-logo" data-office-icon="folder" aria-hidden="true"></span><div class="brand-copy"><small><span id="company-name"></span></small><h1>Backlog Defence</h1></div></div>
       <div class="stats" id="stats"></div>
+      <div id="debt-help" popover></div>
       <div class="masthead-actions">
-        <div class="game-tools"><button id="priority" type="button" data-action="ability:priority" hidden></button>
+        <div class="game-tools">
         <details id="team-events" hidden><summary id="team-event-count"></summary><div id="team-event-list"></div></details></div>
-        <button id="open-campaign" type="button" aria-label="Карта компании" title="Открыть карту кампании"><span data-office-icon="map"></span><span>Карта</span></button>
+        <button id="open-campaign" type="button" aria-label="Карта кампании" title="Открыть карту кампании"><span data-office-icon="map"></span><span>Карта</span></button>
         <button id="open-game-menu" aria-describedby="update-indicator" type="button" aria-haspopup="dialog" aria-label="Меню игры" title="Меню игры"><span data-office-icon="settings"></span><span>Меню</span></button>
         <span id="update-indicator" role="status" hidden>Готово обновление</span>
       </div>
@@ -55,17 +56,17 @@
     <div class="layout">
       <div class="play">
         <section class="panel floor">
-          <div class="bar game-bar"><div class="office-state"><span class="live-dot" aria-hidden="true"></span><span class="pause-mark" data-icon="pause" aria-hidden="true"></span><span id="phase"></span></div><div class="mobile-playback" id="mobile-playback" hidden><button id="mobile-pause" type="button"></button><button id="mobile-speed" type="button" aria-label="Изменить скорость">1×</button></div><button id="plan-focus" data-action="panel:brief" aria-controls="brief" aria-expanded="false"></button></div>
+          <div class="bar game-bar"><div class="office-state"><span class="live-dot" aria-hidden="true"></span><span class="pause-mark" data-icon="pause" aria-hidden="true"></span><span id="phase"></span></div><button id="plan-focus" data-action="panel:brief" aria-controls="brief" aria-expanded="false"></button></div>
           <div class="board-view"><div id="office" aria-label="Игровое поле офиса"><button id="rotate-on-field" hidden type="button" aria-label="Повернуть стол: кнопка, R или средняя кнопка мыши" title="Повернуть: нажмите здесь, R или среднюю кнопку мыши"><span data-icon="rotate"></span><kbd aria-hidden="true">R</kbd></button></div>
-            <div class="mobile-field-actions"><button id="hire-toggle" type="button" data-action="shop-menu:team" aria-expanded="false" aria-controls="office-dock" aria-label="Найм и улучшения" title="Найм и улучшения"><span data-icon="plus"></span></button><button id="mobile-start" type="button"></button></div>
+            <div class="mobile-field-actions"><button id="hire-toggle" type="button" data-action="shop-menu:team" aria-expanded="false" aria-controls="office-dock" aria-label="Найм и улучшения" title="Найм и улучшения"><span data-icon="plus"></span></button><button id="priority" type="button" data-action="ability:priority" hidden></button><button id="mobile-start" type="button"></button><div class="mobile-playback" id="mobile-playback" hidden><button id="mobile-pause" type="button"></button><button id="mobile-speed" type="button" aria-label="Изменить скорость">1×</button></div></div>
             <aside id="role-introduction" class="role-introduction" aria-label="Подсказка по офису" hidden></aside>
             <section id="equipment-preview" aria-label="Эффект оборудования" aria-live="polite" hidden></section>
-            <div class="statusline" hidden><span id="hint" role="status"></span><button id="rotate" hidden>↻ Повернуть · R</button><button id="cancel" hidden>Отмена · Esc</button></div>
+            <div class="statusline" hidden><span id="hint" role="status"></span><button id="confirm-placement" hidden>Поставить</button><button id="rotate" hidden>↻ Повернуть</button><button id="decor-home" data-action="decor-home" hidden>Вернуть на место</button><button id="cancel" hidden>Отмена</button></div>
           </div>
         </section>
         <section class="panel shop" id="office-dock" data-hire-open="false">
-          <div class="bar"><div><h2 id="dock-title"><span data-icon="team"></span>Найм</h2><p id="payroll"></p></div><div class="dock-tabs"><button data-action="dock:team" aria-controls="shop" aria-pressed="true"><span data-icon="team"></span> Команда</button><button id="office-tab" data-action="dock:office" aria-controls="office-shop" hidden><span data-icon="monitor"></span> Офис</button><button id="straight">Выпрямить процесс</button></div><button id="shop-close" data-action="close-shop" aria-label="Закрыть панель">×</button></div>
-          <div id="shop"></div><div class="sprint-controls"><div class="run" id="launch"><div class="launch-control"><button id="start" class="primary">Запустить спринт</button></div></div></div><section id="office-shop" hidden aria-label="Офисное оборудование"></section>
+          <div class="bar"><div><h2 id="dock-title"><span data-icon="team"></span>Найм</h2><p id="payroll"></p></div><div class="dock-tabs"><button data-action="dock:team" aria-controls="shop" aria-pressed="true"><span data-icon="team"></span> Найм</button><button id="office-tab" data-action="dock:office" aria-controls="office-shop" hidden><span data-icon="monitor"></span> Офис</button></div><button id="shop-close" data-action="close-shop" aria-label="Закрыть панель">×</button></div>
+          <button id="straight">Выпрямить процесс</button><div id="shop"></div><section id="office-shop" hidden aria-label="Офисное оборудование"></section>
         </section>
       </div>
       <section class="panel inspector" id="inspector" hidden></section><aside>
