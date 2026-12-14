@@ -3,22 +3,42 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Руклес · Роман Дворянов</title><meta name="description" content="Генератор идей для художников, оригинальная CSS-банка и буклет 2017 года.">
 <link rel="stylesheet" href="../project-story.css?v=editorial"><link rel="stylesheet" href="../archive.css?v=editorial">
-</head><body class="ruk"><main class="story">
+<link rel="stylesheet" href="./generator.css?v=archive-rukles"></head><body class="ruk"><main class="story">
 <nav class="top" aria-label="Навигация"><a href="../#projects">← Все проекты</a><a href="#booklet">Буклет 2017 года ↓</a></nav>
 <header class="archive-hero row">
-  <div class="prose"><span class="eyebrow">Дипломный проект · Роман Дворянов</span><h1>Руклес</h1><p class="lead">Руклес выдумывает, а рисуете уже вы!</p><p>Генератор собирал неожиданные сочетания для художников, которым не с чего начать рисунок.</p></div>
+  <div class="prose"><span class="eyebrow">Дипломный проект · Роман Дворянов</span><h1>Руклес</h1><p class="lead">Руклес выдумывает, а рисуете уже вы!</p><p>Генератор собирал неожиданные сочетания для художников, которым не с чего начать рисунок.</p><a class="action" href="#generator">К генератору ↓</a></div>
   <figure>
-    <div class="jar-panel frame"><div class="jar" aria-hidden="true"><div class="jar-water"></div><i></i><i></i><i></i><span>Loading…</span></div></div>
+    <div class="jar-panel frame"><div class="jar" aria-hidden="true"><div class="jar-water"></div><i></i><i></i><i></i></div></div>
     <figcaption>CSS-лоадер Романа: <a href="https://codepen.io/irodger/pen/vGbvKm">оригинал на CodePen ↗</a></figcaption>
   </figure>
 </header>
+<section class="chapter rukles-console" id="generator" aria-labelledby="generator-title" hidden>
+  <div class="gen-head">
+    <div><p class="tag">Генератор персонажей</p><h2 id="generator-title">Слабо нарисовать?</h2></div>
+    <div class="gen-theme"><label for="rukles-theme">Тема</label><select id="rukles-theme">
+      <option value="start">Начальный</option><option value="fantasy">Фэнтези</option><option value="realism">Реализм</option><option value="fantastic">Фантастика</option><option value="horror">Ужастики</option><option value="starwars">Star Wars</option><option value="all">Все варианты</option>
+    </select></div>
+  </div>
+  <div class="gen-cards" aria-label="Состав персонажа">
+    <div class="gen-card"><span class="tag">Характер</span><strong id="word-0">—</strong><button type="button" class="reroll" data-word="0" aria-label="Заменить характер" title="Заменить характер" disabled>↻</button></div>
+    <div class="gen-card"><span class="tag">Кто</span><strong id="word-1">—</strong><button type="button" class="reroll" data-word="1" aria-label="Заменить существо" title="Заменить существо" disabled>↻</button></div>
+    <div class="gen-card"><span class="tag">Занятие</span><strong id="word-2">—</strong><button type="button" class="reroll" data-word="2" aria-label="Заменить занятие" title="Заменить занятие" disabled>↻</button></div>
+  </div>
+  <p class="gen-reader" id="gen-announce" role="status" aria-atomic="true"></p>
+  <p class="muted" id="gen-fact" hidden></p>
+  <button type="button" id="make-rukles" class="gen-fire">Сгенерировать руклес</button>
+  <details class="gen-past" id="gen-past" hidden><summary>Прошлые руклесы</summary><ul id="gen-history"></ul></details>
+</section>
+<noscript><p class="muted">Для генератора нужен JavaScript. Буклет и история доступны ниже.</p></noscript>
 <section class="chapter section-rule" aria-labelledby="origin"><header><span class="tag">Откуда взялся Руклес</span><h2 id="origin">Лес рук, только наоборот</h2></header>
+
   <div class="archive-notes">
     <article class="prose"><h3>От рисовалки до диплома</h3><p>Затея выросла из упражнения с мастер-класса: сначала придумать случайного персонажа, потом его нарисовать. В браузере осталось то же разделение труда: генератор подкидывает зацепку, а художник решает, что с ней делать. Проект стал дипломом по прикладной информатике в дизайне.</p></article>
     <article class="prose"><h3>Лоадер на долю секунды</h3><p>Воду, волны и три пузырька Роман сделал на CSS, без JavaScript. У пузырьков разные задержки и длительности: они повторяются по расписанию, но глаз не успевает поймать закономерность.</p></article>
   </div>
 </section>
 <section class="chapter section-rule" id="booklet" aria-labelledby="booklet-title"><header><span class="tag">Печатный архив · 2017</span><h2 id="booklet-title">У оранжевой кнопки была своя страница</h2></header>
+
   <div class="row archive-book">
     <img class="art frame" src="./booklet-cover.webp" width="708" height="1000" loading="lazy" alt="Обложка буклета «Руклес. Генератор персонажей»: лаборатория и рука в банке">
     <img class="art frame" src="./booklet-button.webp" width="708" height="1000" loading="lazy" alt="Страница буклета об оранжевой кнопке генератора и её пружинках">
@@ -26,6 +46,7 @@
   <p class="archive-blurb muted">В лаборатории «Ле Срук» нашлось место музею забытых персонажей, инженерам с нежнейшими пружинками и даже шутке про переход по ссылке с бумаги. Буклет Роман сверстал, распечатал и сшил.</p>
   <p><a class="action" href="./rukles-2017.pdf">Открыть буклет целиком · PDF ↗</a></p>
 </section>
-<section class="chapter" aria-labelledby="code-title"><header><h2 id="code-title">Что осталось от приложения</h2></header><p class="archive-blurb muted">У старого генератора нет работающей страницы, но сохранился код React-версии.</p><a href="https://github.com/irodger/rukles-react">Репозиторий Руклеса ↗</a></section>
+<section class="chapter" aria-labelledby="code-title"><header><h2 id="code-title">Как вернулся Руклес</h2></header>
+<p class="archive-blurb muted">Генератор на этой странице использует словари оригинальной React-версии. Он работает прямо в браузере, без старого домена и сервера.</p><a href="https://github.com/irodger/rukles-react">Репозиторий Руклеса ↗</a> · <a href="./words/LICENSE.txt">Лицензия MIT</a></section>
 <footer class="footer"><a href="../#projects">← Все проекты</a><span>Роман Дворянов</span></footer>
-</main></body></html>
+</main><script type="module" src="./generator.js?v=archive-rukles"></script></body></html>

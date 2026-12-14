@@ -1,0 +1,13 @@
+.rukles-console{margin-top:clamp(20px,4vw,36px);padding:clamp(17px,3vw,30px);border:1px solid #6f5269;border-radius:12px;background:#262138;scroll-margin-top:14px}
+.gen-head{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:18px}.gen-head h2{margin-top:4px}
+.gen-theme{display:flex;gap:8px;align-items:center;color:var(--muted)}
+.gen-theme select{min-height:44px;background:#181724;border:1px solid #7f6685;border-radius:6px;color:var(--fg);font:inherit;padding:5px 8px}
+.gen-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gen-card{display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-areas:"tag reroll" "word reroll";align-items:center;gap:2px 6px;padding:7px 8px 7px 11px;background:#191624;border:1px solid #574964;border-radius:8px;min-height:72px}
+.gen-card>.tag{grid-area:tag}.gen-card>strong{grid-area:word;color:#fff4dc;font-size:clamp(1.05rem,2.1vw,1.48rem);line-height:1.13;overflow-wrap:anywhere}
+.reroll{grid-area:reroll;color:var(--accent);min-width:44px;min-height:44px;border:1px solid #816183;border-radius:6px;background:#2c223a;font-size:1.4rem;cursor:pointer}.reroll:disabled{opacity:.42;cursor:default}
+.gen-reader{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#gen-fact{padding:9px 0 0;font-size:.92rem}
+.gen-fire{display:block;min-height:48px;padding:8px 19px;margin-top:16px;background:#ffa545;color:#2e1d17;font:800 1rem system-ui,sans-serif;border:1px solid #ffa545;border-bottom:5px solid #af5f25;border-radius:8px;cursor:pointer}
+.gen-fire:hover{background:#ffbb72}.gen-fire:active{border-bottom-color:#613518}.gen-past{margin-top:17px;color:var(--muted)}.gen-past summary{cursor:pointer;min-height:35px}.gen-past ul{padding-left:23px;margin:0}
+.ruk .archive-hero .prose .action{justify-self:start}
+@media(max-width:680px){.gen-cards{grid-template-columns:1fr}.gen-card{min-height:56px}.gen-fire{width:100%}}
