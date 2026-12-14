@@ -1,6 +1,8 @@
 import {drawFontScene,drawFontBadge,fontSpecimen} from './comic-nefors/card.js'
 import {drawHandbookScene,drawHandbookBadge} from './handbook-card.js'
 
+import {drawOmni,drawOmniBadge,drawSvg,drawSvgBadge} from './tool-cards.js'
+
 export const projects=[
  ['Shaft Shift','Мобильная игра про шахтёров','Спуститься в шахту','./shaft-shift/',32,454,69,764,mine,'game'],
  ['Backlog Defence','Офисный tower defense','Защитить бэклог','./backlog/',422,454,457,765,office,'game'],
@@ -9,7 +11,9 @@ export const projects=[
  ['Руклес','Генератор словосочетаний','Сгенерировать руклес','./rukles/',422,856,461,1140,fox,'experiment'],
  ['A8t0m4t','Антистресс с матюками','Выругаться','https://3uj8k.csb.app/',805,856,846,1139,arcade,'experiment'],
  ['Comic Nefors','Шрифт для комиксов','Попробовать шрифт','./comic-nefors/',0,0,0,0,drawFontScene,'font'],
- ['Designers Handbook','Гайд по макетам для разработки','Читать гайд','https://github.com/irodger/designers-handbook#readme',0,0,0,0,drawHandbookScene,'handbook']
+ ['Designers Handbook','Гайд по макетам для разработки','Читать гайд','https://github.com/irodger/designers-handbook#readme',0,0,0,0,drawHandbookScene,'handbook'],
+ ['Omni Pixel Agents','Пиксельный офис для ИИ-агентов','Открыть на GitHub','https://github.com/irodger/omni-pixel-agents',0,0,0,0,drawOmni,'omni'],
+ ['SVG ID Randomizer','Мой Figma-плагин для уникальных ID в SVG','Открыть в Figma','https://www.figma.com/community/plugin/804532959937451122/SVG-code-with-unique-links-ids',0,0,0,0,drawSvg,'svg']
 ]
 const SCENE_DURATION_MS=2400
 function mine({rect,copy,shine,t,p}){
@@ -88,15 +92,20 @@ export function gallery(sheet,reduced){
  document.addEventListener('pointerdown',e=>{if(opened&&!opened.button.parentNode.contains(e.target))close(false)})
  const scenes=projects.map(([title,desc,cta,url,x,y,ix,iy,draw,kind])=>{
   const panel=document.createElement('article')
-  panels.push({panel,kind})
-  if(kind==='font'||kind==='handbook')panel.classList.add(kind+'-project','illustrated-project')
+  const category=({font:'design',handbook:'design',omni:'tool',svg:'tool'})[kind]??kind
+  const illustrated=['font','handbook','omni','svg'].includes(kind)
+  panel.dataset.projectCategory=category
+  panels.push({panel,category})
+  if(illustrated)panel.classList.add(kind+'-project','illustrated-project')
   panel.innerHTML=`<button class="scene" aria-expanded="false"><canvas width="362" height="195"></canvas><div class="caption"><canvas width="44" height="44"></canvas><div><h3>${title}</h3><small>${desc}</small></div><svg class="arrow" viewBox="0 0 16 16"><path d="M3 1h3v2h2v2h2v2h2v2h-2v2H8v2H6v2H3v-3h2v-2h2V6H5V4H3Z"/></svg></div></button><div class="overlay" hidden><a class="cta" href="${url}">${cta}</a><button class="close" aria-label="Закрыть">×</button></div>`
   document.querySelector('#grid').append(panel)
   const button=panel.querySelector('button'),overlay=panel.querySelector('.overlay')
   const [c,badge]=[...panel.querySelectorAll('canvas')].map(el=>el.getContext('2d'))
   let badgeState
   if(kind==='handbook')drawHandbookBadge(badge)
-  if(kind!=='font'&&kind!=='handbook'){
+  if(kind==='omni')drawOmniBadge(badge)
+  if(kind==='svg')drawSvgBadge(badge)
+  if(!illustrated){
   badge.drawImage(sheet,ix-22,iy-22,44,44,0,0,44,44)
   const pixels=badge.getImageData(0,0,44,44)
   for(let j=0;j<pixels.data.length;j+=4){
@@ -130,7 +139,7 @@ export function gallery(sheet,reduced){
    if(shows&&opened.start===null&&fontSpecimen.status!=='loading')opened.start=now
    const p=shows?(reduced.matches?1:opened.start===null?0:Math.max(0,Math.min(1,(now-opened.start)/SCENE_DURATION_MS))):0
    if(p===1&&overlay.hidden)reveal()
-   if(kind!=='font'&&kind!=='handbook')copy(0,0,362,195,0,0)
+   if(!illustrated)copy(0,0,362,195,0,0)
    draw({c,t,p,rect,copy,shine})
   }
  })
@@ -138,7 +147,7 @@ export function gallery(sheet,reduced){
  paint.setFilter=next=>{
   if(next===filter)return
   close(false);filter=next
-  for(const {panel,kind} of panels)panel.hidden=filter!=='all'&&kind!==filter
+  for(const {panel,category} of panels)panel.hidden=filter!=='all'&&category!==filter
  }
  return paint
 }

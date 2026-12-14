@@ -47,7 +47,7 @@ article{border-radius:14px;background:linear-gradient(115deg,#211933,#161228);bo
 h3{font-size:clamp(21px,1.65vw,32px);letter-spacing:-.025em}
 small{font-size:clamp(13px,1vw,18px);display:block;margin-top:5px;color:#c0afd9}
 .arrow{margin-left:auto;color:#aa81ea;width:16px}
-.overlay{position:absolute;inset:0;background:#0e0921bd;display:grid;place-items:center}
+.overlay{position:absolute;inset:0;display:grid;place-items:end center;padding:0 12px 16px;background:linear-gradient(transparent 48%,#100c20 88%)}
 [hidden]{display:none}
 .close{right:12px;left:auto;top:12px;font-size:24px}
 .cta{font-size:20px;background:#2c1e49;border-color:#c19aff;padding:0 18px;min-height:48px}
@@ -167,8 +167,8 @@ header{grid-template-columns:65% 35%;background:#241932}
 /* No pointer cues on room easter eggs. */
 .room-hotspot{position:absolute;z-index:1;border-radius:4px;touch-action:manipulation;cursor:inherit;-webkit-tap-highlight-color:transparent}
 .room-hotspot:focus-visible{outline-offset:0;box-shadow:inset 0 0 16px #f7af692b}
-.project-filters:not([hidden]){display:flex;gap:6px;flex-shrink:0}
-.project-filters button{min-width:44px;min-height:40px;padding:0 12px;border:1px solid var(--edge);border-radius:8px;background:#19142e}
+.project-filters:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.project-filters button{min-width:44px;min-height:44px;padding:0 11px;border:1px solid var(--edge);border-radius:8px;background:#19142e}
 .project-filters button[aria-pressed=true]{color:#ffe6ce;background:#48306e;border-color:#ad86eb}
 #projects-heading{scroll-margin-top:16px}
 
@@ -189,6 +189,14 @@ header{grid-template-columns:65% 35%;background:#241932}
 .fox-photos figcaption{margin-top:7px;color:#cbb6e0;font-size:12px;line-height:1.3}
 #fox-card .close{z-index:1}
 @media(max-width:360px){.fox-photos{padding-top:47px}}
-
-.illustrated-project .overlay:not([hidden]){align-items:end;padding-bottom:16px;background:linear-gradient(transparent 48%,#100c20 88%)}
-.illustrated-project .overlay .cta{font-size:clamp(15px,1.3vw,19px);min-height:44px}
+#grid .overlay .cta{font-size:clamp(15px,1.3vw,19px);min-height:44px;height:44px;max-width:100%;text-align:center}
+@media(max-width:680px){
+ #projects{flex-direction:column;align-items:flex-start;gap:10px}
+ .project-filters:not([hidden]){justify-content:flex-start}
+ .project-filters button{font-size:14px;padding-inline:9px}
+}
+@media(max-width:450px){
+ .project-filters:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%}
+ .project-filters button{grid-column:span 2}
+ .project-filters button:nth-last-child(-n+2){grid-column:span 3}
+}
