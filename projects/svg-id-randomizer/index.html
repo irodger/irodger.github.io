@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SVG ID Randomizer</title><meta name="description" content="История о двух иконках, одном id и моём плагине для Figma.">
-<link rel="stylesheet" href="../../project-story.css?v=editorial"><link rel="stylesheet" href="../editorial.css?v=story-details">
+<link rel="stylesheet" href="../../project-story.css?v=editorial"><link rel="stylesheet" href="../editorial.css?v=reading-layout">
 </head>
 <body class="project-essay violet">
 <main class="story"><nav class="top" aria-label="Навигация"><a href="../../#projects">← Все проекты</a><a href="#story">О проекте ↓</a></nav>
@@ -10,8 +10,8 @@
 <div class="svg-lab frame">
 <svg viewBox="0 0 300 120" class="svg-lab-art" role="img" aria-label="Две фигуры, окрашенные SVG-градиентами"><defs><linearGradient id="sales-paint"><stop stop-color="#f8a052"/><stop offset="1" stop-color="#ff5678"/></linearGradient><linearGradient id="design-paint"><stop stop-color="#5abaff"/><stop offset="1" stop-color="#725cf4"/></linearGradient></defs><rect x="22" y="12" width="96" height="96" rx="20" fill="url(#sales-paint)"/><circle id="lab-circle" cx="230" cy="60" r="48" fill="url(#sales-paint)"/></svg>
 <p id="svg-demo-ids" class="svg-demo-ids"><code>url(#paint0)</code><code>url(#paint0)</code></p><button class="action" id="svg-fix" type="button" aria-pressed="false">Развести ID</button><p class="caption" id="svg-demo-caption" role="status">Схема коллизии: обе фигуры ссылаются на один градиент.</p></div></header>
-<section id="story" class="chapter section-rule essay-main" aria-label="О проекте"><div class="prose commentary"><h2>Зачем я полез в API Фигмы</h2><p>Когда вставляешь на страницу несколько SVG прямо в HTML, у градиентов и масок могут совпасть идентификаторы. Тогда одна иконка может подхватить оформление другой. Исправлять это вручную в каждом экспорте быстро надоедает.</p><p>Плагин берёт выбранный слой, меняет совпадающие имена на уникальные и обновляет ссылки внутри SVG-кода. Для меня эта штука ещё и способ разобраться, как плагины Фигмы получают выделение и возвращают результат пользователю. К декабрю 2026-го у плагина было почти 3&nbsp;000 пользователей в Figma.</p></div>
-<div class="prose commentary">
+<section id="story" class="chapter section-rule essay-main" aria-label="О проекте"><div class="prose story-copy"><h2>Зачем я полез в API Фигмы</h2><p>Когда вставляешь на страницу несколько SVG прямо в HTML, у градиентов и масок могут совпасть идентификаторы. Тогда одна иконка может подхватить оформление другой. Исправлять это вручную в каждом экспорте быстро надоедает.</p><p>Плагин берёт выбранный слой, меняет совпадающие имена на уникальные и обновляет ссылки внутри SVG-кода. Для меня эта штука ещё и способ разобраться, как плагины Фигмы получают выделение и возвращают результат пользователю. К декабрю 2026-го у плагина было почти 3&nbsp;000 пользователей в Figma.</p></div>
+<div class="prose story-copy">
   <h2>Что на самом деле меняется в SVG</h2>
   <p>Одного переименования градиента мало: нужно поменять и определение, и ссылку на него в фигуре. Иначе после экспорта фигура вообще потеряет заливку.</p>
   <pre class="story-code"><code>id="paint0_linear"        → id="paint0_linear-231475"

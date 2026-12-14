@@ -3,8 +3,14 @@
 .essay-head{padding:clamp(36px,7vw,87px) 0 0;align-items:center}
 .essay-head h1{font-size:clamp(2.65rem,6.6vw,6.5rem);line-height:.96;letter-spacing:-.06em;overflow-wrap:anywhere;font-weight:840}
 .essay-head .lead{margin-top:5px;color:var(--fg)}.essay-head .action{justify-self:start;margin-top:8px}.essay-head .frame{background:#201c2a}
-.essay-main .commentary{margin:0 auto 28px;width:min(100%,790px);padding:0 0 0 clamp(12px,3vw,26px);border-inline-start:2px solid var(--accent)}
-.essay-main .commentary>p{max-width:67ch}.tile-links{display:flex;flex-wrap:wrap;gap:8px}
+.essay-main{display:grid;gap:clamp(24px,4vw,42px)}
+.story-copy{width:min(100%,790px);min-width:0;margin-inline:auto;align-content:start;gap:12px}
+.story-copy>h2{max-width:35ch;font-size:clamp(1.45rem,3vw,2.1rem);line-height:1.15;text-wrap:balance}
+.story-copy>p,.story-copy>.story-list{max-width:65ch}
+.story-copy>p+p{margin:0}
+.essay-main>.detail-steps,.essay-main>.field-comparison{margin-block:0}
+.quarto-lab{width:min(100%,790px)}
+.tile-links{display:flex;flex-wrap:wrap;gap:8px}
 .action.secondary{color:var(--accent);background:transparent}
 .detail-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:32px}
 .detail-steps>div{display:grid;gap:5px;align-content:start;border:1px solid var(--line);border-radius:8px;padding:14px;background:#1f1827;color:var(--muted)}

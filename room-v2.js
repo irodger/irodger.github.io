@@ -427,7 +427,7 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
   c.drawImage(guitarSeat,n%4*224,Math.floor(n/4)*256,224,256,-112,-247,224,256)
   c.restore()
  }
- // Small ink notes drift away from the headstock without covering the player.
+ // The note head starts at the strings over the sound hole, not the headstock.
  function musicNotes(t,day){
   c.save()
   const tone=day?'#d8bad7':'#e5bfeb'
@@ -435,7 +435,8 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
   for(let i=0;i<2;i++){
    const age=(t+i*1.14)%2.28
    if(age>1.82)continue
-   const x=626+i*12+Math.round(age*12),y=202+i*8-Math.round(age*33)
+   const x=seat-24+i*2-Math.round(57*(1-Math.exp(-age*2.1)))
+   const y=floor-103+i*2-Math.round(age*(37+i*3))
    c.globalAlpha=.88*clamp(Math.min(age/.14,(1.82-age)/.48))
    box(x-1,y+7,8,7,outline);box(x+4,y-1,4,11,outline)
    box(x+5,y-1,9,5,outline);box(x,y+8,6,5,tone)

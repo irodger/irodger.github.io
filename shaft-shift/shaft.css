@@ -4,7 +4,7 @@ body{background:radial-gradient(ellipse at 75% 6%,#4a2d24,transparent 41rem)}
 .shaft-hero h1{font-size:clamp(3.2rem,10vw,8.5rem);line-height:.96;letter-spacing:-.07em;font-weight:840}
 .shift{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(20px,7vw,100px);align-items:center}
 .shift figure{width:min(100%,290px);justify-self:center}
-.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin:6px 0 32px}.notes article{border-inline-start:2px solid #8e674b;padding-inline-start:16px}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin:6px 0 32px}.notes article{align-content:start}
 .compare{display:grid;grid-template-columns:minmax(0,.22fr) minmax(0,.78fr);gap:14px;align-items:start}
 .play{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
 @media(max-width:700px){.shift{grid-template-columns:1fr}.shift figure{width:min(100%,230px);justify-self:start}.notes{grid-template-columns:1fr}.compare{grid-template-columns:minmax(0,.26fr) minmax(0,.74fr);gap:10px}.compare figcaption{font-size:.76rem}}
