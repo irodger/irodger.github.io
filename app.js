@@ -7,7 +7,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const load=async name=>{const img=new Image();img.src='./references/'+name+'.png';await img.decode();return img}
 const [sheet,world,atlas,assets]=await Promise.all([
  load('01-site-concept'),load('02-expanded-world'),load('03-asset-atlas-concept'),
- v2?Promise.all([import('./room-v2.js?v=walk-return'),load('room-v2-plate'),load('room-v2-roman')])
+ v2?Promise.all([import('./room-v2.js?v=guitar-rim-notes'),load('room-v2-plate'),load('room-v2-roman')])
    :Promise.all([load('fox-generated'),load('guitar-generated')])
 ])
 let paint,foxFrame,guitarTarget

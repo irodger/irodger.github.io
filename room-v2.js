@@ -1,6 +1,6 @@
 import {phase,roomTime,weatherAt,clock,query,seasons} from './room.js'
 import {activitySlot,walkAt,walkOutSeconds,walkInSeconds} from './room-timetable.js'
-import {guitarMaterials} from './room-guitar-materials.js?v=full-guitar-cels'
+import {guitarMaterials} from './room-guitar-materials.js?v=guitar-rim-notes'
 const STANDING=1.13
 const MUG_RIMS=[[62, 111], [62, 111], [71, 96], [96, 75], [102, 65]]
 const W=1086,H=362,desk=179,guitarRest=405,stand=guitarRest-84,returnStand=guitarRest+84,seat=558,floor=335,windowX=382,windowY=302
@@ -427,6 +427,22 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
   c.drawImage(guitarSeat,n%4*224,Math.floor(n/4)*256,224,256,-112,-247,224,256)
   c.restore()
  }
+ // Small ink notes drift away from the headstock without covering the player.
+ function musicNotes(t,day){
+  c.save()
+  const tone=day?'#d8bad7':'#e5bfeb'
+  const outline='#362140'
+  for(let i=0;i<2;i++){
+   const age=(t+i*1.14)%2.28
+   if(age>1.82)continue
+   const x=626+i*12+Math.round(age*12),y=202+i*8-Math.round(age*33)
+   c.globalAlpha=.88*clamp(Math.min(age/.14,(1.82-age)/.48))
+   box(x-1,y+7,8,7,outline);box(x+4,y-1,4,11,outline)
+   box(x+5,y-1,9,5,outline);box(x,y+8,6,5,tone)
+   box(x+5,y,2,10,tone);box(x+6,y,7,2,tone);box(x+11,y+2,2,2,tone)
+  }
+  c.restore()
+ }
  function musician(t,name,p){
   if(name==='sit'){
    if(p<.12){guitarCel(8,seat,floor);return}
@@ -628,6 +644,7 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
   fox(name,p,party);actor(name,p,t,walkBehindDesk,standBehindDesk,party)
   if(windowStates.includes(name))resting()
   if(!day&&!lamp)box(0,0,W,H,'#0a0c235e')
+  if(name==='play'&&!reduced.matches)musicNotes(t,day)
  }
  render.requestGuitar=()=>{
   const now=new Date()
