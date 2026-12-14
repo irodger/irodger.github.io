@@ -5,15 +5,15 @@ import {drawOmni,drawOmniBadge,drawSvg,drawSvgBadge} from './tool-cards.js'
 
 export const projects=[
  ['Shaft Shift','Мобильная игра про шахтёров','Спуститься в шахту','./shaft-shift/',32,454,69,764,mine,'game'],
- ['Backlog Defence','Офисный tower defense','Защитить бэклог','./backlog/',422,454,457,765,office,'game'],
- ['Войти Вайти','Симулятор айтишника','В айти войти','https://irodger.github.io/voitivaiti/',805,454,842,765,bed,'game'],
- ['Quarto Tournament','Настольная игра в кварто','Quarto!','https://irodger.github.io/quarto-tournament/',32,856,71,1140,board,'game'],
+ ['Backlog Defence','Офисный tower defense','Защитить бэклог','./projects/backlog-defence/',422,454,457,765,office,'game'],
+ ['Войти Вайти','Симулятор айтишника','В айти войти','./projects/voiti-vaiti/',805,454,842,765,bed,'game'],
+ ['Quarto Tournament','Настольная игра в кварто','Quarto!','./projects/quarto-tournament/',32,856,71,1140,board,'game'],
  ['Руклес','Генератор словосочетаний','Сгенерировать руклес','./rukles/',422,856,461,1140,fox,'experiment'],
  ['A8t0m4t','Антистресс с матюками','Выругаться','./a8t0m4t/',805,856,846,1139,arcade,'experiment'],
  ['Comic Nefors','Шрифт для комиксов','Попробовать шрифт','./comic-nefors/',0,0,0,0,drawFontScene,'font'],
- ['Designers Handbook','Гайд по макетам для разработки','Читать гайд','https://github.com/irodger/designers-handbook#readme',0,0,0,0,drawHandbookScene,'handbook'],
- ['Omni Pixel Agents','Пиксельный офис для ИИ-агентов','Открыть на GitHub','https://github.com/irodger/omni-pixel-agents',0,0,0,0,drawOmni,'omni'],
- ['SVG ID Randomizer','Мой Figma-плагин для уникальных ID в SVG','Открыть в Figma','https://www.figma.com/community/plugin/804532959937451122/SVG-code-with-unique-links-ids',0,0,0,0,drawSvg,'svg']
+ ['Designers Handbook','Гайд по макетам для разработки','Читать гайд','./projects/designers-handbook/',0,0,0,0,drawHandbookScene,'handbook'],
+ ['Omni Pixel Agents','Пиксельный офис для ИИ-агентов','О проекте','./projects/omni-pixel-agents/',0,0,0,0,drawOmni,'omni'],
+ ['SVG ID Randomizer','Мой Figma-плагин для уникальных ID в SVG','О плагине','./projects/svg-id-randomizer/',0,0,0,0,drawSvg,'svg']
 ]
 const SCENE_DURATION_MS=2400
 function mine({rect,copy,shine,t,p}){

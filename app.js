@@ -1,5 +1,5 @@
 import {room} from './room.js'
-import {gallery} from './projects.js?v=editorial-projects'
+import {gallery} from './projects.js?v=project-stories'
 import './sound.js'
 const v2=new URLSearchParams(location.search).get('scene')!=='v1'
 if(v2)document.body.classList.add('room-v2')
