@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Comic Nefors — комиксный шрифт Романа Дворянова. Примерьте свой текст и скачайте шрифт.">
+  <title>Comic Nefors · Роман Дворянов</title>
+  <link rel="stylesheet" href="./fonts.css">
+  <link rel="stylesheet" href="./specimen.css">
+</head>
+<body>
+  <main>
+    <a class="back" href="../">← На хомяк</a>
+    <section class="intro">
+      <span class="kicker">ШРИФТ ДЛЯ КОМИКСОВ</span>
+      <h1>Comic Nefors</h1>
+      <p>Шрифт Романа Дворянова. Напиши свою реплику и посмотри, как она звучит на бумаге.</p>
+    </section>
+    <section class="studio" aria-label="Примерка шрифта">
+      <div class="paper">
+        <div class="bubble"><p id="preview-text">Ну и шрифт у тебя.</p></div>
+      </div>
+      <div class="controls">
+        <label for="message">Твоя реплика</label>
+        <textarea id="message" rows="3" maxlength="160" spellcheck="false">Ну и шрифт у тебя.</textarea>
+        <fieldset><legend>Начертание</legend>
+          <label><input type="radio" name="weight" value="400" checked> Regular</label>
+          <label><input type="radio" name="weight" value="600"> SemiBold</label>
+        </fieldset>
+        <label class="size" for="size">Размер <output id="size-value" for="size">42 px</output></label>
+        <input id="size" type="range" min="18" max="72" value="42">
+      </div>
+    </section>
+    <section class="downloads" aria-labelledby="download-title">
+      <h2 id="download-title">Скачать шрифт</h2>
+      <div class="links">
+        <a href="./ComicNefors-Regular.ttf" download>Regular <span>TTF · 1.002</span></a>
+        <a href="./ComicNefors-SemiBold.ttf" download>SemiBold <span>TTF · 1.003</span></a>
+      </div>
+      <p>SemiBold распространяется по <a href="./LICENSE-SemiBold.txt">MIT</a>. В файле Regular условия использования не указаны.</p>
+    </section>
+  </main>
+  <script type="module" src="./specimen.js"></script>
+</body>
+</html>
