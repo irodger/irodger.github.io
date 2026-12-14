@@ -1,5 +1,50 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shaft Shift — Роман Дворянов</title><link rel="stylesheet" href="../style.css">
-<style>main{max-width:620px;margin:6vh auto}a{color:#d5baff;text-decoration:underline}section{margin:2em 0;aspect-ratio:362/195;background:url(../references/01-site-concept.png) 3.823178016726404% 40.644583706356315% / 331.22% auto;border-radius:12px;image-rendering:pixelated}p{font-size:17px}</style>
-<main><a href="../">← Все проекты</a><section></section><h1>Shaft Shift</h1><p>Мобильная игра для Android. Шахтёры собираются у лифта, створки закрываются, и начинается спуск под землю.</p>Ссылка на скачивание пока не опубликована.</main></html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Shaft Shift — игра Романа Дворянова о шахтёрской смене: спусках за рудой, последнем лифте и возвращении на базу.">
+  <title>Shaft Shift · Смены случаются</title>
+  <link rel="stylesheet" href="../project-story.css?v=editorial">
+  <link rel="stylesheet" href="./shaft.css?v=editorial">
+</head>
+<body>
+  <main class="story">
+    <nav class="top" aria-label="Навигация"><a href="../#projects">← Все проекты</a><a href="#play">Где играть ↓</a></nav>
+    <header class="shaft-hero">
+      <span class="eyebrow">Игра · Роман Дворянов</span>
+      <h1>Shaft Shift</h1>
+      <p class="lead">Внизу руда, наверху бригадир. Между ними последний лифт, который не будет тебя ждать.</p>
+    </header>
+    <figure>
+      <img class="art frame" src="./hall-wide.webp" width="1440" height="810" alt="Подземная база в широкой версии: бригадир за столом, пролёты и подъёмник">
+      <figcaption>Зал бригады в широкой версии. Кадр из рабочей сборки.</figcaption>
+    </figure>
+    <section class="chapter shift" aria-labelledby="shift-title">
+      <div class="prose">
+        <span class="tag">Под землёй</span>
+        <h2 id="shift-title">Ещё одна ходка?</h2>
+        <p>Спускаешься за рудой. По пути решаешь, хватит ли того, что уже в рюкзаке, или успеешь копнуть ещё перед подъёмом. После смены возвращаешься к бригадиру за расчётом.</p>
+        <p>Главный вопрос тут не «сколько я выкопал», а «успею ли вывезти». Последний лифт превращает маршрут обратно в часть игры, а не в дорогу между двумя экранами.</p>
+      </div>
+      <figure><img class="art frame" src="./mine.webp" width="540" height="960" loading="lazy" alt="Игровой экран Android: шахтёр исследует тёмную выработку, сверху видны приборы"><figcaption>Выработка. Кадр из Android-версии.</figcaption></figure>
+    </section>
+    <section class="chapter section-rule" aria-labelledby="process">
+      <header><span class="tag">Как менялась игра</span><h2 id="process">Что видно из лифта</h2></header>
+      <div class="notes">
+        <article class="prose"><h3>Таймер переехал на пульт</h3><p>Отдельное сообщение на экране дублировало то, что уже было видно у кнопки вызова. В итоге отсчёт остался на табло лифта, а его цвет различает ожидание, посадку и паузу до следующего вызова.</p></article>
+        <article class="prose"><h3>Широкий зал нарисовали отдельно</h3><p>Вертикальную комнату не растягивали на весь экран. Для широкого зала сделали отдельный фон, а верстак, персонажей и точки взаимодействия расставили заново. На телефоне осталась своя композиция.</p></article>
+      </div>
+      <div class="compare">
+        <figure><img class="art frame" src="./hall-phone.webp" width="540" height="960" loading="lazy" alt="Мобильная композиция зала с бригадиром у подъёмника"><figcaption>Вертикальный зал · Android</figcaption></figure>
+        <figure><img class="art frame" src="./hall-wide.webp" width="1440" height="810" loading="lazy" alt="Та же база в широкой компоновке с верстаком у правой стены"><figcaption>Зал с отдельным широким фоном · в разработке</figcaption></figure>
+      </div>
+    </section>
+    <section class="chapter section-rule play" id="play" aria-labelledby="play-title">
+      <div class="prose"><span class="tag">Android</span><h2 id="play-title">Спуститься в шахту</h2><p>Игру можно установить из RuStore.</p></div>
+      <a class="action" href="https://www.rustore.ru/catalog/app/com.clockout.alpha">Открыть в RuStore ↗</a>
+    </section>
+    <footer class="footer"><a href="../#projects">← Все проекты</a><span>Роман Дворянов</span></footer>
+  </main>
+</body>
+</html>

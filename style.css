@@ -200,3 +200,4 @@ header{grid-template-columns:65% 35%;background:#241932}
  .project-filters button{grid-column:span 2}
  .project-filters button:nth-last-child(-n+2){grid-column:span 3}
 }
+.project-platform{display:inline-block;padding:0 6px;margin-left:4px;border:1px solid #6e5985;border-radius:4px;color:#edddff;font-size:.81em;line-height:1.55;white-space:nowrap;vertical-align:1px}

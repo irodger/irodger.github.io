@@ -3,43 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Comic Nefors — комиксный шрифт Романа Дворянова. Примерьте свой текст и скачайте шрифт.">
-  <title>Comic Nefors · Роман Дворянов</title>
+  <meta name="description" content="История Comic Nefors: от задания в университете до печатного сборника. Кириллица, латиница, примерка и скачивание шрифта.">
+  <title>Comic Nefors · История шрифта</title>
   <link rel="stylesheet" href="./fonts.css">
-  <link rel="stylesheet" href="./specimen.css">
+  <link rel="stylesheet" href="../project-story.css?v=editorial">
+  <link rel="stylesheet" href="./specimen.css?v=editorial">
 </head>
 <body>
-  <main>
-    <a class="back" href="../">← На хомяк</a>
-    <section class="intro">
-      <span class="kicker">ШРИФТ ДЛЯ КОМИКСОВ</span>
-      <h1>Comic Nefors</h1>
-      <p>Шрифт Романа Дворянова. Напиши свою реплику и посмотри, как она звучит на бумаге.</p>
+  <main class="story">
+    <nav class="top" aria-label="Навигация"><a href="../#projects">← Все проекты</a><a href="#fitting">Примерить шрифт ↓</a></nav>
+    <header class="font-hero">
+      <span class="eyebrow">Леттеринг · Роман Дворянов</span>
+      <h1>Comic <span>Nefors</span></h1>
+      <p class="lead">Шрифт вырос из «Нефоров» и университетского задания, а потом ему нашлось место в книге со стихами.</p>
+    </header>
+    <section class="book row" aria-labelledby="book-title">
+      <figure><img class="art frame" src="./book-spread.webp" width="1000" height="563" alt="Разворот сборника «Офигенная» с напечатанными стихами"><figcaption>Разворот из личного архива Романа Дворянова.</figcaption></figure>
+      <div class="prose"><span class="tag">Киев · 2018</span><h2 id="book-title">Из баббла в книгу</h2><p>В сборнике «Офигенная» Comic Nefors набрали не только заголовки, но и стихи. В комиксе шрифт даёт голос персонажу. Здесь ему досталась уже целая страница текста.</p></div>
     </section>
-    <section class="studio" aria-label="Примерка шрифта">
-      <div class="paper">
-        <div class="bubble"><p id="preview-text">Ну и шрифт у тебя.</p></div>
+    <section class="chapter section-rule" aria-labelledby="history">
+      <header><span class="tag">Как менялся шрифт</span><h2 id="history">Два выпуска, два объявления</h2></header>
+      <div class="release-grid">
+        <figure><img class="art frame" src="./promo-regular.webp" width="1206" height="783" loading="lazy" alt="Промокартинка: персонаж «Нефоров» и новые символы Comic Nefors"><figcaption><strong>Regular · 1.002</strong><span>Больше знаков и доработанный интерлиньяж.</span></figcaption></figure>
+        <figure><img class="art frame" src="./promo-semibold.webp" width="1206" height="667" loading="lazy" alt="Промокартинка Comic Nefors SemiBold: светлый текст и персонаж на чёрном фоне"><figcaption><strong>SemiBold · 1.003</strong><span>Более плотное начертание для реплик, которым нужно чуть больше веса.</span></figcaption></figure>
       </div>
-      <div class="controls">
-        <label for="message">Твоя реплика</label>
-        <textarea id="message" rows="3" maxlength="160" spellcheck="false">Ну и шрифт у тебя.</textarea>
-        <fieldset><legend>Начертание</legend>
-          <label><input type="radio" name="weight" value="400" checked> Regular</label>
-          <label><input type="radio" name="weight" value="600"> SemiBold</label>
-        </fieldset>
-        <label class="size" for="size">Размер <output id="size-value" for="size">42 px</output></label>
-        <input id="size" type="range" min="18" max="72" value="42">
+      <p class="afterword">После книжной страницы шрифт попал и в ленту: его использовал юмористический паблик DAS IST SARKAZM.</p>
+    </section>
+    <section class="chapter section-rule" id="fitting" aria-labelledby="fitting-title">
+      <header><span class="tag">Примерка</span><h2 id="fitting-title">Теперь твоя реплика</h2></header>
+      <div class="studio">
+        <div class="paper">
+          <div class="bubble"><label class="sr-only" for="message">Текст в облачке</label><textarea id="message" rows="3" maxlength="160" spellcheck="false" placeholder="Напиши свою реплику">Ну и шрифт у тебя.</textarea></div>
+        </div>
+        <div class="controls">
+          <p>Пиши прямо в облачке.</p>
+          <fieldset><legend>Начертание</legend>
+            <label><input type="radio" name="weight" value="400" checked> Regular</label>
+            <label><input type="radio" name="weight" value="600"> SemiBold</label>
+          </fieldset>
+          <label class="size" for="size">Размер <output id="size-value" for="size">42 px</output></label>
+          <input id="size" type="range" min="18" max="72" value="42">
+          <p class="samples" aria-label="Готовые примеры"><button type="button" data-sample="Съешь ещё этих мягких французских булок, да выпей чаю.">Кириллица</button><button type="button" data-sample="The quick brown fox jumps over the lazy dog.">Латиница</button></p>
+        </div>
       </div>
     </section>
-    <section class="downloads" aria-labelledby="download-title">
-      <h2 id="download-title">Скачать шрифт</h2>
+    <section class="chapter downloads" aria-labelledby="download-title">
+      <header><h2 id="download-title">Скачать шрифт</h2></header>
       <div class="links">
         <a href="./ComicNefors-Regular.ttf" download>Regular <span>TTF · 1.002</span></a>
         <a href="./ComicNefors-SemiBold.ttf" download>SemiBold <span>TTF · 1.003</span></a>
       </div>
       <p>SemiBold распространяется по <a href="./LICENSE-SemiBold.txt">MIT</a>. В файле Regular условия использования не указаны.</p>
     </section>
+    <footer class="footer"><a href="../#projects">← Все проекты</a><span>Роман Дворянов</span></footer>
   </main>
-  <script type="module" src="./specimen.js"></script>
+  <script type="module" src="./specimen.js?v=editorial"></script>
 </body>
 </html>

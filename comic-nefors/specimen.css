@@ -1,28 +1,14 @@
-:root{color-scheme:dark;--background:#120e1d;--paper:#f0d7b4;--ink:#271b2b;--muted:#c6b5d5;--border:#5b436d;color:#f6e5d6;background:var(--background);font:16px/1.5 system-ui,sans-serif}
-*,*::before,*::after{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 60% 19%,#321f45,transparent 58%)}
-main{width:min(92%,1060px);margin:auto;padding:28px 0 52px}
-a{color:#f3cd9f;text-underline-offset:3px}
-:focus-visible{outline:2px solid #ffc882;outline-offset:3px}
-.back{display:inline-block;margin-bottom:clamp(23px,5vw,58px)}
-.kicker{color:#d6a86f;font-size:12px;letter-spacing:.13em;font-weight:700}
-.intro h1{font:400 clamp(44px,9vw,100px)/1.02 "Comic Nefors",system-ui,sans-serif;margin:8px 0 13px}
-.intro p,.downloads p{color:var(--muted);max-width:65ch;margin:0 0 24px}
-.studio{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#1f162a}
-.paper{display:grid;place-items:center;min-height:320px;padding:35px 22px 52px;background:repeating-linear-gradient(3deg,#251b32 0 16px,#291f36 17px 18px);overflow:hidden}
-.bubble{position:relative;width:min(100%,520px);border:3px solid #201626;border-radius:26px 34px 29px 35px;background:var(--paper);color:var(--ink);box-shadow:4px 5px 0 #120e1d;padding:25px 22px;text-align:center}
-.bubble::after{content:"";position:absolute;left:45px;bottom:-14px;width:26px;height:26px;background:var(--paper);border-right:3px solid #201626;border-bottom:3px solid #201626;transform:skew(-19deg) rotate(45deg);border-bottom-right-radius:4px}
-#preview-text{position:relative;z-index:1;min-height:1.13em;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.12;font-family:"Comic Nefors",system-ui,sans-serif;font-size:var(--sample-size,42px);font-weight:var(--sample-weight,400);font-synthesis:none}
-.controls{border-left:1px solid var(--border);display:grid;align-content:center;gap:12px;padding:24px}
-.controls>label,legend{font-size:14px;font-weight:700;color:#e3cda9}
-textarea{width:100%;resize:vertical;min-height:82px;background:#120d1b;border:1px solid #826694;border-radius:8px;color:#f6e5d6;padding:10px;font:inherit}
-fieldset{display:flex;flex-wrap:wrap;gap:10px 15px;padding:5px 0 0;border:0;margin:0}
-fieldset label{display:flex;gap:5px;align-items:center}
-input{accent-color:#e4a866}
-.size{display:flex;justify-content:space-between;margin-top:3px}
-.downloads{margin-top:30px}
-.downloads h2{margin-bottom:10px;font-size:22px}
-.links{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.links a{display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:44px;background:#23172e;border:1px solid #806296;border-radius:8px;text-decoration:none}
-.links span,.downloads p{font-size:13px;color:var(--muted)}
-@media(max-width:680px){.studio{grid-template-columns:1fr}.controls{border-left:0;border-top:1px solid var(--border);padding:16px}.paper{min-height:225px;padding:25px 15px 40px}.bubble{padding:18px 12px}}
+body{background:radial-gradient(ellipse at 70% 8%,#402632,transparent 37rem)}
+.font-hero{padding:clamp(36px,8vw,95px) 0 clamp(32px,6vw,72px);display:grid;gap:12px}
+.font-hero h1{font:400 clamp(3.35rem,11vw,9.25rem)/.97 "Comic Nefors",system-ui,sans-serif;margin:0;color:#fae3c1;letter-spacing:-.045em;overflow-wrap:anywhere}
+.font-hero h1 span{color:#f4a680}.book img{background:#261d24}.release-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}.release-grid figcaption strong,.release-grid figcaption span{display:block}.release-grid figcaption strong{color:var(--fg)}.afterword{max-width:58ch;margin-top:24px;color:var(--muted)}
+.studio{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#251924}
+.paper{display:grid;place-items:center;min-height:250px;padding:28px 20px 47px;background:radial-gradient(#765063 1px,transparent 1.4px) 0 0 / 9px 9px,#38243a}
+.bubble{position:relative;width:min(100%,520px);border:3px solid #201626;border-radius:26px 34px 29px 35px;background:#ffe4bb;color:#271b2b;box-shadow:4px 5px 0 #120e1d;padding:18px 16px}
+.bubble::after{content:"";position:absolute;left:45px;bottom:-14px;width:26px;height:26px;background:#ffe4bb;border-right:3px solid #201626;border-bottom:3px solid #201626;transform:skew(-19deg) rotate(45deg);border-bottom-right-radius:4px;pointer-events:none}
+#message{position:relative;z-index:1;display:block;width:100%;max-height:70vh;min-height:1.35em;margin:0;border:0;border-radius:9px;resize:none;background:transparent;color:inherit;text-align:center;padding:5px 2px;box-sizing:border-box;overflow-wrap:anywhere;line-height:1.14;font-family:"Comic Nefors",system-ui,sans-serif;font-size:var(--sample-size,42px);font-weight:var(--sample-weight,400);font-synthesis:none}
+#message::placeholder{color:#74504b}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.controls{border-left:1px solid var(--line);display:grid;align-content:center;gap:13px;padding:20px}.controls p{color:var(--muted)}.controls>label,legend{font-size:.9rem;font-weight:700}
+fieldset{display:flex;flex-wrap:wrap;gap:7px 15px;padding:3px 0 0;border:0;margin:0}fieldset label{display:flex;gap:5px;align-items:center;min-height:32px}input{accent-color:#e4a866}#size{width:100%;margin:0;min-height:30px}
+.size{display:flex;justify-content:space-between}.samples,.links{display:flex;gap:8px;flex-wrap:wrap}.samples button,.links a{min-height:44px;padding:7px 12px;color:var(--fg);background:#302236;border:1px solid #806296;border-radius:6px;font:inherit}.samples button{cursor:pointer}.samples button:hover,.links a:hover{background:#49334c}.links a{display:flex;gap:10px;align-items:center;text-decoration:none}.links span,.downloads p{font-size:.85rem;color:var(--muted)}.downloads p{margin-top:12px}
+@media(max-width:700px){.studio,.release-grid{grid-template-columns:1fr}.controls{border-left:0;border-top:1px solid var(--line);padding:16px}.paper{min-height:200px;padding:23px 12px 37px}.bubble{padding:14px 10px}}
