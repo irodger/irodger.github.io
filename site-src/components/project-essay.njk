@@ -1,0 +1,20 @@
+{% macro action(label, href, variant, download) -%}
+<a class="action{% if variant %} {{ variant }}{% endif %}" href="{{ href }}"{% if download %} download{% endif %}>{{ label }}</a>
+{%- endmacro %}
+
+{% macro essayHero(eyebrow, title, lead, cta) -%}
+<header class="essay-head row"><div class="prose">{% if eyebrow %}<span class="eyebrow">{{ eyebrow }}</span>{% endif %}<h1>{{ title }}</h1><p class="lead">{{ lead }}</p>{{ action(cta, "#open", "secondary") }}</div>
+{{ caller() }}</header>
+{%- endmacro %}
+
+{% macro storySection() -%}
+<section id="story" class="chapter section-rule essay-main" aria-label="О проекте">{{ caller() }}</section>
+{%- endmacro %}
+
+{% macro storyCopy(id) -%}
+<div class="prose story-copy"{% if id %} id="{{ id }}"{% endif %}>{{ caller() }}</div>
+{%- endmacro %}
+
+{% macro projectLinks(title, note) -%}
+<section class="chapter section-rule" id="open" aria-labelledby="open-title"><header><h2 id="open-title">{{ title }}</h2></header><div class="tile-links">{{ caller() }}</div>{% if note %}<p class="caption">{{ note }}</p>{% endif %}</section>
+{%- endmacro %}

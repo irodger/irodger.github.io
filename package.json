@@ -1,0 +1,14 @@
+{
+  "name": "irodger-home",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:pages": "node scripts/build-pages.mjs",
+    "check:pages": "node scripts/build-pages.mjs --check"
+  },
+  "devDependencies": {
+    "nunjucks": "3.2.4"
+  }
+}

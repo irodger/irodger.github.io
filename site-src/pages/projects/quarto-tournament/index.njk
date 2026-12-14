@@ -1,0 +1,22 @@
+{% extends "layouts/project.njk" %}
+{% set title = "Quarto Tournament" %}
+{% set description = "В кварто соперник выбирает фигуру, которую ты поставишь. Даже когда она выигрышная." %}
+{% set bodyClass = "project-essay violet" %}
+{% set beforeStyles = [] %}
+{% set styles = ["../editorial.css?v=reading-layout"] %}
+{% set scripts = ["../editorial.js?v=home-stories"] %}
+{% set navHref = "#story" %}
+{% set navLabel = "О проекте ↓" %}
+{% from "components/project-essay.njk" import action, essayHero, storySection, storyCopy, projectLinks %}
+{% block content %}
+{% call essayHero("Настольная игра · Веб", "Quarto Tournament", "В кварто соперник выбирает фигуру, которую ты поставишь. Даже когда она выигрышная.", "К игре ↓") %}
+<figure><img class="art frame" src="./board.webp" width="1000" height="737" alt="Доска Quarto Tournament в браузере"><figcaption>Игровой стол Quarto Tournament.</figcaption></figure>{% endcall %}
+{% call storySection() %}{% call storyCopy("") %}<h2>Выигрывает не тот, кто нашёл красивый ход</h2><p>Побеждает ряд из четырёх фигур с общим признаком: например, все высокие или все с отверстием. При этом фигуру ставишь ты, а выбирает её соперник. И наоборот: иногда легко увидеть свой следующий ход и гораздо труднее не вручить победу другому.</p>{% endcall %}<div class="quarto-lab frame"><div class="prose"><span class="tag">Один ход</span><h3>Какую фигуру нельзя отдавать?</h3><p>На доске уже стоят три высокие фигуры. У соперника осталась свободная клетка в этом ряду.</p></div><div class="quarto-row" aria-label="Три высокие фигуры и пустая клетка"><span><i></i></span><span><i></i></span><span><i></i></span><span class="empty">?</span></div><div class="lab-buttons"><button type="button" class="action secondary" data-quarto="short">Низкую</button><button type="button" class="action secondary" data-quarto="tall">Высокую</button></div><p id="quarto-feedback" role="status">Выбери фигуру, которую опасно отдавать.</p></div>
+{% call storyCopy("") %}
+  <h2>Зачем у настолки появилась кампания</h2>
+  <p>В классической партии меняется соперник, но не правила. В кампании Часовой даёт минуту на всю партию, Дуэлянт требует две победы подряд, а у Хранителя выигрыш можно собрать ещё и квадратом 2×2. Расстановка, которая в обычном кварто выглядит безопасной, у Хранителя вдруг отдаёт партию.</p>
+  <p>В архивной копии на хомяке есть одиночная кампания и партия вдвоём на одном экране. Если хотите разойтись по двум компьютерам, для сетевой комнаты нужен отдельный сервер.</p>
+{% endcall %}
+{% endcall %}
+{% call projectLinks("Где играть", "Архивная копия запускается с хомяка и сохраняет локальный прогресс отдельно. Сетевой режим в неё не входит.") %}{{ action("Играть в Quarto", "https://irodger.github.io/quarto-tournament/", "", false) }}{{ action("Играть в архивную копию", "./play/", "secondary", false) }}{{ action("Исходники и сетевой режим", "https://github.com/irodger/quarto-tournament", "secondary", false) }}{% endcall %}
+{% endblock %}

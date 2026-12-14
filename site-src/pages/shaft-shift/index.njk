@@ -1,0 +1,44 @@
+{% extends "layouts/project.njk" %}
+{% set title = "Shaft Shift · Смены случаются" %}
+{% set description = "Shaft Shift — игра о шахтёрской смене: спусках за рудой, последнем лифте и возвращении на базу." %}
+{% set bodyClass = "" %}
+{% set beforeStyles = [] %}
+{% set styles = ["./shaft.css?v=reading-layout"] %}
+{% set scripts = [] %}
+{% set navHref = "#play" %}
+{% set navLabel = "Где играть ↓" %}
+{% block content %}
+<header class="shaft-hero">
+      <span class="eyebrow">Игра</span>
+      <h1>Shaft Shift</h1>
+      <p class="lead">Внизу руда, наверху бригадир. Между ними последний лифт, который не будет тебя ждать.</p>
+    </header>
+    <figure>
+      <img class="art frame" src="./hall-wide.webp" width="1440" height="810" alt="Подземная база в широкой версии: бригадир за столом, пролёты и подъёмник">
+      <figcaption>Зал бригады в широкой версии. Кадр из рабочей сборки.</figcaption>
+    </figure>
+    <section class="chapter shift" aria-labelledby="shift-title">
+      <div class="prose">
+        <span class="tag">Под землёй</span>
+        <h2 id="shift-title">Ещё одна ходка?</h2>
+        <p>Спускаешься за рудой. По пути решаешь, хватит ли того, что уже в рюкзаке, или успеешь копнуть ещё перед подъёмом. После смены возвращаешься к бригадиру за расчётом.</p>
+        <p>Главный вопрос тут не «сколько я выкопал», а «успею ли вывезти». Последний лифт превращает маршрут обратно в часть игры, а не в дорогу между двумя экранами.</p>
+      </div>
+      <figure><img class="art frame" src="./mine.webp" width="540" height="960" loading="lazy" alt="Игровой экран Android: шахтёр исследует тёмную выработку, сверху видны приборы"><figcaption>Выработка. Кадр из Android-версии.</figcaption></figure>
+    </section>
+    <section class="chapter section-rule" aria-labelledby="process">
+      <header><span class="tag">Как менялась игра</span><h2 id="process">Что видно из лифта</h2></header>
+      <div class="notes">
+        <article class="prose"><h3>Таймер переехал на пульт</h3><p>Отдельное сообщение на экране дублировало то, что уже было видно у кнопки вызова. В итоге отсчёт остался на табло лифта, а его цвет различает ожидание, посадку и паузу до следующего вызова.</p></article>
+        <article class="prose"><h3>Широкий зал нарисовали отдельно</h3><p>Вертикальную комнату не растягивали на весь экран. Для широкого зала сделали отдельный фон, а верстак, персонажей и точки взаимодействия расставили заново. На телефоне осталась своя композиция.</p></article>
+      </div>
+      <div class="compare">
+        <figure><img class="art frame" src="./hall-phone.webp" width="540" height="960" loading="lazy" alt="Мобильная композиция зала с бригадиром у подъёмника"><figcaption>Вертикальный зал · Android</figcaption></figure>
+        <figure><img class="art frame" src="./hall-wide.webp" width="1440" height="810" loading="lazy" alt="Та же база в широкой компоновке с верстаком у правой стены"><figcaption>Зал с отдельным широким фоном · в разработке</figcaption></figure>
+      </div>
+    </section>
+    <section class="chapter section-rule play" id="play" aria-labelledby="play-title">
+      <div class="prose"><span class="tag">Android</span><h2 id="play-title">Спуститься в шахту</h2><p>Установить из RuStore или скачать APK с itch.io.</p></div>
+      <div class="play-actions"><a class="action" href="https://www.rustore.ru/catalog/app/com.clockout.alpha">Открыть в RuStore ↗</a><a class="action secondary" href="https://irodger.itch.io/shaft-shift">APK на itch.io ↗</a></div>
+    </section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "layouts/project.njk" %}
+{% set title = "Designers Handbook" %}
+{% set description = "Гайд для дизайнеров от фронтендера, которому потом собирать этот макет." %}
+{% set bodyClass = "project-essay amber" %}
+{% set beforeStyles = [] %}
+{% set styles = ["../editorial.css?v=reading-layout"] %}
+{% set scripts = [] %}
+{% set navHref = "#story" %}
+{% set navLabel = "О проекте ↓" %}
+{% from "components/project-essay.njk" import action, essayHero, storySection, storyCopy, projectLinks %}
+{% block content %}
+{% call essayHero("Рабочие заметки · Дизайн", "Designers Handbook", "Гайд для дизайнеров от фронтендера, которому потом собирать этот макет.", "К полной версии ↓") %}
+<div class="spacing frame"><figure><div class="spacing-demo crooked" aria-hidden="true"><i></i><i></i><i></i></div><figcaption><b>На глаз</b>Похожие карточки, каждый раз новые отступы.</figcaption></figure><figure><div class="spacing-demo guided" aria-hidden="true"><i></i><i></i><i></i></div><figcaption><b>По сетке</b>Одинаковые элементы с одинаковыми правилами.</figcaption></figure></div>{% endcall %}
+{% call storySection() %}{% call storyCopy("") %}<h2>Откуда взялся гайд</h2><p>Он вырос не из теории, а из работы над настоящим продуктом: похожие кнопки приходили с разными размерами, повторяющиеся части не были компонентами, а мобильные состояния приходилось восстанавливать по смыслу. Из этого и получился список вещей, которые проще решить в макете, чем полировать в коде.</p>{% endcall %}<div class="detail-steps"><div><b>01</b><strong>Повторы в компоненты</strong><span>Изменения одной кнопки не должны превращаться в ручной обход десятка экранов.</span></div><div><b>02</b><strong>Проверить крайние случаи</strong><span>Длинный текст, узкий экран, пустое состояние, ошибка и фокус.</span></div><div><b>03</b><strong>Договориться о правилах</strong><span>Названия, сетка, отступы, размеры и где от них можно отступать.</span></div></div>
+{% call storyCopy("checklist") %}
+  <h2>Что проверить перед передачей макета</h2>
+  <ul class="story-list">
+    <li><strong>Повторяемость.</strong> Если в трёх местах стоит одна кнопка, проверь, что у неё один компонент и одинаковые отступы, а не три похожих экземпляра.</li>
+    <li><strong>Поведение.</strong> Покажи, что происходит при фокусе, ошибке, пустом списке и длинном тексте. Проверь узкий экран, а не только красивый скрин в Figma.</li>
+    <li><strong>Передачу.</strong> Назови слои, проверь экспорт иконок и укажи, откуда брать шрифты. Если элемент двигается, покажи начало и конец движения, а не только статичную картинку.</li>
+  </ul>
+  <p>Если в SVG есть градиенты, это ещё один повод проверить экспорт. Именно из такой мелочи вырос <a href="../svg-id-randomizer/">SVG ID Randomizer</a>.</p>
+{% endcall %}
+{% endcall %}
+{% call projectLinks("Полный гайд", "") %}{{ action("Скачать оригинал гайда · Markdown", "./designers-handbook.md", "", true) }}{{ action("Читать на GitHub", "https://github.com/irodger/designers-handbook#readme", "secondary", false) }}{% endcall %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "layouts/project.njk" %}
+{% set title = "Omni Pixel Agents" %}
+{% set description = "Пиксельный офис, в котором видно, над чем работают агенты и кто ждёт твоего решения." %}
+{% set bodyClass = "project-essay mint" %}
+{% set beforeStyles = [] %}
+{% set styles = ["../editorial.css?v=reading-layout"] %}
+{% set scripts = [] %}
+{% set navHref = "#story" %}
+{% set navLabel = "О проекте ↓" %}
+{% from "components/project-essay.njk" import action, essayHero, storySection, storyCopy, projectLinks %}
+{% block content %}
+{% call essayHero("Инструмент · Локальный запуск", "Omni Pixel Agents", "Пиксельный офис, в котором видно, над чем работают агенты и кто ждёт твоего решения.", "К репозиторию ↓") %}
+<div class="omni-views frame"><figure><img class="art" src="./campus.webp" width="744" height="682" alt="Кампус проектов Omni Pixel Agents"><figcaption>Кампус: видно несколько проектов.</figcaption></figure><figure><img class="art" src="./office.webp" width="1100" height="690" loading="lazy" alt="Отдельный пиксельный офис проекта Omni Pixel Agents"><figcaption>Офис: можно остаться внутри выбранного проекта.</figcaption></figure></div>{% endcall %}
+{% call storySection() %}{% call storyCopy("") %}<h2>От одного офиса к нескольким проектам</h2><p>Основа проекта — Pixel Agents. Omni добавляет общий кампус, отдельные офисы для проектов и доску задач. Смысл в том, чтобы заметить «тут ждут моего решения», не перечитывая все логи и не загоняя разные инструменты в один процесс.</p><p>Это локальный инструмент, а не сервис на хомяке. Он умеет работать с Codex и OpenCode, сохраняет исходную интеграцию Claude Code; у этих подключений разные возможности. Для запуска нужен свой компьютер и установленный клиент агента.</p><p class="caption">На основе <a href="https://github.com/pixel-agents-hq/pixel-agents">Pixel Agents</a> Павло Де Лукки и контрибьюторов. <a href="./LICENSE.txt">Лицензия MIT</a>.</p>{% endcall %}
+{% call storyCopy("") %}
+  <h2>Что видно с первого взгляда</h2>
+  <p>В кампусе сначала выбираешь проект, а не проваливаешься в длинный лог. Красивый персонаж сам по себе не помогает: важно различать, кто ещё работает, кто ждёт разрешения, а где уже есть результат или ошибка. У каждого проекта может быть отдельная расстановка мебели. Можно скопировать общий офис, поправить его и не менять соседние проекты.</p>
+  <p>Доска задач не заменяет клиент агента. Перенос карточки в другой столбец меняет статус, но не запускает работу. Запуск отдельный, а запросы на разрешения разбираешь там, где их отправил агент.</p>
+{% endcall %}
+{% endcall %}
+{% call projectLinks("Как попробовать", "") %}{{ action("Репозиторий и инструкция", "https://github.com/irodger/omni-pixel-agents", "", false) }}{{ action("Описание на русском", "https://github.com/irodger/omni-pixel-agents/blob/main/docs/readme/README.ru.md", "secondary", false) }}{% endcall %}
+{% endblock %}

@@ -1,4 +1,22 @@
 # irodger.github.io
+
+## Страницы проектов
+
+Проектные страницы собираются из Nunjucks в статический HTML. Для сборки нужен Node.js 22 или новее:
+
+```sh
+npm ci
+npm run build:pages
+npm run check:pages
+```
+
+- Тексты и особые секции проекта: `site-src/pages/<путь>/index.njk`. Править исходник, а не сгенерированный `index.html`.
+- Общая рамка страницы: `site-src/layouts/project.njk`. Навигация, футер, вступление, обычный текст и блок ссылок: `site-src/components/`.
+- Общие стили остаются в `project-story.css` и `projects/editorial.css`. Собственные стили и скрипты демо остаются у проектов.
+- Добавляй в коммит и шаблоны, и изменившийся HTML. `check:pages` ничего не записывает и завершится с ошибкой, если HTML не соответствует шаблонам. GitHub Pages по-прежнему раздаёт готовые файлы, без Node.js в продакшене.
+
+Главная страница, Canvas-комната и сами игры продолжают собираться и работать как раньше.
+
 ## XLSX-JSON parser
 Simple xlsx to json parser. Also support i18next format. Relies on node-xlsx.
 * [GitHub](https://github.com/irodger/xlsx-json-parser)

@@ -1,0 +1,26 @@
+{% extends "layouts/project.njk" %}
+{% set title = "Backlog Defence" %}
+{% set description = "Враги — задачи. Башни — сотрудники. Каждая волна заканчивается спринтом." %}
+{% set bodyClass = "project-essay mint" %}
+{% set beforeStyles = [] %}
+{% set styles = ["../editorial.css?v=reading-layout"] %}
+{% set scripts = [] %}
+{% set navHref = "#story" %}
+{% set navLabel = "О проекте ↓" %}
+{% from "components/project-essay.njk" import action, essayHero, storySection, storyCopy, projectLinks %}
+{% block content %}
+{% call essayHero("Игра · Веб", "Backlog Defence", "Враги — задачи. Башни — сотрудники. Каждая волна заканчивается спринтом.", "К игре ↓") %}
+<figure><img class="art frame" src="./office.webp" width="1000" height="737" alt="Игровое поле Backlog Defence с офисными столами и маршрутом задач"><figcaption>Офис и маршрут задач в браузерной версии.</figcaption></figure>{% endcall %}
+{% call storySection() %}<div class="detail-steps"><div><b>01</b><strong>Собрать команду</strong><span>Анализ, дизайн, разработка и тестирование — разные роли, а не разные цвета одной башни.</span></div><div><b>02</b><strong>Пережить спринт</strong><span>Задачи идут по полю к релизу, а команда пытается обработать их по пути.</span></div><div><b>03</b><strong>Разобраться с бэклогом</strong><span>Что не успели разобрать, остаётся за пределами релиза.</span></div></div>{% call storyCopy("") %}<h2>Как офис перестал быть CRM</h2><p>На ранних прогонах поле было похоже на рабочую панель. Поэтому кресла и столы получили свои места на карте, а найм переехал в сам спринт. Теперь нового сотрудника можно посадить, когда уже видно, где застревают задачи.</p>{% endcall %}
+{% call storyCopy("") %}
+  <h2>Одна карточка от бага до релиза</h2>
+  <p>В первом спринте уже видно, зачем рассаживать команду: простой баг требует разработчика, а потом QA. Задачи не распределяешь вручную. Они идут по дорожке, и специалист берёт подходящую, если она оказалась рядом. Если разработка справляется, а проверка нет, добавлять ещё одного разработчика бессмысленно: узкое место осталось там же.</p>
+  <p>В кампании релиз не совпадает с концом каждой волны. Готовые задачи после первого спринта лежат в лотке «К релизу», а после второго релиз-менеджер выпускает их вместе.</p>
+{% endcall %}
+<div class="field-comparison row" aria-label="Два снимка поля из разработки">
+  <figure><a href="./field-before.webp"><img class="art frame" src="./field-before.webp" width="1348" height="686" loading="lazy" alt="Ранний вариант поля Backlog Defence с заметными подписями и карточками поверх офиса"></a><figcaption>Ранний вариант: подписи лежали поверх поля.</figcaption></figure>
+  <figure><a href="./field-after.webp"><img class="art frame" src="./field-after.webp" width="1348" height="686" loading="lazy" alt="Следующий вариант поля Backlog Defence с более заметной расстановкой столов"></a><figcaption>Следующий проход: между столами и маршрутом стало больше воздуха.</figcaption></figure>
+</div>
+{% endcall %}
+{% call projectLinks("Где играть", "") %}{{ action("Играть в Backlog Defence", "../../backlog/", "", false) }}{% endcall %}
+{% endblock %}

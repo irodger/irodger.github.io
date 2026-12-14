@@ -1,0 +1,22 @@
+{% extends "layouts/project.njk" %}
+{% set title = "Войти Вайти" %}
+{% set description = "Симулятор карьеры, в котором работа не заканчивается кнопкой «Устроиться»." %}
+{% set bodyClass = "project-essay amber" %}
+{% set beforeStyles = [] %}
+{% set styles = ["../editorial.css?v=reading-layout"] %}
+{% set scripts = [] %}
+{% set navHref = "#story" %}
+{% set navLabel = "О проекте ↓" %}
+{% from "components/project-essay.njk" import action, essayHero, storySection, storyCopy, projectLinks %}
+{% block content %}
+{% call essayHero("Игра · Веб", "Войти Вайти", "Симулятор карьеры, в котором работа не заканчивается кнопкой «Устроиться».", "К игре ↓") %}
+<figure><img class="art frame" src="./workday.webp" width="1000" height="737" alt="Экран браузерной игры Войти Вайти"><figcaption>Выбор профессии в опубликованной игре.</figcaption></figure>{% endcall %}
+{% call storySection() %}{% call storyCopy("") %}<h2>Хочется прожить карьеру, а не прокликать её</h2><p>В игре можно знакомиться с коллегами, брать рабочие задачи и отдыхать между днями. Профессия меняет не только подпись в профиле: от неё зависит, какими инструментами пользуешься на рабочем устройстве.</p><p>У компании своя история. Даже если меняется герой, она не возвращается в исходную точку. Поэтому решения в этой игре интереснее, когда у них есть последствия на следующий день, а не только счётчик опыта.</p>{% endcall %}
+{% call storyCopy("") %}
+  <h2>Одна задача, два разумных решения</h2>
+  <p>В бэкенд-сценарии одна оплата создаёт два заказа. Можно за 35 игровых минут ограничить повтор на одном входе, чтобы сегодня помочь поддержке. Или потратить 55 минут и больше сил на общее правило для всех клиентов. Быстрый обход не выдают за исправление всей системы, а у надёжного решения есть цена.</p>
+  <p>Это и есть направление, в котором игра ушла от простого прокликивания: важно не только выполнить задачу, но и решить, что именно ты берёшь на себя, пока коллеги ждут результата.</p>
+{% endcall %}
+{% endcall %}
+{% call projectLinks("Где играть", "") %}{{ action("В айти войти", "https://irodger.github.io/voitivaiti/", "", false) }}{{ action("История версий", "https://github.com/irodger/voitivaiti/blob/main/CHANGELOG.md", "secondary", false) }}{{ action("Исходники", "https://github.com/irodger/voitivaiti", "secondary", false) }}{% endcall %}
+{% endblock %}

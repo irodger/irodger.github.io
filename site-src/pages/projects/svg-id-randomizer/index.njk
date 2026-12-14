@@ -1,0 +1,26 @@
+{% extends "layouts/project.njk" %}
+{% set title = "SVG ID Randomizer" %}
+{% set description = "История о двух иконках, одном id и моём плагине для Figma." %}
+{% set bodyClass = "project-essay violet" %}
+{% set beforeStyles = [] %}
+{% set styles = ["../editorial.css?v=reading-layout"] %}
+{% set scripts = ["../editorial.js?v=home-stories"] %}
+{% set navHref = "#story" %}
+{% set navLabel = "О проекте ↓" %}
+{% from "components/project-essay.njk" import action, essayHero, storySection, storyCopy, projectLinks %}
+{% block content %}
+{% call essayHero("", "SVG ID Randomizer", "История о двух иконках, одном id и моём плагине для Figma.", "К плагину ↓") %}
+<div class="svg-lab frame">
+<svg viewBox="0 0 300 120" class="svg-lab-art" role="img" aria-label="Две фигуры, окрашенные SVG-градиентами"><defs><linearGradient id="sales-paint"><stop stop-color="#f8a052"/><stop offset="1" stop-color="#ff5678"/></linearGradient><linearGradient id="design-paint"><stop stop-color="#5abaff"/><stop offset="1" stop-color="#725cf4"/></linearGradient></defs><rect x="22" y="12" width="96" height="96" rx="20" fill="url(#sales-paint)"/><circle id="lab-circle" cx="230" cy="60" r="48" fill="url(#sales-paint)"/></svg>
+<p id="svg-demo-ids" class="svg-demo-ids"><code>url(#paint0)</code><code>url(#paint0)</code></p><button class="action" id="svg-fix" type="button" aria-pressed="false">Развести ID</button><p class="caption" id="svg-demo-caption" role="status">Схема коллизии: обе фигуры ссылаются на один градиент.</p></div>{% endcall %}
+{% call storySection() %}{% call storyCopy("") %}<h2>Зачем я полез в API Фигмы</h2><p>Когда вставляешь на страницу несколько SVG прямо в HTML, у градиентов и масок могут совпасть идентификаторы. Тогда одна иконка может подхватить оформление другой. Исправлять это вручную в каждом экспорте быстро надоедает.</p><p>Плагин берёт выбранный слой, меняет совпадающие имена на уникальные и обновляет ссылки внутри SVG-кода. Для меня эта штука ещё и способ разобраться, как плагины Фигмы получают выделение и возвращают результат пользователю. К декабрю 2026-го у плагина было почти 3&nbsp;000 пользователей в Figma.</p>{% endcall %}
+{% call storyCopy("") %}
+  <h2>Что на самом деле меняется в SVG</h2>
+  <p>Одного переименования градиента мало: нужно поменять и определение, и ссылку на него в фигуре. Иначе после экспорта фигура вообще потеряет заливку.</p>
+  <pre class="story-code"><code>id="paint0_linear"        → id="paint0_linear-231475"
+url(#paint0_linear)       → url(#paint0_linear-231475)</code></pre>
+  <p>В Figma выбираешь слой, запускаешь плагин и копируешь SVG из его окна. Форма и цвета остаются прежними. Если страница в каталоге не откроется, в архиве ниже лежат исходники и <code>manifest.json</code> для локального импорта плагина.</p>
+{% endcall %}
+{% endcall %}
+{% call projectLinks("Как попробовать", "") %}{{ action("Открыть плагин в Figma", "https://www.figma.com/community/plugin/804532959937451122/SVG-code-with-unique-links-ids", "", false) }}{{ action("Скачать архив плагина", "./svg-id-randomizer.zip", "secondary", true) }}{{ action("Исходники на GitHub", "https://github.com/irodger/svg-id-randomizer", "secondary", false) }}{% endcall %}
+{% endblock %}

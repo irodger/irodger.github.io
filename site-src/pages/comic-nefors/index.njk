@@ -1,0 +1,54 @@
+{% extends "layouts/project.njk" %}
+{% set title = "Comic Nefors · История шрифта" %}
+{% set description = "История Comic Nefors: от задания в университете до печатного сборника. Кириллица, латиница, примерка и скачивание шрифта." %}
+{% set bodyClass = "" %}
+{% set beforeStyles = ["./fonts.css"] %}
+{% set styles = ["./specimen.css?v=editorial"] %}
+{% set scripts = ["./specimen.js?v=editorial"] %}
+{% set navHref = "#fitting" %}
+{% set navLabel = "Примерить шрифт ↓" %}
+{% block content %}
+<header class="font-hero">
+      <span class="eyebrow">Леттеринг</span>
+      <h1>Comic <span>Nefors</span></h1>
+      <p class="lead">Шрифт вырос из «Нефоров» и университетского задания, а потом ему нашлось место в книге со стихами.</p>
+    </header>
+    <section class="book row" aria-labelledby="book-title">
+      <figure><img class="art frame" src="./book-spread.webp" width="1000" height="563" alt="Разворот сборника «Офигенная» с напечатанными стихами"><figcaption>Из личного архива.</figcaption></figure>
+      <div class="prose"><span class="tag">Киев · 2018</span><h2 id="book-title">Из баббла в книгу</h2><p>В сборнике «Офигенная» Comic Nefors набрали не только заголовки, но и стихи. В комиксе шрифт даёт голос персонажу. Здесь ему досталась уже целая страница текста.</p></div>
+    </section>
+    <section class="chapter section-rule" aria-labelledby="history">
+      <header><span class="tag">Как менялся шрифт</span><h2 id="history">Два выпуска, два объявления</h2></header>
+      <div class="release-grid">
+        <figure><img class="art frame" src="./promo-regular.webp" width="1206" height="783" loading="lazy" alt="Промокартинка: персонаж «Нефоров» и новые символы Comic Nefors"><figcaption><strong>Regular · 1.002</strong><span>Больше знаков и доработанный интерлиньяж.</span></figcaption></figure>
+        <figure><img class="art frame" src="./promo-semibold.webp" width="1206" height="667" loading="lazy" alt="Промокартинка Comic Nefors SemiBold: светлый текст и персонаж на чёрном фоне"><figcaption><strong>SemiBold · 1.003</strong><span>Более плотное начертание для реплик, которым нужно чуть больше веса.</span></figcaption></figure>
+      </div>
+      <p class="afterword">После книжной страницы шрифт попал и в ленту: его использовал юмористический паблик DAS IST SARKAZM.</p>
+    </section>
+    <section class="chapter section-rule" id="fitting" aria-labelledby="fitting-title">
+      <header><span class="tag">Примерка</span><h2 id="fitting-title">Теперь твоя реплика</h2></header>
+      <div class="studio">
+        <div class="paper">
+          <div class="bubble"><label class="sr-only" for="message">Текст в облачке</label><textarea id="message" rows="3" maxlength="160" spellcheck="false" placeholder="Напиши свою реплику">Ну и шрифт у тебя.</textarea></div>
+        </div>
+        <div class="controls">
+          <p>Пиши прямо в облачке.</p>
+          <fieldset><legend>Начертание</legend>
+            <label><input type="radio" name="weight" value="400" checked> Regular</label>
+            <label><input type="radio" name="weight" value="600"> SemiBold</label>
+          </fieldset>
+          <label class="size" for="size">Размер <output id="size-value" for="size">42 px</output></label>
+          <input id="size" type="range" min="18" max="72" value="42">
+          <p class="samples" aria-label="Готовые примеры"><button type="button" data-sample="Съешь ещё этих мягких французских булок, да выпей чаю.">Кириллица</button><button type="button" data-sample="The quick brown fox jumps over the lazy dog.">Латиница</button></p>
+        </div>
+      </div>
+    </section>
+    <section class="chapter downloads" aria-labelledby="download-title">
+      <header><h2 id="download-title">Скачать шрифт</h2></header>
+      <div class="links">
+        <a href="./ComicNefors-Regular.ttf" download>Regular <span>TTF · 1.002</span></a>
+        <a href="./ComicNefors-SemiBold.ttf" download>SemiBold <span>TTF · 1.003</span></a>
+      </div>
+      <p>SemiBold распространяется по <a href="./LICENSE-SemiBold.txt">MIT</a>. В файле Regular условия использования не указаны.</p>
+    </section>
+{% endblock %}
