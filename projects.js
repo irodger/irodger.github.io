@@ -4,7 +4,7 @@ import {drawHandbookScene,drawHandbookBadge} from './handbook-card.js'
 export const projects=[
  ['Shaft Shift','Мобильная игра про шахтёров','Спуститься в шахту','./shaft-shift/',32,454,69,764,mine,'game'],
  ['Backlog Defence','Офисный tower defense','Защитить бэклог','./backlog/',422,454,457,765,office,'game'],
- ['Войти Вайти','Симулятор айтишника','Войти в айти','https://irodger.github.io/voitivaiti/',805,454,842,765,bed,'game'],
+ ['Войти Вайти','Симулятор айтишника','В айти войти','https://irodger.github.io/voitivaiti/',805,454,842,765,bed,'game'],
  ['Quarto Tournament','Настольная игра в кварто','Quarto!','https://irodger.github.io/quarto-tournament/',32,856,71,1140,board,'game'],
  ['Руклес','Генератор словосочетаний','Сгенерировать руклес','./rukles/',422,856,461,1140,fox,'experiment'],
  ['A8t0m4t','Антистресс с матюками','Выругаться','https://3uj8k.csb.app/',805,856,846,1139,arcade,'experiment'],
