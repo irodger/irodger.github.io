@@ -23,3 +23,7 @@
 .lab-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.svg-lab-art{display:block;width:100%;max-height:150px}.svg-demo-ids{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:8px;margin:4px 0 15px}
 .svg-demo-ids code{overflow-wrap:anywhere}
 @media(max-width:700px){.detail-steps{grid-template-columns:1fr}.essay-head{gap:22px}.spacing{padding:9px;gap:9px}.spacing-demo{min-height:125px}}
+.field-comparison{width:min(100%,1000px);margin:0 auto 30px;gap:14px;align-items:start}
+.field-comparison a{display:block}.field-comparison img{display:block}.field-comparison figcaption{line-height:1.35}
+.story-list{margin:0;padding:0 0 0 1.15em;color:var(--muted)}.story-list li+li{margin-top:7px}.story-list strong{color:var(--fg)}
+.story-code{width:min(100%,64ch);box-sizing:border-box;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;overflow-x:auto;background:#181321;color:var(--fg);font-size:.875rem;white-space:pre-wrap;overflow-wrap:anywhere}
