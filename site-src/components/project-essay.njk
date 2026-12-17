@@ -1,5 +1,5 @@
-{% macro action(label, href, variant, download) -%}
-<a class="action{% if variant %} {{ variant }}{% endif %}" href="{{ href }}"{% if download %} download{% endif %}>{{ label }}</a>
+{% macro action(label, href, variant, download, tracked = false) -%}
+<a class="action{% if variant %} {{ variant }}{% endif %}" href="{{ href }}"{% if download %} download{% endif %}{% if tracked %} data-portfolio-play{% endif %}>{{ label }}</a>
 {%- endmacro %}
 
 {% macro essayHero(eyebrow, title, lead, cta) -%}

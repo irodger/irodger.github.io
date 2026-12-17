@@ -17,6 +17,10 @@ npm run check:pages
 
 Главная страница, Canvas-комната и сами игры продолжают собираться и работать как раньше.
 
+## Аналитика
+
+Метрика: счётчик 115164170, разделение по домену и проекту. На GitHub Pages настроена только Метрика; адрес собственного приёмника задаётся в `analytics-config.mjs` после переноса на хост с серверной частью.
+
 ## XLSX-JSON parser
 Simple xlsx to json parser. Also support i18next format. Relies on node-xlsx.
 * [GitHub](https://github.com/irodger/xlsx-json-parser)

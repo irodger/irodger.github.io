@@ -27,6 +27,7 @@ const pages = templates.map(template => {
   const html = env.render(templateName, {
     home: '../'.repeat(route.split('/').length - 1),
     source: 'site-src/' + templateName,
+    analyticsProject: route.split('/').at(-2),
   }).replace(/[ \t]+$/gm, '').trimEnd() + '\n';
   return { route, output: resolve(root, route), html };
 });
