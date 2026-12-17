@@ -1,16 +1,16 @@
 <?php
 declare(strict_types=1);
-function fail(int $status): never { http_response_code($status); exit; }
+function fail(int $status): void { http_response_code($status); exit; }
 function exact(object $v, array $keys): bool { $p=array_keys(get_object_vars($v)); sort($p); sort($keys); return $p===$keys; }
-function typed(mixed $x,string $spec):bool {
-    return match($spec) {
-        '#'=>is_int($x)&&$x>=0&&$x<=10000000,
-        '?'=>is_bool($x),
-        '~'=>is_bool($x)||$x===null,
-        '@'=>is_int($x)&&$x>=0&&$x<5,
-        '^'=>is_int($x)&&in_array($x,[0,1,2,4],true),
-        default=>is_string($x)&&in_array($x,explode('|',$spec),true),
-    };
+function typed($x,string $spec):bool {
+    switch($spec) {
+        case '#': return is_int($x)&&$x>=0&&$x<=10000000;
+        case '?': return is_bool($x);
+        case '~': return is_bool($x)||$x===null;
+        case '@': return is_int($x)&&$x>=0&&$x<5;
+        case '^': return is_int($x)&&in_array($x,[0,1,2,4],true);
+        default: return is_string($x)&&in_array($x,explode('|',$spec),true);
+    }
 }
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
