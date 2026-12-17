@@ -1,6 +1,7 @@
 import {room} from './room.js'
 import {gallery} from './projects.js?v=project-stories'
 import './sound.js'
+import {mountRoomThought} from './room-thought.mjs'
 const v2=new URLSearchParams(location.search).get('scene')!=='v1'
 if(v2)document.body.classList.add('room-v2')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -11,7 +12,7 @@ const [sheet,world,atlas,assets]=await Promise.all([
    :Promise.all([load('fox-generated'),load('guitar-generated')])
 ])
 let paint,foxFrame,guitarTarget
-let placeFox=()=>{},placeGuitar=()=>{}
+let placeFox=()=>{},placeGuitar=()=>{},updateThought=()=>{}
 if(v2){
  const [{roomV2},plate,roman]=assets
  paint=roomV2({plate,roman,world,atlas,reduced,onFoxFrame:(...bounds)=>{
@@ -51,7 +52,7 @@ function tick(){
   demo=null
   syncRoomControls()
  }
- paint(t,demo||lighting?{mode:demo?.mode,lighting,elapsed:demo?(now-demo.started)/1000:0}:null);cards(t,now)
+ paint(t,demo||lighting?{mode:demo?.mode,lighting,elapsed:demo?(now-demo.started)/1000:0}:null);cards(t,now);updateThought(now)
 }
 tick()
 setInterval(()=>{if(!document.hidden&&!reduced.matches)tick()},80)
@@ -94,6 +95,8 @@ if(v2&&filters&&document.querySelector('#fox-card')){
  const fox=document.querySelector('#fox-hotspot'),foxCard=document.querySelector('#fox-card')
  const guitar=document.querySelector('#guitar-hotspot')
  let fit
+ const thought=mountRoomThought(room,{allowed:()=>!demo&&controls.hidden&&!foxCard.open&&!document.body.classList.contains("focus")})
+ updateThought=thought.update
  const last=new WeakMap()
  function place(target,[x,y,w,h]){
   if(!fit)return
@@ -121,7 +124,7 @@ if(v2&&filters&&document.querySelector('#fox-card')){
    top:bounds.top-host.top+(bounds.height-canvas.height*scale)/2}
   place(shelf,[25,24,122,136])
   place(poster,[166,25,148,62])
-  placeFox();placeGuitar()
+  thought.fit(fit);placeFox();placeGuitar()
  }
  const observer=new ResizeObserver(placeHotspots)
  observer.observe(canvas);observer.observe(room)

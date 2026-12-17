@@ -205,3 +205,25 @@ header{grid-template-columns:65% 35%;background:#241932}
 .bio .bio-contacts a{min-width:0;white-space:nowrap;gap:5px}
 @media(min-width:1061px){.bio .bio-contacts{gap:7px}.bio .bio-contacts a{gap:6px}}
 @media(max-width:380px),(min-width:841px) and (max-width:1060px){.bio .bio-contacts{gap:4px}.bio .bio-contacts a{flex-direction:column;gap:2px;height:44px;font-size:12px;line-height:1}.bio .bio-contacts svg{width:15px;height:15px}}
+
+/* One optional comic thought, placed beside the seated character. */
+.room-thought{position:absolute;z-index:2;top:var(--thought-y);left:var(--thought-x);
+ display:grid;gap:4px;width:210px;max-width:calc(100% - 24px);box-sizing:border-box;
+ border:1px solid #a483b3;border-radius:15px;padding:8px 12px;background:#f5e8f7;
+ color:#281934;text-decoration:none;text-shadow:none;font:500 12px/1.23 system-ui,sans-serif;
+ box-shadow:2px 3px 0 #2c193996;touch-action:manipulation}
+.room-thought[hidden]{display:none}
+.room-thought-title{display:flex;align-items:center;gap:3px;width:max-content;max-width:100%;
+ color:#60357c;font-weight:750;text-decoration:underline;text-underline-offset:2px}
+.room-thought-title svg{flex:none}
+.room-thought:hover .room-thought-title{color:#371a54}
+.room-thought:focus-visible{outline:2px solid #fff3c6;outline-offset:3px}
+.room-thought-trail,.room-thought-trail::after{position:absolute;display:block;content:"";
+ border:1px solid #a483b3;border-radius:50%;background:#f5e8f7;pointer-events:none}
+.room-thought-trail{top:52%;left:-12px;width:7px;height:6px}
+.room-thought-trail::after{top:7px;left:-8px;width:4px;height:4px}
+@media(max-width:350px){.room-thought{width:172px}}
+@media(prefers-reduced-motion:no-preference){
+ .room-thought:not([hidden]){animation:thought-appear .24s ease-out both}
+ @keyframes thought-appear{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+}

@@ -1,5 +1,5 @@
 const loaded = new Set()
-export function metrikaSink(id, allowHosts) {
+export function metrikaSink(id, allowHosts, { clickmap = false } = {}) {
   if (!Number.isSafeInteger(id) || id < 1 || !allowHosts.includes(location.hostname)) return null
   if (!loaded.has(id)) {
     if (typeof window.ym !== 'function') {
@@ -13,7 +13,7 @@ export function metrikaSink(id, allowHosts) {
       document.head.append(script)
     }
     window.ym(id, 'init', {
-      defer: true, clickmap: false, trackLinks: false, accurateTrackBounce: false,
+      defer: true, clickmap, trackLinks: false, accurateTrackBounce: false,
       webvisor: false, ecommerce: false, url: location.origin + location.pathname,
     })
     loaded.add(id)
