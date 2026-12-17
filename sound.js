@@ -41,22 +41,54 @@ function music(out){
  const id=setInterval(queue,300)
  return ()=>clearInterval(id)
 }
+const tracks=new Map()
+let guitar=null
+function prepareAudio(){
+ ctx??=new AudioContext()
+ if(ctx.state==='suspended')void ctx.resume().catch(()=>{})
+}
 for(const button of document.querySelectorAll('[data-track]')){
+ const kind=button.dataset.track
  const slider=button.nextElementSibling
  let stop,out
- slider.oninput=()=>out?.gain.setTargetAtTime(slider.value/100,ctx.currentTime,.03)
- button.onclick=()=>{
-  ctx??=new AudioContext()
-  ctx.resume()
-  if(stop){
+ const isActive=()=>!!stop
+ function setActive(enabled){
+  if(enabled===isActive())return
+  if(enabled){
+   prepareAudio()
+   out=ctx.createGain();out.gain.value=slider.value/100;out.connect(ctx.destination)
+   stop=kind==='fire'?fire(out):music(out)
+  }else{
    const old=out
    old.gain.setTargetAtTime(0,ctx.currentTime,.025)
    stop();stop=null;out=null
    setTimeout(()=>old.disconnect(),160)
-  }else{
-   out=ctx.createGain();out.gain.value=slider.value/100;out.connect(ctx.destination)
-   stop=button.dataset.track==='fire'?fire(out):music(out)
   }
-  button.setAttribute('aria-pressed',String(!!stop))
+  button.setAttribute('aria-pressed',String(isActive()))
  }
+ slider.oninput=()=>out?.gain.setTargetAtTime(slider.value/100,ctx.currentTime,.03)
+ button.onclick=()=>{
+  if(kind==='lofi')guitar=null // Manual control takes over, even during a performance.
+  setActive(!isActive())
+ }
+ tracks.set(kind,{isActive,setActive})
+}
+export function armGuitarMusic(){
+ const lofi=tracks.get('lofi')
+ if(!lofi||lofi.isActive())return
+ prepareAudio() // Unlock within the click/tap gesture; don't start music until the first pose.
+ guitar={started:false,deadline:performance.now()+20_000}
+}
+export function syncGuitarMusic(playing,now){
+ if(!guitar)return
+ if(playing){
+  if(!guitar.started){
+   tracks.get('lofi').setActive(true)
+   guitar.started=true
+  }
+ }else if(guitar.started||now>=guitar.deadline)cancelGuitarMusic()
+}
+export function cancelGuitarMusic(){
+ if(guitar?.started)tracks.get('lofi')?.setActive(false)
+ guitar=null
 }

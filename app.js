@@ -1,6 +1,6 @@
 import {room} from './room.js'
 import {gallery} from './projects.js?v=project-stories'
-import './sound.js'
+import {armGuitarMusic,syncGuitarMusic,cancelGuitarMusic} from './sound.js?v=room-interactions'
 import {mountRoomThought} from './room-thought.mjs?v=inline-copy'
 const v2=new URLSearchParams(location.search).get('scene')!=='v1'
 if(v2)document.body.classList.add('room-v2')
@@ -8,10 +8,11 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const load=async name=>{const img=new Image();img.src='./references/'+name+'.png';await img.decode();return img}
 const [sheet,world,atlas,assets]=await Promise.all([
  load('01-site-concept'),load('02-expanded-world'),load('03-asset-atlas-concept'),
- v2?Promise.all([import('./room-v2.js?v=notes-at-strings'),load('room-v2-plate'),load('room-v2-roman')])
+ v2?Promise.all([import('./room-v2.js?v=fireplace-sound'),load('room-v2-plate'),load('room-v2-roman')])
    :Promise.all([load('fox-generated'),load('guitar-generated')])
 ])
-let paint,foxFrame,guitarTarget
+let paint,foxFrame,guitarTarget,fireActive=false
+const roomElement=document.querySelector('.room')
 let placeFox=()=>{},placeGuitar=()=>{},updateThought=()=>{}
 if(v2){
  const [{roomV2},plate,roman]=assets
@@ -35,7 +36,7 @@ function syncRoomControls(){
  for(const button of lightButtons)button.setAttribute('aria-pressed',String((lighting||'auto')===button.dataset.roomLight))
 }
 for(const button of demoButtons)button.addEventListener('click',()=>{
- paint.cancelGuitar?.()
+ paint.cancelGuitar?.();cancelGuitarMusic()
  demo={mode:button.dataset.roomTest,started:performance.now()}
  syncRoomControls();tick()
 })
@@ -52,13 +53,14 @@ function tick(){
   demo=null
   syncRoomControls()
  }
- paint(t,demo||lighting?{mode:demo?.mode,lighting,elapsed:demo?(now-demo.started)/1000:0}:null);cards(t,now);updateThought(now)
+ paint(t,demo||lighting?{mode:demo?.mode,lighting,elapsed:demo?(now-demo.started)/1000:0}:null,fireActive);cards(t,now);updateThought(now)
+ syncGuitarMusic(roomElement.dataset.test==='guitar-shortcut'&&roomElement.dataset.state==='play',now)
 }
 tick()
 setInterval(()=>{if(!document.hidden&&!reduced.matches)tick()},80)
 setInterval(()=>{if(!document.hidden&&reduced.matches)tick()},1000)
 document.addEventListener('change',tick)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelGuitarMusic();else tick()})
 document.addEventListener('click',()=>requestAnimationFrame(tick))
 
 const menu=document.querySelector('.room-menu')
@@ -94,6 +96,7 @@ if(v2&&filters&&document.querySelector('#fox-card')){
  const poster=document.querySelector('#games-poster'),shelf=document.querySelector('#comic-shelf')
  const fox=document.querySelector('#fox-hotspot'),foxCard=document.querySelector('#fox-card')
  const guitar=document.querySelector('#guitar-hotspot')
+ const fireplace=document.querySelector('#fireplace-hotspot'),fireSound=controls.querySelector('[data-track="fire"]')
  let fit
  const thought=mountRoomThought(room,{allowed:()=>!demo&&controls.hidden&&!foxCard.open&&!document.body.classList.contains("focus")})
  updateThought=thought.update
@@ -124,25 +127,38 @@ if(v2&&filters&&document.querySelector('#fox-card')){
    top:bounds.top-host.top+(bounds.height-canvas.height*scale)/2}
   place(shelf,[25,24,122,136])
   place(poster,[166,25,148,62])
+  if(fireplace&&fireSound)place(fireplace,[650,194,94,113])
   thought.fit(fit);placeFox();placeGuitar()
  }
  const observer=new ResizeObserver(placeHotspots)
  observer.observe(canvas);observer.observe(room)
  placeHotspots()
  function openFox(){if(!foxCard.open)foxCard.showModal()}
- function onDoubleActivation(target,action){
-  let lastTap=-Infinity
+ function onDoubleActivation(target,action,skipTouchDblClick=false){
+  let lastTap=-Infinity,lastTouch=-Infinity
   target.addEventListener('pointerup',e=>{
    if(e.pointerType!=='touch')return
    const now=performance.now()
+   lastTouch=now
    if(now-lastTap<=400){lastTap=-Infinity;action()}
    else lastTap=now
   })
-  target.addEventListener('dblclick',action)
+  target.addEventListener('dblclick',event=>{
+   if(!skipTouchDblClick||(!event.sourceCapabilities?.firesTouchEvents&&performance.now()-lastTouch>400))action()
+  })
   target.addEventListener('click',e=>{if(e.detail===0)action()})
  }
  onDoubleActivation(fox,openFox)
- if(guitar)onDoubleActivation(guitar,()=>{if(paint.requestGuitar?.())tick()})
+ if(guitar)onDoubleActivation(guitar,()=>{if(paint.requestGuitar?.()){armGuitarMusic();tick()}})
+ if(fireplace&&fireSound){
+  const syncFire=()=>{
+   fireActive=fireSound.getAttribute('aria-pressed')==='true'
+   fireplace.setAttribute('aria-pressed',String(fireActive));tick()
+  }
+  onDoubleActivation(fireplace,()=>fireSound.click(),true)
+  new MutationObserver(syncFire).observe(fireSound,{attributeFilter:['aria-pressed']})
+  syncFire()
+ }
  foxCard.addEventListener('click',e=>{
   if(e.target!==foxCard)return
   const {left,right,top,bottom}=foxCard.getBoundingClientRect()

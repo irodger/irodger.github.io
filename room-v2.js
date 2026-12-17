@@ -71,8 +71,8 @@ function scene(seconds,t,demo,still,party,slot){
  const sip=(seconds+17)%83
  return !still&&sip>=0&&sip<4.1?['tea',sip/4.1]:['code',0]
 }
-const [studio,items,hound,logo,performanceSource,workstation,facingDesk,beanbag,guitarMasterSource,guitarWalkSource,guitarSeatSource,riseCels,mugCels,tableTop,switchCels,windowTurns,foxWalk]=await Promise.all(
- ['room-no-pouf.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','beanbag.png','guitar-master.png','guitar-master-walk.png','guitar-seat-poses.png','rise.png','mug-action.png','table-top.png','lamp-switch.png','window-turns.png','fox-walk.png'].map(async file=>{
+const [studio,items,hound,logo,performanceSource,workstation,facingDesk,beanbag,guitarMasterSource,guitarWalkSource,guitarSeatSource,riseCels,mugCels,tableTop,switchCels,windowTurns,foxWalk,firewood]=await Promise.all(
+ ['room-no-pouf.png','props.png','hound.png','nefors.svg','roman-performance.png','workstation.png','facing-desk.png','beanbag.png','guitar-master.png','guitar-master-walk.png','guitar-seat-poses.png','rise.png','mug-action.png','table-top.png','lamp-switch.png','window-turns.png','fox-walk.png','firewood.png'].map(async file=>{
   const img=new Image();img.src=new URL('./references/room-v2-'+file,import.meta.url)
   await img.decode();return img
  })
@@ -502,7 +502,7 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
  }
  let requestPending=false,started=null,targetAvailable=false,skippedWindow=null,windowExit=null,lateGuitar=null
  const timeParts=now=>Object.fromEntries(clock.formatToParts(now).map(({type,value})=>[type,+value]))
- function render(t,demo){
+ function render(t,demo,fireActive=false){
   const now=new Date(),parts=timeParts(now);
   let {hour,minute,seconds}=roomTime(parts,now);
   const scheduleTime=seconds
@@ -590,7 +590,7 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
   // Show steam while the desk is in use, never in the empty room.
   const brewAge=seconds%1800
   const warmth=name==='tea'?1:name==='code'?.42+.58*clamp((240-brewAge)/175):0
-  Object.assign(hero.dataset,{state:name,weather,light:day?'day':twilight?'twilight':'night',deskLight:lamp?'on':'off',teaSteam:warmth>0?'on':'off',outing:party?.type||'home',test:secret==='guitar'?'guitar-shortcut':demo?.mode||lighting||'auto',lid:lid===1?'closed':lid===0?'open':'moving'})
+  Object.assign(hero.dataset,{state:name,weather,light:day?'day':twilight?'twilight':'night',deskLight:lamp?'on':'off',teaSteam:warmth>0?'on':'off',outing:party?.type||'home',fire:fireActive?'on':'off',test:secret==='guitar'?'guitar-shortcut':demo?.mode||lighting||'auto',lid:lid===1?'closed':lid===0?'open':'moving'})
   c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H)
   c.drawImage(studio,0,0,W,H)
   outside(day,twilight,season,weather,t)
@@ -636,10 +636,13 @@ export function roomV2({plate,roman,world,atlas,reduced,onFoxFrame,onGuitarTarge
   if(warmth>0)steam(reduced.matches ? .86 : t,tea,warmth)
   c.drawImage(workstation,222,0,57,41,guitarRest-33,298,66,39)
 
-  c.save();c.globalCompositeOperation='screen'
-  light(693,267,106,'rgba(255,87,20,'+(.35+.07*Math.sin(t*8))+')')
-  const fx=[943,992,1045,1097][Math.floor(t*8)%4]
-  c.drawImage(atlas,fx,282,42,58,669,224,43,59);c.restore()
+  c.drawImage(firewood,660,263,66,20)
+  if(fireActive){
+   c.save();c.globalCompositeOperation='screen'
+   light(693,267,106,'rgba(255,87,20,'+(.35+.07*Math.sin(t*8))+')')
+   const fx=[943,992,1045,1097][Math.floor(t*8)%4]
+   c.drawImage(atlas,fx,282,42,58,669,224,43,59);c.restore()
+  }
   c.drawImage(beanbag,467,215,182,120)
   if(party)resting()
   fox(name,p,party);actor(name,p,t,walkBehindDesk,standBehindDesk,party)
