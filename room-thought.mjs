@@ -2,10 +2,6 @@
 const KEY = 'irodger.room-thought.v1'
 const delay = 30_000
 const duration = 9_000
-const lines = [
-  'Код подождёт. Может, в офисный tower defense?',
-  'У меня ж тут Backlog Defence. Вместо башен — сотрудники.',
-]
 
 export function mountRoomThought(room, {allowed}) {
   const link = room.querySelector('.room-thought')
@@ -50,7 +46,6 @@ export function mountRoomThought(room, {allowed}) {
       if (!eligible) { elapsed = 0; return }
       elapsed += step
       if (elapsed < delay) return
-      link.querySelector('[data-thought-copy]').textContent = lines[Math.random() < .6 ? 0 : 1]
       shown = visible = true
       hideAt = now + duration
       try { sessionStorage.setItem(KEY,'1') } catch { /* Optional storage. */ }
