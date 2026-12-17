@@ -1,5 +1,5 @@
-import { metrikaSink } from './metrika.mjs?v=room-thought'
-import { analyticsConfig } from './analytics-config.mjs'
+import { metrikaSink } from './metrika.js?v=room-thought'
+import { analyticsConfig } from './analytics-config.js'
 
 const tag = document.querySelector('script[data-portfolio-analytics]')
 const project = tag?.dataset.project || 'home'

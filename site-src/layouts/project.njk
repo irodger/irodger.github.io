@@ -10,7 +10,7 @@
   {% endfor %}<link rel="stylesheet" href="{{ home }}project-story.css?v=editorial">
   {% for href in styles %}<link rel="stylesheet" href="{{ href }}">
   {% endfor %}
-  <script type="module" src="{{ home }}portfolio-analytics.mjs" data-portfolio-analytics data-project="{{ analyticsProject }}"></script>
+  <script type="module" src="{{ home }}portfolio-analytics.js" data-portfolio-analytics data-project="{{ analyticsProject }}"></script>
 </head>
 <body{% if bodyClass %} class="{{ bodyClass }}"{% endif %}>
 <main class="story">

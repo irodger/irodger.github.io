@@ -1,7 +1,7 @@
 import {room} from './room.js'
 import {gallery} from './projects.js?v=project-stories'
 import {armGuitarMusic,syncGuitarMusic,cancelGuitarMusic} from './sound.js?v=room-interactions'
-import {mountRoomThought} from './room-thought.mjs?v=inline-copy'
+import {mountRoomThought} from './room-thought.js?v=inline-copy'
 const v2=new URLSearchParams(location.search).get('scene')!=='v1'
 if(v2)document.body.classList.add('room-v2')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
