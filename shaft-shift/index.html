@@ -8,12 +8,13 @@
   <meta name="description" content="Shaft Shift — игра о шахтёрской смене: спусках за рудой, последнем лифте и возвращении на базу.">
   <link rel="stylesheet" href="../project-story.css?v=editorial">
   <link rel="stylesheet" href="./shaft.css?v=reading-layout">
+  <link rel="stylesheet" href="./roadmap.css?v=1">
 
   <script type="module" src="../portfolio-analytics.mjs" data-portfolio-analytics data-project="shaft-shift"></script>
 </head>
 <body>
 <main class="story">
-<nav class="top" aria-label="Навигация"><a href="../#projects">← Все проекты</a><a href="#play">Где играть ↓</a></nav>
+<nav class="top" aria-label="Навигация"><a href="../#projects">← Все проекты</a><a href="#roadmap">Роадмап ↓</a><a href="#play">Где играть ↓</a></nav>
 
 
 <header class="shaft-hero">
@@ -45,6 +46,16 @@
         <figure><img class="art frame" src="./hall-wide.webp" width="1440" height="810" loading="lazy" alt="Та же база в широкой компоновке с верстаком у правой стены"><figcaption>Зал с отдельным широким фоном · в разработке</figcaption></figure>
       </div>
     </section>
+    <section id="roadmap" aria-labelledby="shaft-roadmap-title">
+<header class="hero"><img src="./hall-wide.webp" loading="lazy" alt=""><div class="eyebrow">Shaft Shift / Роадмап</div><h2 id="shaft-roadmap-title">Карта спуска</h2><p>От первого наряда до самого нижнего поста. Без сюжетных спойлеров.</p></header>
+<ol class="stops">
+<li><span class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 7h6v10H9zM12 7v10M3 21h18"/></svg></span><article class="card"><div class="meta"><span class="level">Пролог · Акт I</span><span class="status">Уже в игре</span></div><h3>Первая смена</h3><p>Добывай руду, следи за весом рюкзака и успевай к лифту. Между сменами: расчёт у Бригадира, каюта и снаряжение. Дальше — первая оборона.</p></article></li>
+<li class="now"><span class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM9 4l3 4 4-4M7 11h9v5H7zM18 12h.1M18 15h.1"/></svg></span><article class="card"><div class="meta"><span class="level">Акт II</span><span class="status">Следующее по плану</span></div><h3>Что-то не так с C‑17</h3><p>Начало акта уже открывается. Следом — первые поручения Механика и Медика, эфир в каюте и расследование истории участка.</p></article></li>
+<li class="planned"><span class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6zM9 4V2h6v2M9 9h6M9 13h6M9 17h4"/></svg></span><article class="card"><div class="meta"><span class="level">Акт III</span><span class="status">В плане</span></div><h3>Последний наряд</h3><p>Перенести в новую кампанию расследование Медика и экспедицию к нижнему посту. До него мало дойти: данные ещё надо вывезти.</p></article></li>
+<li class="last"><span class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2M3 13h18v4H3zM10 5v5m4-5v5M6 17v2m12-2v2"/></svg></span><article class="card"><div class="meta"><span class="level">После титров</span><span class="status">Концепция · New Game+</span></div><h3>По ту сторону стола</h3><p>Вместо того чтобы брать наряды, выдавать их. Управлять участком, отправлять шахтёров на задания и при желании спускаться самому.</p></article></li>
+</ol><aside class="side"><div class="side-label">Параллельная ветка · Платформы</div><p>Android уже доступен. Широкие зал и каюта есть в рабочей сборке; публичный десктопный релиз пока не заявлен.</p></aside>
+<p class="roadmap-note">Роадмап без дат релизов</p>
+</section>
     <section class="chapter section-rule play" id="play" aria-labelledby="play-title">
       <div class="prose"><span class="tag">Android</span><h2 id="play-title">Спуститься в шахту</h2><p>Установить из RuStore или скачать APK с itch.io.</p></div>
       <div class="play-actions"><a class="action" data-portfolio-play href="https://www.rustore.ru/catalog/app/com.clockout.alpha">Открыть в RuStore ↗</a><a class="action secondary" data-portfolio-play href="https://irodger.itch.io/shaft-shift">APK на itch.io ↗</a></div>
