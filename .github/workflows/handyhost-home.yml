@@ -45,7 +45,9 @@ jobs:
             [[ "$rev" =~ ^[a-f0-9]{40}$ && "$baseline" =~ ^[a-f0-9]{64}$ ]]
             relationship="$(curl -fsS --max-time 20 "https://api.github.com/repos/irodger/irodger.github.io/compare/$rev...$GITHUB_SHA" | jq -er '.status')"
             [[ "$relationship" == ahead || "$relationship" == identical ]]
-            actual="$(curl -fsSL --max-time 15 "$prod/?before=$GITHUB_SHA" | sha256sum | cut -d ' ' -f 1)"
+            curl -fsSL --max-time 15 "$prod/?before=$GITHUB_SHA" > "$work/live-index"
+            actual="$(sha256sum "$work/live-index" | cut -d ' ' -f 1)"
+            icon_change="$(jq -c '.allow_favicon_change == true' <<<"$config")"
             [[ "$actual" == "$baseline" ]] || { echo 'Live homepage changed since review; refusing to deploy.' >&2; exit 1; }
           fi
           [[ "$HOST" =~ ^[a-zA-Z0-9.][a-zA-Z0-9.-]+$ ]]
@@ -76,6 +78,28 @@ jobs:
           grep -qx 'index.html' "$work/files"
           grep -qx 'projects/backlog-defence/index.html' "$work/files"
           grep -q '<canvas' index.html
+          if [[ "$action" == home-publish && "$icon_change" != true ]]; then
+            python3 - "$work/live-index" index.html <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urljoin
+          import sys
+          class Icons(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.icons = set()
+              def handle_starttag(self, tag, attrs):
+                  fields = dict(attrs)
+                  if tag == "link" and "icon" in (fields.get("rel") or "").split() and fields.get("href"):
+                      self.icons.add(urljoin("https://irodger.ru/", fields["href"]))
+          def get(path):
+              p = Icons()
+              p.feed(Path(path).read_text(encoding="utf-8"))
+              return p.icons
+          if get(sys.argv[1]) != get(sys.argv[2]):
+              raise SystemExit("Favicon changed; approve the change explicitly or preserve the live icon.")
+          PY
+          fi
           tar --create --gzip --no-recursion --verbatim-files-from --file="$work/content.tgz" --files-from="$work/files"
           digest="$(sha256sum "$work/content.tgz" | cut -d ' ' -f 1)"
           count="$(wc -l < "$work/files")"
