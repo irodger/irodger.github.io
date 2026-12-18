@@ -1,6 +1,6 @@
 {
   "scope": "backlog-roadmap",
-  "source_commit": "13de52ecac3955778b03983731c78866f4d3ad66",
+  "source_commit": "9757fbef040d3d40edd6cdf7e24251fb01f1a0f4",
   "expected_live_index_sha256": "5afaace6e0bcb5ddeabfa890aead31eaa397bcb052ada52f4508a6cb76ed5472",
-  "expected_live_page_sha256": "2bb0decbddf976d9e2c6f0084c0001c004527bfcfc76c0229be39c2f070b2a5d"
+  "expected_live_page_sha256": "48b415f1823bfd22c433a0d11b5251fd60831ebb00433b040b0b0b3c6fcce922"
 }
