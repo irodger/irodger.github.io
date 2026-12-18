@@ -50,8 +50,8 @@ jobs:
             curl -fsSL --max-time 15 "$prod/?before=$GITHUB_SHA" > "$work/live-index"
             actual="$(sha256sum "$work/live-index" | cut -d ' ' -f 1)"
             profile="$(jq -er '.scope // "whole"' <<<"$config")"
-            [[ "$profile" == whole || "$profile" == backlog-roadmap || "$profile" == voiti-production ]]
-            if [[ "$profile" == voiti-production ]]; then project=projects/voiti-vaiti/index.html; fi
+            [[ "$profile" == whole || "$profile" == backlog-roadmap || "$profile" == voiti-roadmap || "$profile" == voiti-production ]]
+            if [[ "$profile" == voiti-production || "$profile" == voiti-roadmap ]]; then project=projects/voiti-vaiti/index.html; fi
             if [[ "$profile" != whole ]]; then
               project_baseline="$(jq -er '.expected_live_page_sha256' <<<"$config")"
               [[ "$project_baseline" =~ ^[a-f0-9]{64}$ ]]
@@ -87,13 +87,14 @@ jobs:
             /^(projects|comic-nefors|fonts|styles|shaft-shift|a8t0m4t)\// || /^references\/(room-v2-|fox-generated\.png$|fox-photo\.jpg$|fox-puppy\.jpg$|guitar-generated\.png$|profile-wall)/ {
               if (/\.(html|css|js|mjs|png|webp|jpg|jpeg|svg|ico|ttf|woff2|woff|pdf|txt|mp3|ogg|webm|mp4|gif)$/) print
             }' > "$work/files"
-          if [[ "$profile" == backlog-roadmap ]]; then
-            test -s projects/backlog-defence/roadmap.css
+          if [[ "$profile" == backlog-roadmap || "$profile" == voiti-roadmap ]]; then
+            roadmap_css="${project%/*}/roadmap.css"
+            test -s "$roadmap_css"
             grep -q 'id="roadmap"' "$project"
             grep -q 'src="../../portfolio-analytics.mjs"' "$project"
             sed -i 's@src="../../portfolio-analytics.mjs"@src="../../portfolio-analytics.js"@' "$project"
             cp -- "$work/live-index" index.html
-            printf '%s\n' projects/backlog-defence/roadmap.css "$project" index.html > "$work/files"
+            printf '%s\n' "$roadmap_css" "$project" index.html > "$work/files"
           fi
           if [[ "$profile" == voiti-production ]]; then
             grep -q 'href="../../voitivaiti/"' "$project"

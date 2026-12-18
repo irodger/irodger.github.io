@@ -1,6 +1,6 @@
 {
-  "scope": "voiti-production",
-  "source_commit": "0147ae13bc5ac582e94bb32527d900ff82fa081f",
+  "scope": "voiti-roadmap",
+  "source_commit": "ab0ecd15ef8e378214f2fd4bcb34140d70ea803f",
   "expected_live_index_sha256": "5afaace6e0bcb5ddeabfa890aead31eaa397bcb052ada52f4508a6cb76ed5472",
-  "expected_live_page_sha256": "c101595e3de3d2a97b1cfae99637fd6f76a9a85fa354e964e44ec4cecf8016a1"
+  "expected_live_page_sha256": "f60450b8c36e187c2cb3062a00970907ce7f5d39856043eb9c198c3edc2c28a9"
 }
