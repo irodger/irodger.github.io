@@ -3,10 +3,10 @@
 {% set description = "Симулятор карьеры, в котором работа не заканчивается кнопкой «Устроиться»." %}
 {% set bodyClass = "project-essay amber" %}
 {% set beforeStyles = [] %}
-{% set styles = ["../editorial.css?v=reading-layout"] %}
+{% set styles = ["../editorial.css?v=reading-layout","./roadmap.css?v=1"] %}
 {% set scripts = [] %}
-{% set navHref = "#story" %}
-{% set navLabel = "О проекте ↓" %}
+{% set navHref = "#roadmap" %}
+{% set navLabel = "Роадмап ↓" %}
 {% from "components/project-essay.njk" import action, essayHero, storySection, storyCopy, projectLinks %}
 {% block content %}
 {% call essayHero("Игра · Веб", "Войти Вайти", "Симулятор карьеры, в котором работа не заканчивается кнопкой «Устроиться».", "К игре ↓") %}
@@ -18,5 +18,37 @@
   <p>Это и есть направление, в котором игра ушла от простого прокликивания: важно не только выполнить задачу, но и решить, что именно ты берёшь на себя, пока коллеги ждут результата.</p>
 {% endcall %}
 {% endcall %}
+<section id="roadmap" class="chapter career-roadmap" aria-labelledby="career-roadmap-title">
+  <header class="career-roadmap-head">
+    <div>
+      <span class="career-roadmap-kicker">План разработки</span>
+      <h2 id="career-roadmap-title">Как растёт<br> «Войти Вайти»</h2>
+    </div>
+    <p>Хочется, чтобы к концу дня помнилась не галочка в задаче, а решение, за которое завтра придётся отвечать.</p>
+  </header>
+  <ol class="career-roadmap-track" aria-label="Что в игре и что в планах">
+    <li class="career-roadmap-stop career-live">
+      <span class="career-roadmap-node" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4zM4 9h16M8 13h3m-3 3h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div class="career-roadmap-card"><span class="career-roadmap-status">Уже в игре · 0.63.4</span>
+      <h3>Первая работа</h3><p>22 профессии, рабочий ноутбук под свою роль, коллеги и дом. У задач уже есть выбор: быстрый обход или более надёжное решение.</p></div>
+    </li>
+    <li class="career-roadmap-stop career-current">
+      <span class="career-roadmap-node" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h8v6H8l-3 3v-3H4zM15 10h5v7h-3l-2 2v-2h-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div class="career-roadmap-card"><span class="career-roadmap-status">В работе</span>
+      <h3>Работа сложнее чеклиста</h3><p>Больше историй для разных грейдов: ответ коллеги может поменять план, а вчерашний компромисс всплыть на утренней встрече.</p></div>
+    </li>
+    <li class="career-roadmap-stop career-world">
+      <span class="career-roadmap-node" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 19h18M5 19V9l5-4 5 4v10m0-7h4v7M8 12h4m-3 7v-4h2v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div class="career-roadmap-card"><span class="career-roadmap-status">В планах</span>
+      <h3>Офис и жизнь за его дверью</h3><p>Новые компании и квартиры, больше движений и общих сцен в офисе. Чтобы смена работы ощущалась сменой места, а не только должности.</p></div>
+    </li>
+    <li class="career-roadmap-stop career-cloud">
+      <span class="career-roadmap-node" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 17a3.5 3.5 0 0 1-.7-7A5.2 5.2 0 0 1 16 8.5a4.3 4.3 0 0 1 1 8.5H7Zm4.8-4 1.7-1.7m0 0 1.7 1.7m-1.7-1.7v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div class="career-roadmap-card"><span class="career-roadmap-status">Дальше · без даты</span>
+      <h3>Карьера не привязана к браузеру</h3><p>Начать на компьютере и продолжить на телефоне. Отдельная идея: заглянуть в чужую квартиру и посмотреть, как другой игрок прожил ту же профессию.</p></div>
+    </li>
+  </ol>
+  <p class="career-roadmap-note">Сейчас прогресс хранится в браузере. Для планов пока нет дат и номеров релизов.</p>
+</section>
 {% call projectLinks("Где играть", "") %}{{ action("В айти войти", "../../voitivaiti/", "", false, true) }}{{ action("История версий", "https://github.com/irodger/voitivaiti/blob/main/CHANGELOG.md", "secondary", false) }}{{ action("Исходники", "https://github.com/irodger/voitivaiti", "secondary", false) }}{% endcall %}
 {% endblock %}
