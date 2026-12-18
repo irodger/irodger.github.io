@@ -1,6 +1,9 @@
 name: HandyHost connectivity check
 on:
   workflow_dispatch:
+  push:
+    branches: [dot/handyhost-remote-deploy]
+    paths: [.github/workflows/handyhost-connectivity.yml]
 permissions: {}
 concurrency:
   group: handyhost-connectivity
