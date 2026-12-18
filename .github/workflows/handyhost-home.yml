@@ -50,8 +50,9 @@ jobs:
             curl -fsSL --max-time 15 "$prod/?before=$GITHUB_SHA" > "$work/live-index"
             actual="$(sha256sum "$work/live-index" | cut -d ' ' -f 1)"
             profile="$(jq -er '.scope // "whole"' <<<"$config")"
-            [[ "$profile" == whole || "$profile" == backlog-roadmap ]]
-            if [[ "$profile" == backlog-roadmap ]]; then
+            [[ "$profile" == whole || "$profile" == backlog-roadmap || "$profile" == voiti-production ]]
+            if [[ "$profile" == voiti-production ]]; then project=projects/voiti-vaiti/index.html; fi
+            if [[ "$profile" != whole ]]; then
               project_baseline="$(jq -er '.expected_live_page_sha256' <<<"$config")"
               [[ "$project_baseline" =~ ^[a-f0-9]{64}$ ]]
               curl -fsSL --max-time 15 "$prod/$project?before=$GITHUB_SHA" > "$work/live-project"
@@ -94,8 +95,34 @@ jobs:
             cp -- "$work/live-index" index.html
             printf '%s\n' projects/backlog-defence/roadmap.css "$project" index.html > "$work/files"
           fi
+          if [[ "$profile" == voiti-production ]]; then
+            grep -q 'href="../../voitivaiti/"' "$project"
+            grep -q 'href="https://irodger.github.io/voitivaiti/"' "$work/live-project"
+            sed 's@href="https://irodger.github.io/voitivaiti/"@href="../../voitivaiti/"@' "$work/live-project" > "$project"
+            grep -q 'href="../../voitivaiti/"' "$project"
+            mkdir voiti-runtime
+            jq -er 'to_entries[] | [.key,.value] | @tsv' .github/voiti-handy-assets.json > "$work/artifacts"
+            test "$(wc -l < "$work/artifacts")" -ge 15
+            test "$(wc -l < "$work/artifacts")" -le 80
+            : > "$work/files"
+            while IFS=$'\t' read -r f expected; do
+              [[ "$f" =~ ^(index\.html|sw\.js|brand-logo\.png|favicon\.svg|manifest\.webmanifest|(assets|art|icons)/[a-zA-Z0-9_-]+\.(js|css|png|webp|svg))$ ]]
+              [[ "$expected" =~ ^[a-f0-9]{64}$ ]]
+              mkdir -p -- "voiti-runtime/$(dirname "$f")"
+              curl -fsS --retry 1 --max-time 30 "https://irodger.github.io/voitivaiti/$f" > "voiti-runtime/$f"
+              echo "$expected  voiti-runtime/$f" | sha256sum --check --status
+              printf 'voitivaiti/%s\n' "$f" >> "$work/files"
+            done < "$work/artifacts"
+            for required in index.html sw.js manifest.webmanifest; do test -s "voiti-runtime/$required"; done
+            grep -q '/voitivaiti/assets/' voiti-runtime/index.html
+            mv -- voiti-runtime voitivaiti
+            cp -- .github/voiti-handy-analytics.js voitivaiti/site-analytics.js
+            sed -i 's@</body>@  <script type="module" src="/voitivaiti/site-analytics.js"></script>\n  </body>@' voitivaiti/index.html
+            cp -- "$work/live-index" index.html
+            printf '%s\n' voitivaiti/site-analytics.js "$project" index.html >> "$work/files"
+          fi
           grep -qx 'index.html' "$work/files"
-          grep -qx 'projects/backlog-defence/index.html' "$work/files"
+          grep -qx "$project" "$work/files"
           grep -q '<canvas' index.html
           if [[ "$action" == home-publish && "$icon_change" != true ]]; then
             python3 - "$work/live-index" index.html <<'PY'
@@ -130,7 +157,7 @@ jobs:
             echo "Verified isolated deploy and rollback of $count home-site files. Production unchanged."
             exit 0
           fi
-          if [[ "$profile" == backlog-roadmap ]]; then
+          if [[ "$profile" != whole ]]; then
             test "$(ssh "${opts[@]}" "$OWNER@$HOST" "home-smoke $digest" < "$work/content.tgz")" = HOME_SMOKE_OK
             test "$(curl -fsSL --max-time 15 "$prod/?preflight=$GITHUB_SHA" | sha256sum | cut -d ' ' -f 1)" = "$baseline"
             test "$(curl -fsSL --max-time 15 "$prod/$project?preflight=$GITHUB_SHA" | sha256sum | cut -d ' ' -f 1)" = "$project_baseline"
