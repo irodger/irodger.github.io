@@ -1,0 +1,26 @@
+name: HandyHost connectivity check
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: handyhost-connectivity
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify the pinned SSH host key without logging in
+        shell: bash
+        env:
+          HOST: ${{ secrets.HANDYHOST_SSH_HOST }}
+          PORT: ${{ secrets.HANDYHOST_SSH_PORT }}
+          FINGERPRINT: ${{ secrets.HANDYHOST_SSH_FINGERPRINT }}
+        run: |
+          set -euo pipefail
+          [[ "$HOST" =~ ^[a-zA-Z0-9.][a-zA-Z0-9.-]+$ ]]
+          [[ "$PORT" =~ ^[0-9]{1,5}$ ]] && (( 10#$PORT >= 1 && 10#$PORT <= 65535 ))
+          [[ "$FINGERPRINT" =~ ^SHA256:[A-Za-z0-9+/]+$ ]]
+          actual="$(timeout 20 ssh-keyscan -T 10 -p "$PORT" -t ed25519 "$HOST" 2>/dev/null | ssh-keygen -lf - | awk '{print $2}')"
+          [[ "$actual" == "$FINGERPRINT" ]]
+          echo 'SSH host reachable; ED25519 host key matches.'
