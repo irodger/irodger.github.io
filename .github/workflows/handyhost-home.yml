@@ -36,6 +36,8 @@ jobs:
             changed=false
           fi
           action=home-smoke
+          profile=whole
+          project=projects/backlog-defence/index.html
           rev="$GITHUB_SHA"
           if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/master && "$changed" == true ]]; then
             action=home-publish
@@ -47,6 +49,15 @@ jobs:
             [[ "$relationship" == ahead || "$relationship" == identical ]]
             curl -fsSL --max-time 15 "$prod/?before=$GITHUB_SHA" > "$work/live-index"
             actual="$(sha256sum "$work/live-index" | cut -d ' ' -f 1)"
+            profile="$(jq -er '.scope // "whole"' <<<"$config")"
+            [[ "$profile" == whole || "$profile" == backlog-roadmap ]]
+            if [[ "$profile" == backlog-roadmap ]]; then
+              project_baseline="$(jq -er '.expected_live_page_sha256' <<<"$config")"
+              [[ "$project_baseline" =~ ^[a-f0-9]{64}$ ]]
+              curl -fsSL --max-time 15 "$prod/$project?before=$GITHUB_SHA" > "$work/live-project"
+              test "$(sha256sum "$work/live-project" | cut -d ' ' -f 1)" = "$project_baseline"
+              grep -q 'src="../../portfolio-analytics.js"' "$work/live-project"
+            fi
             icon_change="$(jq -c '.allow_favicon_change == true' <<<"$config")"
             [[ "$actual" == "$baseline" ]] || { echo 'Live homepage changed since review; refusing to deploy.' >&2; exit 1; }
           fi
@@ -75,6 +86,14 @@ jobs:
             /^(projects|comic-nefors|fonts|styles|shaft-shift|a8t0m4t)\// || /^references\/(room-v2-|fox-generated\.png$|fox-photo\.jpg$|fox-puppy\.jpg$|guitar-generated\.png$|profile-wall)/ {
               if (/\.(html|css|js|mjs|png|webp|jpg|jpeg|svg|ico|ttf|woff2|woff|pdf|txt|mp3|ogg|webm|mp4|gif)$/) print
             }' > "$work/files"
+          if [[ "$profile" == backlog-roadmap ]]; then
+            test -s projects/backlog-defence/roadmap.css
+            grep -q 'id="roadmap"' "$project"
+            grep -q 'src="../../portfolio-analytics.mjs"' "$project"
+            sed -i 's@src="../../portfolio-analytics.mjs"@src="../../portfolio-analytics.js"@' "$project"
+            cp -- "$work/live-index" index.html
+            printf '%s\n' projects/backlog-defence/roadmap.css "$project" index.html > "$work/files"
+          fi
           grep -qx 'index.html' "$work/files"
           grep -qx 'projects/backlog-defence/index.html' "$work/files"
           grep -q '<canvas' index.html
@@ -110,6 +129,11 @@ jobs:
             test "$before" = "$after"
             echo "Verified isolated deploy and rollback of $count home-site files. Production unchanged."
             exit 0
+          fi
+          if [[ "$profile" == backlog-roadmap ]]; then
+            test "$(ssh "${opts[@]}" "$OWNER@$HOST" "home-smoke $digest" < "$work/content.tgz")" = HOME_SMOKE_OK
+            test "$(curl -fsSL --max-time 15 "$prod/?preflight=$GITHUB_SHA" | sha256sum | cut -d ' ' -f 1)" = "$baseline"
+            test "$(curl -fsSL --max-time 15 "$prod/$project?preflight=$GITHUB_SHA" | sha256sum | cut -d ' ' -f 1)" = "$project_baseline"
           fi
           test "$(ssh "${opts[@]}" "$OWNER@$HOST" "home-publish $digest" < "$work/content.tgz")" = "HOME_PUBLISH_OK $digest"
           export prod rev
