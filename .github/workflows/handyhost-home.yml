@@ -50,14 +50,19 @@ jobs:
             curl -fsSL --max-time 15 "$prod/?before=$GITHUB_SHA" > "$work/live-index"
             actual="$(sha256sum "$work/live-index" | cut -d ' ' -f 1)"
             profile="$(jq -er '.scope // "whole"' <<<"$config")"
-            [[ "$profile" == whole || "$profile" == backlog-roadmap || "$profile" == voiti-roadmap || "$profile" == voiti-production ]]
+            [[ "$profile" == whole || "$profile" == backlog-roadmap || "$profile" == voiti-roadmap || "$profile" == voiti-production || "$profile" == shaft-roadmap ]]
             if [[ "$profile" == voiti-production || "$profile" == voiti-roadmap ]]; then project=projects/voiti-vaiti/index.html; fi
+            if [[ "$profile" == shaft-roadmap ]]; then project=shaft-shift/index.html; fi
             if [[ "$profile" != whole ]]; then
               project_baseline="$(jq -er '.expected_live_page_sha256' <<<"$config")"
               [[ "$project_baseline" =~ ^[a-f0-9]{64}$ ]]
               curl -fsSL --max-time 15 "$prod/$project?before=$GITHUB_SHA" > "$work/live-project"
               test "$(sha256sum "$work/live-project" | cut -d ' ' -f 1)" = "$project_baseline"
-              grep -q 'src="../../portfolio-analytics.js"' "$work/live-project"
+              if [[ "$profile" == shaft-roadmap ]]; then
+                grep -Fq 'src="../portfolio-analytics.js"' "$work/live-project"
+              else
+                grep -Fq 'src="../../portfolio-analytics.js"' "$work/live-project"
+              fi
             fi
             icon_change="$(jq -c '.allow_favicon_change == true' <<<"$config")"
             [[ "$actual" == "$baseline" ]] || { echo 'Live homepage changed since review; refusing to deploy.' >&2; exit 1; }
@@ -95,6 +100,14 @@ jobs:
             sed -i 's@src="../../portfolio-analytics.mjs"@src="../../portfolio-analytics.js"@' "$project"
             cp -- "$work/live-index" index.html
             printf '%s\n' "$roadmap_css" "$project" index.html > "$work/files"
+          fi
+          if [[ "$profile" == shaft-roadmap ]]; then
+            test -s shaft-shift/roadmap.css
+            grep -Fq 'id="roadmap"' "$project"
+            grep -Fq 'src="../portfolio-analytics.mjs"' "$project"
+            sed -i 's@src="../portfolio-analytics.mjs"@src="../portfolio-analytics.js"@' "$project"
+            cp -- "$work/live-index" index.html
+            printf '%s\n' shaft-shift/roadmap.css "$project" index.html > "$work/files"
           fi
           if [[ "$profile" == voiti-production ]]; then
             grep -q 'href="../../voitivaiti/"' "$project"
