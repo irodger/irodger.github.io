@@ -8,12 +8,13 @@
   <meta name="description" content="Враги — задачи. Башни — сотрудники. Каждая волна заканчивается спринтом.">
   <link rel="stylesheet" href="../../project-story.css?v=editorial">
   <link rel="stylesheet" href="../editorial.css?v=reading-layout">
+  <link rel="stylesheet" href="./roadmap.css?v=3">
 
   <script type="module" src="../../portfolio-analytics.mjs" data-portfolio-analytics data-project="backlog-defence"></script>
 </head>
 <body class="project-essay mint">
 <main class="story">
-<nav class="top" aria-label="Навигация"><a href="../../#projects">← Все проекты</a><a href="#story">О проекте ↓</a></nav>
+<nav class="top" aria-label="Навигация"><a href="../../#projects">← Все проекты</a><a href="#roadmap">Роадмап ↓</a></nav>
 
 
 <header class="essay-head row"><div class="prose"><span class="eyebrow">Игра · Веб</span><h1>Backlog Defence</h1><p class="lead">Враги — задачи. Башни — сотрудники. Каждая волна заканчивается спринтом.</p><a class="action secondary" href="#open">К игре ↓</a></div>
@@ -29,6 +30,55 @@
   <figure><a href="./field-before.webp"><img class="art frame" src="./field-before.webp" width="1348" height="686" loading="lazy" alt="Ранний вариант поля Backlog Defence с заметными подписями и карточками поверх офиса"></a><figcaption>Ранний вариант: подписи лежали поверх поля.</figcaption></figure>
   <figure><a href="./field-after.webp"><img class="art frame" src="./field-after.webp" width="1348" height="686" loading="lazy" alt="Следующий вариант поля Backlog Defence с более заметной расстановкой столов"></a><figcaption>Следующий проход: между столами и маршрутом стало больше воздуха.</figcaption></figure>
 </div>
+</section>
+
+<section id="roadmap" class="chapter backlog-roadmap" aria-labelledby="roadmap-title">
+  <div class="roadmap-intro">
+    <div>
+      <span class="roadmap-kicker"><span aria-hidden="true"></span> План разработки</span>
+      <h2 id="roadmap-title">Что дальше<br class="roadmap-break"> в Backlog Defence</h2>
+    </div>
+    <p>Кампанию уже можно пройти. Дальше хочу сделать так, чтобы одна удачная рассадка не решала игру за тебя.</p>
+  </div>
+  <ol class="roadmap-track" aria-label="Этапы разработки">
+    <li class="roadmap-stop roadmap-now">
+      <span class="roadmap-node" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 21V4m0 1h12l-3 4 3 4H6" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="round"/></svg></span>
+      <div class="roadmap-sheet">
+        <span class="roadmap-status">Уже в игре</span>
+        <span class="roadmap-version">0.2.45</span>
+        <h3>Кампания с финалом</h3>
+        <p>После Rukles игра подводит итоги кампании. С финального экрана можно сразу перейти в VertexGroup.</p>
+      </div>
+    </li>
+    <li class="roadmap-stop roadmap-next">
+      <span class="roadmap-node" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 12c-2-2.6-3.3-4-5.5-4a4 4 0 1 0 0 8c2.2 0 3.5-1.4 5.5-4Zm0 0c2-2.6 3.3-4 5.5-4a4 4 0 1 1 0 8c-2.2 0-3.5-1.4-5.5-4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div class="roadmap-sheet">
+        <span class="roadmap-status">Следом</span>
+        <span class="roadmap-version">0.3.0</span>
+        <h3>Бесконечный режим</h3>
+        <p>Пройди кампанию, и бесконечный режим откроется в главном меню. Чтобы вернуться в VertexGroup, заново проходить кампанию не придётся.</p>
+      </div>
+    </li>
+    <li class="roadmap-stop roadmap-release">
+      <span class="roadmap-node" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 18h7V6H3v12Zm11 0h7V9h-7v9ZM6 10h1m-1 4h1m10-1h1m-1 3h1" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+      <div class="roadmap-sheet">
+        <span class="roadmap-status">Цель релиза</span>
+        <span class="roadmap-version">1.0</span>
+        <h3>У каждого офиса свой характер</h3>
+        <p>Разные цели и узкие места. Где-то выручит второй дизайнер, а где-то важнее перестроить QA.</p>
+      </div>
+    </li>
+    <li class="roadmap-stop roadmap-later">
+      <span class="roadmap-node" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h7v5H4zm9 7h7v5h-7zM14 6h6m-2-2 2 2-2 2M4 16h6m-2-2 2 2-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="round"/></svg></span>
+      <div class="roadmap-sheet">
+        <span class="roadmap-status">Дальше</span>
+        <span class="roadmap-version">2.0</span>
+        <h3>Отделы в офисе</h3>
+        <p>Сотрудники объединяются в отделы со своим потоком задач. Например, баги съезжают на отдельный конвейер к тестировщикам.</p>
+      </div>
+    </li>
+  </ol>
+  <p class="roadmap-note">Это порядок работ, не календарь релизов.</p>
 </section>
 <section class="chapter section-rule" id="open" aria-labelledby="open-title"><header><h2 id="open-title">Где играть</h2></header><div class="tile-links"><a class="action" href="../../backlog/?via=portfolio" data-portfolio-play>Играть в Backlog Defence</a></div></section>
 
