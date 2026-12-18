@@ -31,7 +31,7 @@ jobs:
           raw=https://raw.githubusercontent.com/irodger/irodger.github.io
           [[ "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ ]]
           if [[ "$BEFORE" =~ ^[a-f0-9]{40}$ && "$BEFORE" != 0000000000000000000000000000000000000000 ]]; then
-            changed="$(curl -fsS --max-time 20 "https://api.github.com/repos/irodger/irodger.github.io/compare/$BEFORE...$GITHUB_SHA" | jq -er '[.files[].filename] | index(".github/handyhost-home-release.json") != null')"
+            changed="$(curl -fsS --max-time 20 "https://api.github.com/repos/irodger/irodger.github.io/compare/$BEFORE...$GITHUB_SHA" | jq -r '[.files[].filename] | index(".github/handyhost-home-release.json") != null')"
           else
             changed=false
           fi
