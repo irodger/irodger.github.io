@@ -1,6 +1,6 @@
 {
-  "scope": "room-seasonal",
-  "source_commit": "864f482eaccbe13ed11ea1ca561f5bb0b6777239",
-  "expected_live_index_sha256": "5afaace6e0bcb5ddeabfa890aead31eaa397bcb052ada52f4508a6cb76ed5472",
+  "scope": "room-mime",
+  "source_commit": "b896ca815918324f424a6dd67a9c49653f6e7b0a",
+  "expected_live_index_sha256": "a4e3f66636ade2ecd29ccd09f613b334bd695f90a602abb5ede1d6846e743198",
   "expected_live_page_sha256": "5e423c0e6749b68293699317dd167ef8e5dac41b2b7427c581cfe9a876990ea2"
 }

@@ -50,15 +50,15 @@ jobs:
             curl -fsSL --max-time 15 "$prod/?before=$GITHUB_SHA" > "$work/live-index"
             actual="$(sha256sum "$work/live-index" | cut -d ' ' -f 1)"
             profile="$(jq -er '.scope // "whole"' <<<"$config")"
-            [[ "$profile" == whole || "$profile" == backlog-roadmap || "$profile" == voiti-roadmap || "$profile" == voiti-production || "$profile" == shaft-roadmap || "$profile" == room-seasonal ]]
+            [[ "$profile" == whole || "$profile" == backlog-roadmap || "$profile" == voiti-roadmap || "$profile" == voiti-production || "$profile" == shaft-roadmap || "$profile" == room-seasonal || "$profile" == room-mime ]]
             if [[ "$profile" == voiti-production || "$profile" == voiti-roadmap ]]; then project=projects/voiti-vaiti/index.html; fi
-            if [[ "$profile" == shaft-roadmap || "$profile" == room-seasonal ]]; then project=shaft-shift/index.html; fi
+            if [[ "$profile" == shaft-roadmap || "$profile" == room-seasonal || "$profile" == room-mime ]]; then project=shaft-shift/index.html; fi
             if [[ "$profile" != whole ]]; then
               project_baseline="$(jq -er '.expected_live_page_sha256' <<<"$config")"
               [[ "$project_baseline" =~ ^[a-f0-9]{64}$ ]]
               curl -fsSL --max-time 15 "$prod/$project?before=$GITHUB_SHA" > "$work/live-project"
               test "$(sha256sum "$work/live-project" | cut -d ' ' -f 1)" = "$project_baseline"
-              if [[ "$profile" == shaft-roadmap || "$profile" == room-seasonal ]]; then
+              if [[ "$profile" == shaft-roadmap || "$profile" == room-seasonal || "$profile" == room-mime ]]; then
                 grep -Fq 'src="../portfolio-analytics.js"' "$work/live-project"
               else
                 grep -Fq 'src="../../portfolio-analytics.js"' "$work/live-project"
@@ -142,6 +142,14 @@ jobs:
             cp -- "$work/live-project" "$project"
             printf '%s\n' home-room-holidays-20261219.js home-room-decor-extra-20261219.js home-app-holidays-20261219.js index.html "$project" > "$work/files"
           fi
+          if [[ "$profile" == room-mime ]]; then
+            grep -Fq 'src="home-app-holidays-20261219.js"' "$work/live-index"
+            cmp -s room-thought.mjs home-room-thought-20261219.js
+            grep -Fq './home-room-thought-20261219.js' home-app-holidays-mime-20261219.js
+            sed 's@src="home-app-holidays-20261219.js"@src="home-app-holidays-mime-20261219.js"@' "$work/live-index" > index.html
+            cp -- "$work/live-project" "$project"
+            printf '%s\n' home-room-thought-20261219.js home-app-holidays-mime-20261219.js index.html "$project" > "$work/files"
+          fi
           grep -qx 'index.html' "$work/files"
           grep -qx "$project" "$work/files"
           grep -q '<canvas' index.html
@@ -196,7 +204,15 @@ jobs:
               [[ "$remote_hash" == "$local_hash" ]] || { printf "Public verification mismatch: %s\n" "$f" >&2; exit 1; }
             ' verify-file < "$work/files"
           }
-          if ! verify && ! verify; then
+          verify_js_mime() {
+            [[ "$profile" == room-mime ]] || return 0
+            local f mime
+            for f in home-room-thought-20261219.js home-app-holidays-mime-20261219.js; do
+              mime="$(curl -fsSL --max-time 15 -o /dev/null -w '%{content_type}' "$prod/$f?mime=$rev")" || return 1
+              [[ "$mime" == application/javascript* || "$mime" == text/javascript* ]] || return 1
+            done
+          }
+          if ! (verify && verify_js_mime) && ! (verify && verify_js_mime); then
             test "$(ssh "${opts[@]}" "$OWNER@$HOST" "home-rollback $digest")" = "HOME_ROLLBACK_OK $digest"
             echo 'Public verification failed; previous files restored.' >&2
             exit 1
