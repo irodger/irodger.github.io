@@ -1,6 +1,6 @@
 {
   "scope": "shaft-roadmap",
-  "source_commit": "0f61032a521c262706578b90c6089dfe14701c85",
+  "source_commit": "6d234fcd85f576eeecfa5ee31629bbdb83248281",
   "expected_live_index_sha256": "5afaace6e0bcb5ddeabfa890aead31eaa397bcb052ada52f4508a6cb76ed5472",
-  "expected_live_page_sha256": "36439b3a1e797503e1a8e21f822b5b45c71040ca274219634ae59440aae621be"
+  "expected_live_page_sha256": "dae0449861fe20ff046dbe11f6b7028344e1a708ee62c8e0af9b19420b90c64a"
 }
