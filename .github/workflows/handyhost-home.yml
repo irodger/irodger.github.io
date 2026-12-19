@@ -52,13 +52,13 @@ jobs:
             profile="$(jq -er '.scope // "whole"' <<<"$config")"
             [[ "$profile" == whole || "$profile" == backlog-roadmap || "$profile" == voiti-roadmap || "$profile" == voiti-production || "$profile" == shaft-roadmap || "$profile" == room-seasonal ]]
             if [[ "$profile" == voiti-production || "$profile" == voiti-roadmap ]]; then project=projects/voiti-vaiti/index.html; fi
-            if [[ "$profile" == shaft-roadmap ]]; then project=shaft-shift/index.html; fi
-            if [[ "$profile" != whole && "$profile" != room-seasonal ]]; then
+            if [[ "$profile" == shaft-roadmap || "$profile" == room-seasonal ]]; then project=shaft-shift/index.html; fi
+            if [[ "$profile" != whole ]]; then
               project_baseline="$(jq -er '.expected_live_page_sha256' <<<"$config")"
               [[ "$project_baseline" =~ ^[a-f0-9]{64}$ ]]
               curl -fsSL --max-time 15 "$prod/$project?before=$GITHUB_SHA" > "$work/live-project"
               test "$(sha256sum "$work/live-project" | cut -d ' ' -f 1)" = "$project_baseline"
-              if [[ "$profile" == shaft-roadmap ]]; then
+              if [[ "$profile" == shaft-roadmap || "$profile" == room-seasonal ]]; then
                 grep -Fq 'src="../portfolio-analytics.js"' "$work/live-project"
               else
                 grep -Fq 'src="../../portfolio-analytics.js"' "$work/live-project"
@@ -139,10 +139,11 @@ jobs:
             grep -Fq 'src="home-app-polish-20261218.js"' "$work/live-index"
             sed 's@src="home-app-polish-20261218.js"@src="home-app-holidays-20261219.js"@' "$work/live-index" > index.html
             grep -Fq 'src="home-app-holidays-20261219.js"' index.html
-            printf '%s\n' home-room-holidays-20261219.js home-room-decor-extra-20261219.js home-app-holidays-20261219.js index.html > "$work/files"
+            cp -- "$work/live-project" "$project"
+            printf '%s\n' home-room-holidays-20261219.js home-room-decor-extra-20261219.js home-app-holidays-20261219.js index.html "$project" > "$work/files"
           fi
           grep -qx 'index.html' "$work/files"
-          if [[ "$profile" != room-seasonal ]]; then grep -qx "$project" "$work/files"; fi
+          grep -qx "$project" "$work/files"
           grep -q '<canvas' index.html
           if [[ "$action" == home-publish && "$icon_change" != true ]]; then
             python3 - "$work/live-index" index.html <<'PY'
@@ -180,9 +181,7 @@ jobs:
           if [[ "$profile" != whole ]]; then
             test "$(ssh "${opts[@]}" "$OWNER@$HOST" "home-smoke $digest" < "$work/content.tgz")" = HOME_SMOKE_OK
             test "$(curl -fsSL --max-time 15 "$prod/?preflight=$GITHUB_SHA" | sha256sum | cut -d ' ' -f 1)" = "$baseline"
-            if [[ "$profile" != room-seasonal ]]; then
-              test "$(curl -fsSL --max-time 15 "$prod/$project?preflight=$GITHUB_SHA" | sha256sum | cut -d ' ' -f 1)" = "$project_baseline"
-            fi
+            test "$(curl -fsSL --max-time 15 "$prod/$project?preflight=$GITHUB_SHA" | sha256sum | cut -d ' ' -f 1)" = "$project_baseline"
           fi
           test "$(ssh "${opts[@]}" "$OWNER@$HOST" "home-publish $digest" < "$work/content.tgz")" = "HOME_PUBLISH_OK $digest"
           export prod rev
