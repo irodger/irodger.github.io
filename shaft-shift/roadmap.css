@@ -44,3 +44,26 @@
 
 #roadmap .eyebrow{font-family:Consolas,monospace}
 #roadmap .roadmap-note{margin:14px 0 0;color:#a9a48f;font-size:12px;text-align:right}
+
+/* Release archive is separate from the future-facing roadmap. */
+.release-log{scroll-margin-top:24px}
+.release-log>header{display:grid;gap:6px}
+.release-entry{background:linear-gradient(145deg,#2d231f,#1e1a1b 75%);border:1px solid #805d48;border-inline-start:3px solid var(--accent);border-radius:12px;padding:clamp(20px,4vw,36px);scroll-margin-top:24px}
+.release-entry h3{font-size:clamp(1.38rem,3vw,2rem);line-height:1.15;margin:0 0 10px;color:var(--fg)}
+.release-entry p,.release-list{max-width:74ch;line-height:1.55}
+.release-entry p{margin:0}
+.release-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;color:var(--accent);font-size:.84rem;font-weight:720;letter-spacing:.04em}
+.release-version{border:1px solid #89664e;padding:3px 9px;border-radius:99px}
+.release-platforms{display:flex;flex-wrap:wrap;gap:6px 8px;list-style:none;margin:0;padding:0;color:var(--muted);letter-spacing:0;font-weight:470}
+.release-platforms li{display:inline-flex;align-items:baseline;gap:.4em;white-space:nowrap;max-width:100%;border:1px solid #715649;border-radius:99px;padding:3px 9px}
+.release-platforms strong{color:var(--fg);font-weight:700}
+@media(max-width:570px){.release-platforms{flex-basis:100%}}
+.release-list{margin:14px 0 0;padding-inline-start:1.2em;color:var(--muted)}
+.release-list li+li{margin-top:7px}
+.release-list strong{color:var(--fg)}
+.shaft-update-link{justify-self:start;color:var(--accent);text-underline-offset:.2em;line-height:1.4}
+
+.release-platforms li.is-pending{color:#b3ada7;background:#292727;border-color:#565151}
+.release-platforms li.is-pending strong,.release-platforms li.is-live strong{color:inherit}
+.release-platforms li.is-live{color:#a8e6b1;background:#243329;border-color:#58785d}
+.release-platforms svg{inline-size:16px;block-size:16px;align-self:center;flex:none}
