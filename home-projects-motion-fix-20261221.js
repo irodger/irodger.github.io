@@ -142,7 +142,7 @@ export function gallery(sheet,reduced){
    if(shows&&opened.start===null&&fontSpecimen.status!=='loading')opened.start=now
    const p=shows?(reduced.matches?1:opened.start===null?0:Math.max(0,Math.min(1,(now-opened.start)/SCENE_DURATION_MS))):0
    if(p===1&&overlay.hidden)reveal()
-   if(draw===bed&&drawVoitiMotion(c,t))return
+   if(draw===bed&&drawVoitiMotion(c,t,shows?p:null))return
    if(!illustrated)copy(0,0,362,195,0,0)
    draw({c,t,p,rect,copy,shine})
   }

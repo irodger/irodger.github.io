@@ -36,7 +36,7 @@ function polygon(c,points,fill){
  c.beginPath();c.moveTo(...points[0]);for(const p of points.slice(1))c.lineTo(...p);c.closePath()
  c.fillStyle=fill;c.fill()
 }
-export function drawVoitiMotion(c,t=0){
+export function drawVoitiMotion(c,t=0,opening=null){
  if(!wide.complete||!wide.naturalWidth)return false
  c.save();c.imageSmoothingEnabled=true
  c.drawImage(wide,0,0,362,195)
@@ -62,6 +62,19 @@ export function drawVoitiMotion(c,t=0){
   }
  }
  c.restore()
+ if(opening!==null&&!reduced.matches){
+  // The new card art has its monitor above the mattress. Keep the old boot
+  // cue in the display itself, not on top of the character or the artwork.
+  const p=Math.max(0,Math.min(1,opening))
+  c.save()
+  polygon(c,[[257,81],[291,81],[292,105],[258,108]],'#161e43')
+  c.fillStyle='#91eed2'
+  for(const [x,y,w] of [[261,85,10],[261,89,16],[261,93,12]])
+   c.fillRect(x,y,w,1)
+  c.fillStyle='#344c69';c.fillRect(261,101,26,3)
+  c.fillStyle='#87f5da';c.fillRect(261,101,Math.max(2,Math.ceil(26*p)),3)
+  c.restore()
+ }
  return true
 }
 export const drawWindowMotion=c=>draw(c,968,66,546,530,350,39,206,150)
