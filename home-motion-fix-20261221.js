@@ -63,16 +63,27 @@ export function drawVoitiMotion(c,t=0,opening=null){
  }
  c.restore()
  if(opening!==null&&!reduced.matches){
-  // The new card art has its monitor above the mattress. Keep the old boot
-  // cue in the display itself, not on top of the character or the artwork.
+  // Light the room from the CRT so starting the scene reads at card size.
   const p=Math.max(0,Math.min(1,opening))
   c.save()
-  polygon(c,[[257,81],[291,81],[292,105],[258,108]],'#161e43')
-  c.fillStyle='#91eed2'
-  for(const [x,y,w] of [[261,85,10],[261,89,16],[261,93,12]])
-   c.fillRect(x,y,w,1)
-  c.fillStyle='#344c69';c.fillRect(261,101,26,3)
-  c.fillStyle='#87f5da';c.fillRect(261,101,Math.max(2,Math.ceil(26*p)),3)
+  const brightness=.34+.24*Math.exp(-5*p)+.055*Math.sin(p*34)
+  const halo=c.createRadialGradient(271,93,9,271,93,93)
+  halo.addColorStop(0,'rgba(87,235,238,'+brightness+')')
+  halo.addColorStop(.42,'rgba(92,197,249,'+brightness*.7+')')
+  halo.addColorStop(1,'rgba(92,197,249,0)')
+  c.globalCompositeOperation='screen'
+  c.fillStyle=halo;c.fillRect(174,0,194,190)
+  c.globalCompositeOperation='source-over'
+  polygon(c,[[257,81],[291,81],[292,105],[258,108]],'#172b50')
+  c.fillStyle='#b6fff1'
+  const lines=[[261,85,12],[261,89,21],[261,93,16],[261,97,19]]
+  for(let i=0;i<lines.length;i++){
+   const [x,y,w]=lines[i]
+   const n=Math.min(w,Math.max(0,Math.ceil((p-i*.09)*72)))
+   if(n)c.fillRect(x,y,n,1)
+  }
+  c.fillStyle='#3b5e79';c.fillRect(261,101,26,3)
+  c.fillStyle='#9dffe5';c.fillRect(261,101,Math.max(2,Math.ceil(26*p)),3)
   c.restore()
  }
  return true
