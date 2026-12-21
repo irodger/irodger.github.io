@@ -3,7 +3,12 @@ on:
   workflow_dispatch:
   push:
     branches: [master]
-    paths: [.github/handyhost-home-release.json, .github/workflows/handyhost-home.yml]
+    paths:
+      - .github/handyhost-home-release.json
+      - .github/workflows/handyhost-home.yml
+      - scripts/stage-handyhost-auto.py
+      - index.html
+      - 'home-*.*'
 permissions: {}
 concurrency:
   group: handyhost-home
@@ -67,6 +72,12 @@ jobs:
             icon_change="$(jq -c '.allow_favicon_change == true' <<<"$config")"
             [[ "$actual" == "$baseline" ]] || { echo 'Live homepage changed since review; refusing to deploy.' >&2; exit 1; }
           fi
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/master && "$changed" == false ]]; then
+            action=home-publish
+            profile=home-auto
+            curl -fsSL --max-time 15 "$prod/?before=$GITHUB_SHA" > "$work/live-index"
+            baseline="$(sha256sum "$work/live-index" | cut -d ' ' -f 1)"
+          fi
           [[ "$HOST" =~ ^[a-zA-Z0-9.][a-zA-Z0-9.-]+$ ]]
           [[ "$PORT" =~ ^[0-9]{1,5}$ ]] && (( 10#$PORT >= 1 && 10#$PORT <= 65535 ))
           [[ "$OWNER" =~ ^[a-zA-Z0-9_-]+$ ]]
@@ -85,6 +96,10 @@ jobs:
           mkdir "$work/repo"
           curl -fsSL --max-time 75 "https://codeload.github.com/irodger/irodger.github.io/tar.gz/$rev" | tar -xzf - --strip-components=1 -C "$work/repo"
           cd "$work/repo"
+          if [[ "$profile" == home-auto ]]; then
+            python3 scripts/stage-handyhost-auto.py stage "$work" "$prod" "$GITHUB_SHA"
+          fi
+          if [[ "$profile" != home-auto ]]; then
           find . -type f -printf '%P\n' | LC_ALL=C sort | awk '
             !/^[[:alnum:]_-]+([.][[:alnum:]_-]+)*(\/[[:alnum:]_-]+([.][[:alnum:]_-]+)*){0,5}$/ {next}
             /^(index\.html|favicon\.(ico|svg)|app\.js|archive\.css|fox-art\.js|handbook-card\.js|metrika\.mjs|portfolio-analytics\.mjs|project-story\.css|projects\.js|room-art\.js|room-guitar-materials\.js|room-seasonal-window\.js|room-thought\.mjs|room-timetable\.js|room-v2\.js|room\.js|sound\.js|style\.css|tool-cards\.js)$/ {print;next}
@@ -92,6 +107,7 @@ jobs:
             /^(projects|comic-nefors|fonts|styles|shaft-shift|a8t0m4t)\// || /^references\/(room-v2-|fox-generated\.png$|fox-photo\.jpg$|fox-puppy\.jpg$|guitar-generated\.png$|profile-wall)/ {
               if (/\.(html|css|js|mjs|png|webp|jpg|jpeg|svg|ico|ttf|woff2|woff|pdf|txt|mp3|ogg|webm|mp4|gif)$/) print
             }' > "$work/files"
+          fi
           if [[ "$profile" == backlog-roadmap || "$profile" == voiti-roadmap ]]; then
             roadmap_css="${project%/*}/roadmap.css"
             test -s "$roadmap_css"
@@ -201,12 +217,23 @@ jobs:
           if [[ "$profile" != whole ]]; then
             test "$(ssh "${opts[@]}" "$OWNER@$HOST" "home-smoke $digest" < "$work/content.tgz")" = HOME_SMOKE_OK
             test "$(curl -fsSL --max-time 15 "$prod/?preflight=$GITHUB_SHA" | sha256sum | cut -d ' ' -f 1)" = "$baseline"
-            test "$(curl -fsSL --max-time 15 "$prod/$project?preflight=$GITHUB_SHA" | sha256sum | cut -d ' ' -f 1)" = "$project_baseline"
+            if [[ "$profile" == home-auto ]]; then
+              python3 scripts/stage-handyhost-auto.py recheck "$work" "$prod" "$GITHUB_SHA"
+            else
+              test "$(curl -fsSL --max-time 15 "$prod/$project?preflight=$GITHUB_SHA" | sha256sum | cut -d ' ' -f 1)" = "$project_baseline"
+            fi
             if [[ "$profile" == home-localization ]]; then
               python3 scripts/stage-home-localization.py "$work/files" "$locale_baseline" --recheck
             fi
           fi
-          test "$(ssh "${opts[@]}" "$OWNER@$HOST" "home-publish $digest" < "$work/content.tgz")" = "HOME_PUBLISH_OK $digest"
+          set +e
+          publish_result="$(ssh "${opts[@]}" "$OWNER@$HOST" "home-publish $digest" < "$work/content.tgz")"
+          publish_status=$?
+          set -e
+          if [[ "$publish_status" != 0 || "$publish_result" != "HOME_PUBLISH_OK $digest" ]]; then
+            echo 'Publish did not return an unambiguous success.' >&2
+            exit 1
+          fi
           export prod rev
           verify() {
             xargs -P 8 -n 1 bash -c '
@@ -239,3 +266,4 @@ jobs:
             exit 1
           fi
           echo "Published and verified $count home-site files from $rev."
+
