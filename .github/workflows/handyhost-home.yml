@@ -41,6 +41,7 @@ jobs:
             changed=false
           fi
           action=home-smoke
+          icon_change=false
           profile=whole
           project=projects/backlog-defence/index.html
           rev="$GITHUB_SHA"
@@ -247,6 +248,10 @@ jobs:
             ' verify-file < "$work/files"
           }
           verify_js_mime() {
+            if [[ "$profile" == home-auto ]]; then
+              python3 scripts/stage-handyhost-auto.py mime "$work" "$prod" "$GITHUB_SHA"
+              return $?
+            fi
             if [[ "$profile" == home-localization ]]; then
             local mime
             mime="$(curl -fsSL --max-time 15 -o /dev/null -w '%{content_type}' "$prod/home-language-20261221.js?mime=$rev")" || return 1
