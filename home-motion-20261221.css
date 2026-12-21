@@ -1,0 +1,3 @@
+footer::before,footer::after{content:none}
+footer .footer-motion{position:absolute;inset:auto 0 0;width:100%;height:100%;object-fit:cover;object-position:center bottom;z-index:-1;pointer-events:none;opacity:.9;image-rendering:pixelated}
+footer:not(.footer-motion-ready){background:linear-gradient(transparent,#131126)}
