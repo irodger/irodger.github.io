@@ -8,4 +8,5 @@
 .locale-toggle--room:hover::before{filter:brightness(1.18)}
 .story .top{flex-wrap:wrap}
 
-.locale-toggle--room{width:53px;font-size:clamp(8px,1vw,11px);text-shadow:1px 1px #201611;line-height:1}.locale-toggle--room::before{top:calc(50% + var(--plate-offset,0px));width:clamp(42px,5.6vw,53px);height:clamp(13px,1.9vw,18px);border:1px solid #211827;box-shadow:0 2px #1a1415,inset 0 1px #865b63,inset 0 -1px #382335;background:radial-gradient(circle at 3px center,#b18375 0 1px,transparent 1.4px),radial-gradient(circle at calc(100% - 3px) center,#b18375 0 1px,transparent 1.4px),linear-gradient(#61404f,#463047)}
+.locale-toggle--room{width:53px;font-size:clamp(8px,1vw,11px);text-shadow:1px 1px #201611;line-height:1}.locale-toggle--room::before{top:calc(50% + var(--plate-offset,0px));width:clamp(42px,5.6vw,53px);height:clamp(13px,1.9vw,18px);border:1px solid #211827;box-shadow:0 2px #1a1415,inset 0 1px #865b63,inset 0 -1px #382335;background:linear-gradient(#61404f,#463047)}
+.locale-toggle--room > span{transform:translateY(var(--plate-offset,0px))}

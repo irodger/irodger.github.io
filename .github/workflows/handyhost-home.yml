@@ -50,7 +50,7 @@ jobs:
             curl -fsSL --max-time 15 "$prod/?before=$GITHUB_SHA" > "$work/live-index"
             actual="$(sha256sum "$work/live-index" | cut -d ' ' -f 1)"
             profile="$(jq -er '.scope // "whole"' <<<"$config")"
-            [[ "$profile" == whole || "$profile" == backlog-roadmap || "$profile" == voiti-roadmap || "$profile" == voiti-production || "$profile" == shaft-roadmap || "$profile" == room-seasonal || "$profile" == room-mime || "$profile" == home-localization ]]
+            [[ "$profile" == whole || "$profile" == backlog-roadmap || "$profile" == voiti-roadmap || "$profile" == voiti-production || "$profile" == shaft-roadmap || "$profile" == room-seasonal || "$profile" == room-mime || "$profile" == home-localization || "$profile" == home-localization-plaque ]]
             if [[ "$profile" == voiti-production || "$profile" == voiti-roadmap ]]; then project=projects/voiti-vaiti/index.html; fi
             if [[ "$profile" == shaft-roadmap || "$profile" == room-seasonal || "$profile" == room-mime ]]; then project=shaft-shift/index.html; fi
             if [[ "$profile" != whole ]]; then
@@ -154,8 +154,15 @@ jobs:
             locale_baseline="$(jq -cer '.expected_live_pages_sha256' <<<"$config")"
             python3 scripts/stage-home-localization.py "$work/files" "$locale_baseline"
           fi
+          if [[ "$profile" == home-localization-plaque ]]; then
+            grep -Fq 'href="home-language-20261221.css"' "$work/live-index"
+            sed 's@href="home-language-20261221.css"@href="home-language-20261221.css?v=2"@' "$work/live-index" > index.html
+            cp -- site-language.css home-language-20261221.css
+            printf '%s\n' index.html home-language-20261221.css > "$work/files"
+          else
+            grep -qx "$project" "$work/files"
+          fi
           grep -qx 'index.html' "$work/files"
-          grep -qx "$project" "$work/files"
           grep -q '<canvas' index.html
           if [[ "$action" == home-publish && "$icon_change" != true ]]; then
             python3 - "$work/live-index" index.html <<'PY'
