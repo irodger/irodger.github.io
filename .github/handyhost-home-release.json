@@ -2,5 +2,6 @@
   "scope": "home-localization-plaque",
   "source_commit": "b06862f1d7c8c3fc2e264a336f4e60d79e862027",
   "expected_live_index_sha256": "bc907888e33a16777b085bf59d44d27c364c92c7f22c7b1e89449b047f124102",
-  "expected_live_page_sha256": "2c9727871ad63b6e202a3962154d27ba87f60ea3e84c9be0775241dca8ddc9bd"
+  "expected_live_page_sha256": "2c9727871ad63b6e202a3962154d27ba87f60ea3e84c9be0775241dca8ddc9bd",
+  "attempt": 2
 }

@@ -158,7 +158,8 @@ jobs:
             grep -Fq 'href="home-language-20261221.css"' "$work/live-index"
             sed 's@href="home-language-20261221.css"@href="home-language-20261221.css?v=2"@' "$work/live-index" > index.html
             cp -- site-language.css home-language-20261221.css
-            printf '%s\n' index.html home-language-20261221.css > "$work/files"
+            cp -- "$work/live-project" "$project"
+            printf '%s\n' index.html home-language-20261221.css "$project" > "$work/files"
           else
             grep -qx "$project" "$work/files"
           fi
