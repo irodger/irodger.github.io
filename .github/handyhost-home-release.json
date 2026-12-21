@@ -1,19 +1,6 @@
 {
-  "scope": "home-localization",
-  "source_commit": "11510b00d2c8d2c3ac3c933f70a160059ce83e22",
-  "expected_live_index_sha256": "bcba84a950bc2b536e2a36e0a1ed88e1275e403a35b6c90c09f5b4abda7ab4f1",
-  "expected_live_page_sha256": "b31f6b2ae7e865d17a704638ba22dc22b322a64f6d85976ef89bf9345b6b831c",
-  "expected_live_pages_sha256": {
-    "index.html": "bcba84a950bc2b536e2a36e0a1ed88e1275e403a35b6c90c09f5b4abda7ab4f1",
-    "a8t0m4t/index.html": "1b2e04824e80816909c890340fe2772633f98638b399cbd4f24eca6f9e5fae1a",
-    "a8t0m4t/demo/index.html": "a629c99cf5a23dd79d48a60f3a87297b75d1a3bc633d6b84005d0ff96269c19d",
-    "comic-nefors/index.html": "c3a5d74d912c4bb8f1c79b5ff9507a07b62fd3aa5a0826e62448d1b83196d704",
-    "projects/backlog-defence/index.html": "b31f6b2ae7e865d17a704638ba22dc22b322a64f6d85976ef89bf9345b6b831c",
-    "projects/designers-handbook/index.html": "8ead0d5162eb50f02f413368926e6fb837df4dd184804559310ef2af19116f66",
-    "projects/omni-pixel-agents/index.html": "b6b4ea72284fc4c46d271e9bf0f91f21e96354f5372b9c2690696eaf191a8681",
-    "projects/quarto-tournament/index.html": "cc02a6fedba86128e77d258eb3ba5aa784c1875821d87b532137018fc4ea6a5f",
-    "projects/svg-id-randomizer/index.html": "d3b67295f41acb97e9fa63194d65e02ccdd82c60730373dbb36fbfb024d28c98",
-    "projects/voiti-vaiti/index.html": "86c31dfbfcec10fad51ed8e344a4d51d4848b133c51d3bd6348b3254c3f45513",
-    "shaft-shift/index.html": "5e423c0e6749b68293699317dd167ef8e5dac41b2b7427c581cfe9a876990ea2"
-  }
+  "scope": "home-localization-plaque",
+  "source_commit": "b06862f1d7c8c3fc2e264a336f4e60d79e862027",
+  "expected_live_index_sha256": "bc907888e33a16777b085bf59d44d27c364c92c7f22c7b1e89449b047f124102",
+  "expected_live_page_sha256": "2c9727871ad63b6e202a3962154d27ba87f60ea3e84c9be0775241dca8ddc9bd"
 }
