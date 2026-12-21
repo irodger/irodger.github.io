@@ -1,6 +1,6 @@
 {
   "scope": "home-localization",
-  "source_commit": "d1ee839adcb742f5d3880c0b2938cb20bf25d273",
+  "source_commit": "11510b00d2c8d2c3ac3c933f70a160059ce83e22",
   "expected_live_index_sha256": "bcba84a950bc2b536e2a36e0a1ed88e1275e403a35b6c90c09f5b4abda7ab4f1",
   "expected_live_page_sha256": "b31f6b2ae7e865d17a704638ba22dc22b322a64f6d85976ef89bf9345b6b831c",
   "expected_live_pages_sha256": {
