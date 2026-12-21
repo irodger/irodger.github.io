@@ -1,8 +1,9 @@
+import {drawSeasonDay} from './home-season-day-views-20261221.js'
 import {createWallLanguagePlaque} from './home-wall-plaque-20261221.js'
 import {drawWindowMotion} from './home-motion-fix-20261221.js'
 import {paintRoomExtras,familyFrameImage} from './home-room-decor-extra-20261219.js'
 import {edge as deskEdge,legL,legR,draftDesk,deskGift,wallClock,drawStockings,decorArt} from './home-decor-art-20261218.js'
-import {createSeasonalWindow,seasonalOpening} from './home-seasonal-20261218.js'
+import {createSeasonalWindow,seasonalOpening} from './home-seasonal-scenery-20261221.js'
 import {phase,roomTime,weatherAt,clock,query,seasons} from './room.js'
 import {activitySlot,walkAt,walkOutSeconds,walkInSeconds} from './room-timetable.js'
 import {guitarMaterials} from './room-guitar-materials.js?v=guitar-rim-notes'
@@ -128,7 +129,7 @@ export function roomV2({plate,roman,world,atlas,reduced,showRoomMenu=true,onFoxF
    // One landscape shared by both clips, so the roofs meet behind the mullion.
    const winterDay=day&&season===0&&winterCity.complete&&winterCity.naturalWidth===206;
    if(winterDay)c.drawImage(winterCity,350,39,206,150);
-   const motion=winterDay||(!day&&!twilight&&drawWindowMotion(c));
+   const motion=winterDay||(day&&drawSeasonDay(c,season,350,39,206,150))||(!day&&!twilight&&drawWindowMotion(c));
    if(!motion){
    const g=c.createLinearGradient(0,38,0,187);
    g.addColorStop(0,day?(season===0?'#7295b9':season===2?'#487fc1':'#668fb7'):twilight?'#534274':'#131d45');
