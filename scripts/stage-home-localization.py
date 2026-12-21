@@ -7,8 +7,8 @@ import re
 import subprocess
 import sys
 
-PAGES = ["index.html","a8t0m4t/index.html","a8t0m4t/demo/index.html","comic-nefors/index.html","projects/backlog-defence/index.html","projects/designers-handbook/index.html","projects/omni-pixel-agents/index.html","projects/quarto-tournament/index.html","projects/svg-id-randomizer/index.html","projects/voiti-vaiti/index.html","rukles/index.html","shaft-shift/index.html"]
-ASSETS = ["site-language.js","site-language.css","locale/en-embeds.json","locale/en-games.json","locale/en-home.json","locale/en-portfolio.json","tool-cards.js","comic-nefors/card.js"]
+PAGES = ["index.html","a8t0m4t/index.html","a8t0m4t/demo/index.html","comic-nefors/index.html","projects/backlog-defence/index.html","projects/designers-handbook/index.html","projects/omni-pixel-agents/index.html","projects/quarto-tournament/index.html","projects/svg-id-randomizer/index.html","projects/voiti-vaiti/index.html","shaft-shift/index.html"]
+ASSETS = ["home-language-20261221.js", "home-language-20261221.css", "tool-cards.js", "comic-nefors/card.js"]
 LIVE = 'https://irodger.ru/'
 TAG = re.compile(rb'<link rel="stylesheet" href="(?:\.\./)*site-language\.css">\n?\s*<script src="(?:\.\./)*site-language\.js" data-catalogs="en-[^"]+\.json" defer></script>')
 
