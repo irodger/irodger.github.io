@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ home }}site-language.css">
+  <script src="{{ home }}site-language.js" data-catalogs="en-home.json {% if analyticsProject in ['shaft-shift','backlog-defence','quarto-tournament','voiti-vaiti'] %}en-games.json{% else %}en-portfolio.json{% endif %}" defer></script>
   <title>{{ title }}</title>
   <meta name="description" content="{{ description }}">
   {% for href in beforeStyles %}<link rel="stylesheet" href="{{ href }}">

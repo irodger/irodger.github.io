@@ -50,7 +50,7 @@ jobs:
             curl -fsSL --max-time 15 "$prod/?before=$GITHUB_SHA" > "$work/live-index"
             actual="$(sha256sum "$work/live-index" | cut -d ' ' -f 1)"
             profile="$(jq -er '.scope // "whole"' <<<"$config")"
-            [[ "$profile" == whole || "$profile" == backlog-roadmap || "$profile" == voiti-roadmap || "$profile" == voiti-production || "$profile" == shaft-roadmap || "$profile" == room-seasonal || "$profile" == room-mime ]]
+            [[ "$profile" == whole || "$profile" == backlog-roadmap || "$profile" == voiti-roadmap || "$profile" == voiti-production || "$profile" == shaft-roadmap || "$profile" == room-seasonal || "$profile" == room-mime || "$profile" == home-localization ]]
             if [[ "$profile" == voiti-production || "$profile" == voiti-roadmap ]]; then project=projects/voiti-vaiti/index.html; fi
             if [[ "$profile" == shaft-roadmap || "$profile" == room-seasonal || "$profile" == room-mime ]]; then project=shaft-shift/index.html; fi
             if [[ "$profile" != whole ]]; then
@@ -150,6 +150,10 @@ jobs:
             cp -- "$work/live-project" "$project"
             printf '%s\n' home-room-thought-20261219.js home-app-holidays-mime-20261219.js index.html "$project" > "$work/files"
           fi
+          if [[ "$profile" == home-localization ]]; then
+            locale_baseline="$(jq -cer 'expected_live_pages_sha256' <<<"$config")"
+            python3 scripts/stage-home-localization.py "$work/files" "$locale_baseline"
+          fi
           grep -qx 'index.html' "$work/files"
           grep -qx "$project" "$work/files"
           grep -q '<canvas' index.html
@@ -190,6 +194,9 @@ jobs:
             test "$(ssh "${opts[@]}" "$OWNER@$HOST" "home-smoke $digest" < "$work/content.tgz")" = HOME_SMOKE_OK
             test "$(curl -fsSL --max-time 15 "$prod/?preflight=$GITHUB_SHA" | sha256sum | cut -d ' ' -f 1)" = "$baseline"
             test "$(curl -fsSL --max-time 15 "$prod/$project?preflight=$GITHUB_SHA" | sha256sum | cut -d ' ' -f 1)" = "$project_baseline"
+            if [[ "$profile" == home-localization ]]; then
+              python3 scripts/stage-home-localization.py "$work/files" "$locale_baseline" --recheck
+            fi
           fi
           test "$(ssh "${opts[@]}" "$OWNER@$HOST" "home-publish $digest" < "$work/content.tgz")" = "HOME_PUBLISH_OK $digest"
           export prod rev

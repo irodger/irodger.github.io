@@ -1,3 +1,4 @@
+const translate=(value)=>globalThis.portfolioLocale?.translate(value)??value
 const clamp=n=>Math.max(0,Math.min(1,n))
 const tween=n=>{n=clamp(n);return n*n*(3-2*n)}
 function text(c,value,x,y,color,size=10,mono=false){
@@ -61,7 +62,7 @@ export function drawSvg({c,rect,shine,p}){
  for(let i=0;i<3;i++)rect(43+i*8,32,4,4,['#e9988c','#dcba88','#94c6b8'][i])
  text(c,'FIGMA → SVG',73,37,'#e3bedf',10,true)
  rect(44,55,96,98,'#211c30');rect(147,55,171,98,'#201e33')
- text(c,'ПЛАГИН',55,72,'#b3a5cc',9,true)
+ text(c,translate('ПЛАГИН'),55,72,'#b3a5cc',9,true)
  const applied=p>.60
  text(c,'#paint0',55,98,'#e4b38e',12,true)
  text(c,applied?'#paint1':'#paint0',55,120,applied?'#8fdfba':'#e4b38e',12,true)
@@ -74,5 +75,5 @@ export function drawSvg({c,rect,shine,p}){
   rect(x-5,76,59,56,'#332c49')
   gradientIcon(c,x,82,x===244&&applied?['#73d8cb','#4961bb']:['#f5c188','#bc648e'])
  }
- text(c,applied?'ДВА ГРАДИЕНТА':'КОНФЛИКТ ID',164,147,applied?'#8fdfba':'#e4b38e',10,true)
+ text(c,translate(applied?'ДВА ГРАДИЕНТА':'КОНФЛИКТ ID'),164,147,applied?'#8fdfba':'#e4b38e',10,true)
 }

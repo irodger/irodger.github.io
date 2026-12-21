@@ -1,3 +1,4 @@
+const translate=(value)=>globalThis.portfolioLocale?.translate(value)??value
 const lines=['Ну и шрифт','у тебя.']
 const font='400 29px "Comic Nefors"'
 export const fontSpecimen={status:'loading'}
@@ -35,7 +36,7 @@ export function drawFontScene({c,rect,shine,p}){
  rect(30,124,7,9,'#b17f79');rect(32,125,3,7,'#e1ac79')
  if(fontSpecimen.status==='error'&&p>0){
   c.font='12px system-ui';c.fillStyle='#34213b';c.textAlign='center'
-  c.fillText('Шрифт не загрузился',181,83);return
+  c.fillText(translate('Шрифт не загрузился'),181,83);return
  }
  if(!p||fontSpecimen.status!=='ready')return
  c.font=font;c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle='#302033'
