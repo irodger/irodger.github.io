@@ -243,7 +243,7 @@ jobs:
               path="$f"
               [[ "$f" != index.html ]] || path=""
               local_hash="$(sha256sum -- "$f" | cut -d " " -f 1)"
-              remote_hash="$(curl -fsSL --retry 1 --max-time 15 "$prod/$path?rev=$rev" | sha256sum | cut -d " " -f 1)"
+              remote_hash="$(curl -fsSL --retry 1 --max-time 15 -H "Cache-Control: no-cache" "$prod/$path?rev=$rev&check=$verify_nonce" | sha256sum | cut -d " " -f 1)"
               [[ "$remote_hash" == "$local_hash" ]] || { printf "Public verification mismatch: %s\n" "$f" >&2; exit 1; }
             ' verify-file < "$work/files"
           }
@@ -265,7 +265,16 @@ jobs:
               [[ "$mime" == application/javascript* || "$mime" == text/javascript* ]] || return 1
             done
           }
-          if ! (verify && verify_js_mime) && ! (verify && verify_js_mime); then
+          verified=false
+          for retry in 1 2 3 4 5 6; do
+            export verify_nonce="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$(date +%s%N)-$retry"
+            if (verify && verify_js_mime); then
+              verified=true
+              break
+            fi
+            [[ "$retry" == 6 ]] || sleep 5
+          done
+          if [[ "$verified" != true ]]; then
             test "$(ssh "${opts[@]}" "$OWNER@$HOST" "home-rollback $digest")" = "HOME_ROLLBACK_OK $digest"
             echo 'Public verification failed; previous files restored.' >&2
             exit 1
