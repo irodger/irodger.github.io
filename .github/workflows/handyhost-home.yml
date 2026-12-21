@@ -151,7 +151,7 @@ jobs:
             printf '%s\n' home-room-thought-20261219.js home-app-holidays-mime-20261219.js index.html "$project" > "$work/files"
           fi
           if [[ "$profile" == home-localization ]]; then
-            locale_baseline="$(jq -cer 'expected_live_pages_sha256' <<<"$config")"
+            locale_baseline="$(jq -cer '.expected_live_pages_sha256' <<<"$config")"
             python3 scripts/stage-home-localization.py "$work/files" "$locale_baseline"
           fi
           grep -qx 'index.html' "$work/files"
