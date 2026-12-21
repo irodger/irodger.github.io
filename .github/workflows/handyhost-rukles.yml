@@ -61,10 +61,24 @@ jobs:
           [[ "$rev" =~ ^[a-f0-9]{40}$ ]]
           relationship="$(curl --fail --silent --show-error --max-time 20 "https://api.github.com/repos/irodger/irodger.github.io/compare/$rev...${EVENT_REV}" | jq -er '.status')"
           [[ "$relationship" == ahead || "$relationship" == identical ]]
-          for f in "${files[@]}"; do
-            curl --fail --silent --show-error --max-time 20 "$repo/$rev/rukles/$f" > "$work/src/$f"
-            test -s "$work/src/$f"
-          done
+          config="$(curl -fsS --max-time 20 "$repo/$EVENT_REV/.github/handyhost-rukles-release.json")"
+          if [[ "$(jq -r '.scope // "whole"' <<<"$config")" == locale-only ]]; then
+            curl -fsS --max-time 15 "https://irodger.ru/home-language-20261221.js" -o /dev/null
+            for f in "${files[@]}"; do
+              curl -fsSL --max-time 20 "https://irodger.ru/rukles/$f?before=$EVENT_REV" > "$work/src/$f"
+              test -s "$work/src/$f"
+            done
+            baseline="$(jq -er '.expected_live_index_sha256' <<<"$config")"
+            [[ "$baseline" =~ ^[0-9a-f]{64}$ ]]
+            test "$(sha256sum "$work/src/index.html" | cut -d ' ' -f 1)" = "$baseline"
+            test "$(grep -c '</head>' "$work/src/index.html")" = 1
+            sed -i 's@</head>@<link rel="stylesheet" href="../home-language-20261221.css"><script src="../home-language-20261221.js" data-catalogs="en-home.json en-portfolio.json" defer></script></head>@' "$work/src/index.html"
+          else
+            for f in "${files[@]}"; do
+              curl --fail --silent --show-error --max-time 20 "$repo/$rev/rukles/$f" > "$work/src/$f"
+              test -s "$work/src/$f"
+            done
+          fi
           grep -q 'make-rukles' "$work/src/index.html"
           grep -q 'rukles-2017.pdf' "$work/src/index.html"
           tar -czf "$work/content.tgz" -C "$work/src" .
