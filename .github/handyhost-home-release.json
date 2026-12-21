@@ -1,6 +1,6 @@
 {
   "scope": "home-localization",
-  "source_commit": "0f267e7b66476d0e42513061da84c8b7f919bb36",
+  "source_commit": "d1ee839adcb742f5d3880c0b2938cb20bf25d273",
   "expected_live_index_sha256": "bcba84a950bc2b536e2a36e0a1ed88e1275e403a35b6c90c09f5b4abda7ab4f1",
   "expected_live_page_sha256": "b31f6b2ae7e865d17a704638ba22dc22b322a64f6d85976ef89bf9345b6b831c",
   "expected_live_pages_sha256": {
@@ -14,8 +14,6 @@
     "projects/quarto-tournament/index.html": "cc02a6fedba86128e77d258eb3ba5aa784c1875821d87b532137018fc4ea6a5f",
     "projects/svg-id-randomizer/index.html": "d3b67295f41acb97e9fa63194d65e02ccdd82c60730373dbb36fbfb024d28c98",
     "projects/voiti-vaiti/index.html": "86c31dfbfcec10fad51ed8e344a4d51d4848b133c51d3bd6348b3254c3f45513",
-    "rukles/index.html": "217a24d9e1b930e9de39f57a622ff17bbed52a752839a3acda0aa5d76105c6ab",
     "shaft-shift/index.html": "5e423c0e6749b68293699317dd167ef8e5dac41b2b7427c581cfe9a876990ea2"
-  },
-  "attempt": 2
+  }
 }
