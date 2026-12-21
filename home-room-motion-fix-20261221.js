@@ -118,12 +118,17 @@ export function roomV2({plate,roman,world,atlas,reduced,showRoomMenu=true,onFoxF
  const drawSeasonalWindow=createSeasonalWindow(c,studio,W,H)
  const frameImage=familyFrameImage()
  const narrowMenu=matchMedia('(max-width: 700px)')
+ const winterCity=new Image();
+ winterCity.src=new URL('./home-header-winter-day-20261221.webp',import.meta.url);
  const leftPane=[[350,40],[440,40],[440,189],[350,189]];
  const rightPane=[[460,39],[556,39],[556,189],[460,189]];
  function outside(day,twilight,season,weather,t){
   for(const [j,p] of [leftPane,rightPane].entries()){
    c.save();path(p);c.clip();
-   const motion=!day&&!twilight&&drawWindowMotion(c);
+   // One landscape shared by both clips, so the roofs meet behind the mullion.
+   const winterDay=day&&season===0&&winterCity.complete&&winterCity.naturalWidth===206;
+   if(winterDay)c.drawImage(winterCity,350,39,206,150);
+   const motion=winterDay||(!day&&!twilight&&drawWindowMotion(c));
    if(!motion){
    const g=c.createLinearGradient(0,38,0,187);
    g.addColorStop(0,day?(season===0?'#7295b9':season===2?'#487fc1':'#668fb7'):twilight?'#534274':'#131d45');
