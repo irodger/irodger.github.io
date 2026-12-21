@@ -40,7 +40,7 @@ for path, page in live.items():
     matches = TAG.findall(source.read_bytes())
     if len(matches) != 1 or TAG.search(page) or b'site-language.js' in page:
         raise SystemExit(f'Expected one localization include in source only: {path}')
-    include = matches[0]
+    include = matches[0].replace(b'site-language.js', b'home-language-20261221.js').replace(b'site-language.css', b'home-language-20261221.css')
     if page.count(b'</head>') == 1:
         updated = page.replace(b'</head>', b'\n' + include + b'\n</head>', 1)
     elif path == 'index.html' and page.count(b'<body>') == 1:
@@ -48,6 +48,15 @@ for path, page in live.items():
     else:
         raise SystemExit(f'Cannot place localization include in {path}')
     source.write_bytes(updated)
+catalogs = {f.name: json.loads(f.read_text(encoding="utf-8")) for f in Path("locale").glob("en-*.json")}
+if len(catalogs) != 4:
+    raise SystemExit("Expected four reviewed language catalogs")
+js = Path("site-language.js").read_text(encoding="utf-8")
+start = js.index("    const catalogs = await Promise.all")
+end = js.index("    dictionary =", start)
+js = js[:start] + "    const embeddedCatalogs = " + json.dumps(catalogs, ensure_ascii=False) + ";\n    const catalogs = urls.map(file => embeddedCatalogs[file]);\n" + js[end:]
+Path("home-language-20261221.js").write_text(js, encoding="utf-8")
+Path("home-language-20261221.css").write_bytes(Path("site-language.css").read_bytes())
 for path in ASSETS:
     if not Path(path).is_file() or not Path(path).stat().st_size:
         raise SystemExit(f'Missing localization asset {path}')

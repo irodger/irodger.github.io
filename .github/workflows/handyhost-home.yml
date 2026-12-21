@@ -212,7 +212,13 @@ jobs:
             ' verify-file < "$work/files"
           }
           verify_js_mime() {
-            [[ "$profile" == room-mime ]] || return 0
+            if [[ "$profile" == home-localization ]]; then
+            local mime
+            mime="$(curl -fsSL --max-time 15 -o /dev/null -w '%{content_type}' "$prod/home-language-20261221.js?mime=$rev")" || return 1
+            [[ "$mime" == application/javascript* || "$mime" == text/javascript* ]]
+            return
+          fi
+          [[ "$profile" == room-mime ]] || return 0
             local f mime
             for f in home-room-thought-20261219.js home-app-holidays-mime-20261219.js; do
               mime="$(curl -fsSL --max-time 15 -o /dev/null -w '%{content_type}' "$prod/$f?mime=$rev")" || return 1
