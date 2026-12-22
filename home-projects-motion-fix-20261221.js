@@ -100,19 +100,41 @@ export function gallery(sheet,reduced){
   panel.dataset.projectCategory=category
   panels.push({panel,category})
   if(kind==='block-punks'){
-   panel.innerHTML=`<a class="scene" href="${url}" style="color:inherit;text-decoration:none"><span style="position:relative;display:block;overflow:hidden;aspect-ratio:1.86;border-bottom:1px solid #443163;background:#282024"><img alt="" width="1536" height="1024" loading="lazy" decoding="async" src="./home-block-punks-yard.svg" style="position:absolute;left:-29%;top:-25%;width:147%;max-width:none;height:auto"></span><div class="caption"><div><h3>${title}</h3><small><span data-block-punks-desc>${desc}</span> <span class="project-platform" data-block-punks-status>${cta}</span></small></div></div></a>`
+   panel.innerHTML=`<button type="button" class="scene" aria-expanded="false"><span style="position:relative;display:block;overflow:hidden;aspect-ratio:1.86;border-bottom:1px solid #443163;background:#282024"><img alt="" width="1536" height="1024" loading="lazy" decoding="async" src="./home-block-punks-yard.svg" style="position:absolute;left:-29%;top:-25%;width:147%;max-width:none;height:auto"></span><div class="caption"><div><h3>${title}</h3><small><span data-block-punks-desc>${desc}</span> <span class="project-platform" data-block-punks-status>${cta}</span></small></div><svg class="arrow" aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1h3v2h2v2h2v2h2v2h-2v2H8v2H6v2H3v-3h2v-2h2V6H5V4H3Z"/></svg></div></button><div class="overlay" hidden><a class="cta" href="${url}">О проекте</a><button type="button" class="close" aria-label="Закрыть">×</button></div>`
    document.querySelector('#grid').append(panel)
+   const button=panel.querySelector('.scene'),overlay=panel.querySelector('.overlay')
+   const art=button.querySelector('img'),link=overlay.querySelector('a'),dismiss=overlay.querySelector('.close')
+   const reveal=()=>{overlay.hidden=false;button.disabled=true;link.focus({preventScroll:true})}
    const localizeBlockPunks=()=>{
     const en=window.portfolioLocale?.lang==='en'
     panel.querySelector('[data-block-punks-desc]').textContent=en?'A four-player online tactics arena':desc
     panel.querySelector('[data-block-punks-status]').textContent=en?'In development':cta
+    link.textContent=en?'About the project':'О проекте'
+    dismiss.setAttribute('aria-label',en?'Close':'Закрыть')
     const preferred=new URL(location.href).searchParams.get('lang')
-    if(preferred==='ru'||preferred==='en')panel.querySelector('a').href=url+'&lang='+preferred
-    else panel.querySelector('a').href=url
+    link.href=preferred==='ru'||preferred==='en'?url+'&lang='+preferred:url
    }
    localizeBlockPunks()
    document.addEventListener('portfolio:language-ready',localizeBlockPunks,{once:true})
-   return ()=>{}
+   button.onclick=()=>{
+    close(false);opened={button,overlay,start:performance.now()}
+    button.setAttribute('aria-expanded','true')
+    if(reduced.matches)reveal()
+   }
+   overlay.onclick=e=>{if(e.target.tagName!=='A')close()}
+   let previous=0
+   return (_,now)=>{
+    const active=opened?.button===button
+    const p=active?reduced.matches?1:Math.min(1,Math.max(0,(now-opened.start)/480)):0
+    if(p!==previous){
+     previous=p
+     const eased=1-(1-p)**3
+     const motion=reduced.matches?0:eased
+     art.style.transform=motion?'scale('+(1+.085*motion)+')':''
+     art.style.filter=motion?'brightness('+(1+.18*Math.sin(Math.PI*motion)) + ')':''
+    }
+    if(active&&p===1&&overlay.hidden)reveal()
+   }
   }
   if(illustrated)panel.classList.add(kind+'-project','illustrated-project')
   panel.innerHTML=`<button class="scene" aria-expanded="false"><canvas width="362" height="195"></canvas><div class="caption"><canvas width="44" height="44"></canvas><div><h3>${title}</h3><small>${desc}${platform?` <span class="project-platform">${platform}</span>`:""}</small></div><svg class="arrow" viewBox="0 0 16 16"><path d="M3 1h3v2h2v2h2v2h2v2h-2v2H8v2H6v2H3v-3h2v-2h2V6H5V4H3Z"/></svg></div></button><div class="overlay" hidden><a class="cta" href="${url}">${cta}</a><button class="close" aria-label="Закрыть">×</button></div>`
