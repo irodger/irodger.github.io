@@ -9,7 +9,7 @@ export const projects=[
  ['Backlog Defence','Офисный tower defense','Защитить бэклог','./projects/backlog-defence/',422,454,457,765,office,'game'],
  ['Войти Вайти','Симулятор айтишника','В айти войти','./projects/voiti-vaiti/',805,454,842,765,bed,'game'],
  ['Quarto Tournament','Настольная игра в кварто','Quarto!','./projects/quarto-tournament/',32,856,71,1140,board,'game'],
- ['Block Punks','Пошаговая онлайн-арена на четверых','В разработке','./projects/block-punks/',0,0,0,0,null,'block-punks'],
+ ['Block Punks','Пошаговая онлайн-арена на четверых','В разработке','./?project=block-punks',0,0,0,0,null,'block-punks'],
  ['Руклес','Генератор словосочетаний','Сгенерировать руклес','./rukles/',422,856,461,1140,fox,'experiment'],
  ['A8t0m4t','Антистресс с матюками','Выругаться','./a8t0m4t/',805,856,846,1139,arcade,'experiment'],
  ['Comic Nefors','Шрифт для комиксов','Попробовать шрифт','./comic-nefors/',0,0,0,0,drawFontScene,'font'],
@@ -100,14 +100,14 @@ export function gallery(sheet,reduced){
   panel.dataset.projectCategory=category
   panels.push({panel,category})
   if(kind==='block-punks'){
-   panel.innerHTML=`<a class="scene" href="${url}" style="color:inherit;text-decoration:none"><span style="position:relative;display:block;overflow:hidden;aspect-ratio:1.86;border-bottom:1px solid #443163;background:#282024"><img alt="" width="1536" height="1024" loading="lazy" decoding="async" src="./projects/block-punks/yard.jpg" style="position:absolute;left:-29%;top:-25%;width:147%;max-width:none;height:auto"></span><div class="caption"><div><h3>${title}</h3><small><span data-block-punks-desc>${desc}</span> <span class="project-platform" data-block-punks-status>${cta}</span></small></div></div></a>`
+   panel.innerHTML=`<a class="scene" href="${url}" style="color:inherit;text-decoration:none"><span style="position:relative;display:block;overflow:hidden;aspect-ratio:1.86;border-bottom:1px solid #443163;background:#282024"><img alt="" width="1536" height="1024" loading="lazy" decoding="async" src="./home-block-punks-yard.svg" style="position:absolute;left:-29%;top:-25%;width:147%;max-width:none;height:auto"></span><div class="caption"><div><h3>${title}</h3><small><span data-block-punks-desc>${desc}</span> <span class="project-platform" data-block-punks-status>${cta}</span></small></div></div></a>`
    document.querySelector('#grid').append(panel)
    const localizeBlockPunks=()=>{
     const en=window.portfolioLocale?.lang==='en'
     panel.querySelector('[data-block-punks-desc]').textContent=en?'A four-player online tactics arena':desc
     panel.querySelector('[data-block-punks-status]').textContent=en?'In development':cta
     const preferred=new URL(location.href).searchParams.get('lang')
-    if(preferred==='ru'||preferred==='en')panel.querySelector('a').href=url+'?lang='+preferred
+    if(preferred==='ru'||preferred==='en')panel.querySelector('a').href=url+'&lang='+preferred
     else panel.querySelector('a').href=url
    }
    localizeBlockPunks()
