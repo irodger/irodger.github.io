@@ -9,7 +9,7 @@ export const projects=[
  ['Backlog Defence','Офисный tower defense','Защитить бэклог','./projects/backlog-defence/',422,454,457,765,office,'game'],
  ['Войти Вайти','Симулятор айтишника','В айти войти','./projects/voiti-vaiti/',805,454,842,765,bed,'game'],
  ['Quarto Tournament','Настольная игра в кварто','Quarto!','./projects/quarto-tournament/',32,856,71,1140,board,'game'],
- ['Block Punks','Пошаговая онлайн-арена на четверых','В разработке',null,0,0,0,0,drawBlockPunks,'game'],
+ ['Block Punks','Пошаговая онлайн-арена на четверых','В разработке','./projects/block-punks/',0,0,0,0,null,'block-punks'],
  ['Руклес','Генератор словосочетаний','Сгенерировать руклес','./rukles/',422,856,461,1140,fox,'experiment'],
  ['A8t0m4t','Антистресс с матюками','Выругаться','./a8t0m4t/',805,856,846,1139,arcade,'experiment'],
  ['Comic Nefors','Шрифт для комиксов','Попробовать шрифт','./comic-nefors/',0,0,0,0,drawFontScene,'font'],
@@ -80,29 +80,6 @@ function arcade({rect,shine,t,p,copy}){
   rect(x-5,y-7,5,4,'#fff5b0');shine(x,y,31,.6)
  }
 }
-function drawBlockPunks(c){
- const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)}
- const poly=(pts,color)=>{c.fillStyle=color;c.beginPath();c.moveTo(...pts[0]);for(const pt of pts.slice(1))c.lineTo(...pt);c.closePath();c.fill()}
- const iso=(x,y,z=0)=>[181+(x-y)*15,27+(x+y)*8-z]
- rect(0,0,362,195,'#211a2b');rect(0,112,362,83,'#171420')
- for(const [x,y] of [[8,57],[51,38],[305,42],[336,70]]){rect(x,y,18,90,'#35263a');rect(x,y,18,4,'#624052');rect(x+4,y+7,3,82,'#493143')}
- poly([[181,32],[324,107],[181,185],[38,107]],'#120f19')
- for(let y=0;y<9;y++)for(let x=0;x<9;x++){
-  const lit=(x===4||x===5)&&(y===4||y===5)
-  poly([iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)],lit?'#db9d4b':((x+y)%2?'#4a4053':'#534657'))
-  const [u,v]=iso(x+.5,y+.5);rect(u-2,v,3,1,lit?'#ffe599':'#68566a')
- }
- for(const [x,y,n] of [[2,3,3],[5,2,2],[4,7,3],[7,5,2]])for(let j=0;j<n;j++){
-  const q=x+j*.65
-  poly([iso(q,y),iso(q+.55,y),iso(q+.55,y,10),iso(q,y,10)],'#8e453d')
-  poly([iso(q,y,10),iso(q+.55,y,10),iso(q+.55,y+.15,10),iso(q,y+.15,10)],'#e3a759')
- }
- for(const [x,y,color] of [[.5,4.5,'#ec6253'],[8.5,4.5,'#61bdd8'],[4.5,.5,'#b8cf65'],[4.5,8.5,'#cb84c9']]){
-  const [u,v]=iso(x,y);rect(u-5,v-10,10,13,'#1d1723');rect(u-4,v-11,8,7,color);rect(u-2,v-7,5,2,'#241c2b');rect(u-4,v-2,3,5,'#31283b');rect(u+1,v-2,3,5,'#31283b')
- }
- const [u,v]=iso(5,5)
- rect(u-9,v-14,18,13,'#96683e');rect(u-9,v-14,18,4,'#ffe18a');rect(u-2,v-11,4,7,'#ffe18a')
-}
 export function gallery(sheet,reduced){
  let opened,filter='all'
  const panels=[]
@@ -117,19 +94,21 @@ export function gallery(sheet,reduced){
  document.addEventListener('pointerdown',e=>{if(opened&&!opened.button.parentNode.contains(e.target))close(false)})
  const scenes=projects.map(([title,desc,cta,url,x,y,ix,iy,draw,kind])=>{
   const panel=document.createElement('article')
-  const category=({font:'design',handbook:'design',omni:'tool',svg:'tool'})[kind]??kind
+  const category=({'block-punks':'game',font:'design',handbook:'design',omni:'tool',svg:'tool'})[kind]??kind
   const illustrated=['font','handbook','omni','svg'].includes(kind)
  const platform=kind==='game'?(draw===mine?'Android':'Веб'):''
   panel.dataset.projectCategory=category
   panels.push({panel,category})
-  if(!url){
-   panel.innerHTML=`<div class="scene"><canvas width="362" height="195" aria-hidden="true"></canvas><div class="caption"><div><h3>${title}</h3><small><span data-block-punks-desc>${desc}</span> <span class="project-platform" data-block-punks-status>${cta}</span></small></div></div></div>`
+  if(kind==='block-punks'){
+   panel.innerHTML=`<a class="scene" href="${url}" style="color:inherit;text-decoration:none"><span style="position:relative;display:block;overflow:hidden;aspect-ratio:1.86;border-bottom:1px solid #443163;background:#282024"><img alt="" width="1536" height="1024" loading="lazy" decoding="async" src="./projects/block-punks/yard.jpg" style="position:absolute;left:-29%;top:-25%;width:147%;max-width:none;height:auto"></span><div class="caption"><div><h3>${title}</h3><small><span data-block-punks-desc>${desc}</span> <span class="project-platform" data-block-punks-status>${cta}</span></small></div></div></a>`
    document.querySelector('#grid').append(panel)
-   draw(panel.querySelector('canvas').getContext('2d'))
    const localizeBlockPunks=()=>{
-    if(window.portfolioLocale?.lang!=='en')return
-    panel.querySelector('[data-block-punks-desc]').textContent='A four-player online tactics arena'
-    panel.querySelector('[data-block-punks-status]').textContent='In development'
+    const en=window.portfolioLocale?.lang==='en'
+    panel.querySelector('[data-block-punks-desc]').textContent=en?'A four-player online tactics arena':desc
+    panel.querySelector('[data-block-punks-status]').textContent=en?'In development':cta
+    const preferred=new URL(location.href).searchParams.get('lang')
+    if(preferred==='ru'||preferred==='en')panel.querySelector('a').href=url+'?lang='+preferred
+    else panel.querySelector('a').href=url
    }
    localizeBlockPunks()
    document.addEventListener('portfolio:language-ready',localizeBlockPunks,{once:true})

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block Punks · NEFORS GAMES</title>
+<meta name="description" content="Block Punks: пошаговая онлайн-арена на четверых. Ранние концепты игры от NEFORS GAMES.">
+<link rel="stylesheet" href="./block-punks.css?v=1">
+<script type="module" src="../../portfolio-analytics.mjs" data-portfolio-analytics data-project="block-punks"></script>
+</head>
+<body>
+<main>
+<nav class="top" aria-label="Навигация"><a id="back" href="../../#projects" data-en="← All projects">← Все проекты</a><a id="language" href="?lang=en" hreflang="en">EN</a></nav>
+<header>
+<div class="eyebrow"><span>NEFORS GAMES</span><span class="status" data-en="In development">В разработке</span></div>
+<h1>Block <span>Punks</span></h1>
+<p class="lead" data-en="A four-player online tactics arena where the players build the maze.">Пошаговая онлайн-арена на четверых, где лабиринт строят сами игроки.</p>
+</header>
+<figure class="hero"><a href="./yard.jpg"><img width="1536" height="1024" src="./yard.jpg" alt="Четыре панка и баррикады на изометрической арене" data-alt-en="Four punks and barricades in an isometric arena"></a><figcaption data-en="Early concept art, not a gameplay screenshot. Scrap Maze was the working title.">Ранний концепт, не скриншот игры. Scrap Maze — рабочее название.</figcaption></figure>
+<section class="pitch">
+<h2 data-en="Build the detour">Построй чужой обход</h2>
+<p data-en="Put a barricade in someone’s way and watch them decide whether to take the long route or break through. Walls take two hits, and supply chests can turn a detour into a good move. A duel is one way to play; the main event is the four-player arena.">Поставь баррикаду поперёк чужого маршрута: сопернику придётся идти в обход или пробиваться. Стена держит два удара, а сундук с припасами может сделать крюк выгодным. Дуэль — один из режимов, но в основе игры арена на четверых.</p>
+</section>
+<section class="concepts">
+<h2 data-en="From the sketchbook">Каким мы придумали двор</h2>
+<div class="gallery">
+<figure><a href="./scrapyard.jpg"><img width="1536" height="864" loading="lazy" src="./scrapyard.jpg" alt="Двор из бетона и металлолома на закате" data-alt-en="A concrete and scrap-metal courtyard at sunset"></a><figcaption data-en="The scrapyard at sunset: a rusted bus, barricades and floodlights.">Двор на закате: ржавый автобус, баррикады и прожекторы.</figcaption></figure>
+<figure><a href="./board.jpg"><img width="1536" height="1024" loading="lazy" src="./board.jpg" alt="Эскиз арены с видом сверху и панелью строительства" data-alt-en="An overhead arena sketch with a construction panel"></a><figcaption data-en="An overhead sketch exploring how to read the board and its building tools.">Эскиз вида сверху: пробовали, как читаются поле и инструменты строительства.</figcaption></figure>
+</div>
+</section>
+</main>
+<script>
+(() => {
+ const key = 'irodger-language';
+ const explicit = new URLSearchParams(location.search).get('lang');
+ const valid = value => value === 'ru' || value === 'en';
+ let saved;
+ try { saved = localStorage.getItem(key); } catch {}
+ const lang = valid(explicit) ? explicit : valid(saved) ? saved : /^ru(?:-|$)/i.test(navigator.languages?.[0] || navigator.language || 'ru') ? 'ru' : 'en';
+ const target = lang === 'en' ? 'ru' : 'en';
+ const link = document.getElementById('language');
+ document.documentElement.lang = lang;
+ link.textContent = target.toUpperCase();
+ link.href = '?lang=' + target;
+ link.hreflang = target;
+ link.lang = target;
+ link.setAttribute('aria-label', target === 'ru' ? 'Читать по-русски' : 'Read in English');
+ link.addEventListener('click', () => { try { localStorage.setItem(key, target); } catch {} });
+ if (valid(explicit)) document.getElementById('back').href = '../../?lang=' + lang + '#projects';
+ if (lang === 'en') {
+  document.querySelectorAll('[data-en]').forEach(el => { el.textContent = el.dataset.en; });
+  document.querySelectorAll('[data-alt-en]').forEach(el => { el.alt = el.dataset.altEn; });
+  document.querySelector('nav').setAttribute('aria-label', 'Navigation');
+ }
+})();
+</script>
+</body>
+</html>
