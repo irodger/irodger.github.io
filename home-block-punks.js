@@ -1,7 +1,7 @@
 for(const link of document.querySelectorAll('link[rel="stylesheet"]')) link.disabled=true;
 const template=document.getElementById('bp-page');
 document.body.replaceChildren(template.content.cloneNode(true));
-const css=document.createElement('link');css.rel='stylesheet';css.href='./home-block-punks.css?v=1';document.head.append(css);
+const css=document.createElement('link');css.rel='stylesheet';css.href='./home-block-punks.css?v=2';document.head.append(css);
 document.body.classList.add('bp-document');document.title='Block Punks · NEFORS GAMES';
 (() => {
  const key = 'irodger-language';
