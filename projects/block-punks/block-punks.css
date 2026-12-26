@@ -41,3 +41,19 @@ h2{font-size:clamp(1.55rem,4vw,2.3rem);line-height:1.12;margin-bottom:.8rem}
 .premium-grid .punk-card figcaption{font-size:1rem}
 @media(max-width:850px){.punk-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.block-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.punk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.premium-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.block-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.block-card{padding:.6rem}.punk-card img{height:7.5rem}}
+
+
+.fact-row{display:flex;flex-wrap:wrap;gap:.55rem 1.4rem;color:var(--gold);font-weight:750;margin-top:1.4rem;font-size:.94rem}
+.capture{margin:1.35rem 0 0}.capture.hero{margin:0}.capture img{aspect-ratio:auto;object-fit:contain}.capture+ p{margin-top:1rem}
+.bp-section>p+p{margin-top:.85rem}.unlock{display:block;color:#d9d0c5;font-size:.78rem;font-weight:700;margin-bottom:.25rem}
+.block-card{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:.65rem .5rem}.block-diagram{background:transparent}
+.punk-card{border:0;border-radius:0;background:radial-gradient(ellipse at 50% 48%,#30262b,transparent 75%);padding:.55rem .25rem .4rem}
+.punk-card img{height:clamp(7rem,14vw,10rem)}.punk-card figcaption{min-height:2.6rem}
+.premium-section{border:0;border-top:1px solid #8a633c;border-radius:0;background:radial-gradient(ellipse at 60% 0,#473025,transparent 85%);padding:clamp(1rem,3vw,1.8rem) 0 0}
+.premium-grid .punk-card{border:0;background:radial-gradient(ellipse at 50% 48%,#60432e,transparent 75%)}
+.league-track{list-style:none;margin:1.4rem 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.55rem}
+.league-track li{min-width:0;border-top:3px solid var(--rank-color);padding:.7rem 0;color:var(--rank-color);display:flex;flex-direction:column;gap:.2rem}
+.league-track small{color:var(--muted);font-variant-numeric:tabular-nums}
+.roadmap{display:grid;grid-template-columns:minmax(9rem,1fr) minmax(0,4fr);margin:1.5rem 0 0;gap:0 1.3rem}
+.roadmap dt,.roadmap dd{margin:0;border-top:1px solid var(--line);padding:1rem 0}.roadmap dt{color:var(--gold)}
+@media(max-width:640px){.league-track{grid-template-columns:repeat(3,minmax(0,1fr))}.roadmap{grid-template-columns:minmax(0,1fr);gap:0}.roadmap dt{padding:.9rem 0 .25rem}.roadmap dd{border:none;padding:0 0 1rem}.fact-row{gap:.45rem 1rem}.punk-card img{height:8.2rem}}
