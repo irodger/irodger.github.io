@@ -9,7 +9,7 @@ export const projects=[
  ['Backlog Defence','Офисный tower defense','Защитить бэклог','./projects/backlog-defence/',422,454,457,765,office,'game'],
  ['Войти Вайти','Симулятор айтишника','В айти войти','./projects/voiti-vaiti/',805,454,842,765,bed,'game'],
  ['Quarto Tournament','Настольная игра в кварто','Quarto!','./projects/quarto-tournament/',32,856,71,1140,board,'game'],
- ['Block Punks','Пошаговая тактическая арена на четверых','В разработке','./?project=block-punks',0,0,0,0,null,'block-punks'],
+ ['Block Punks','Пошаговая тактическая арена на четверых','В разработке','./block-punks/',0,0,0,0,null,'block-punks'],
  ['Руклес','Генератор словосочетаний','Сгенерировать руклес','./rukles/',422,856,461,1140,fox,'experiment'],
  ['A8t0m4t','Антистресс с матюками','Выругаться','./a8t0m4t/',805,856,846,1139,arcade,'experiment'],
  ['Comic Nefors','Шрифт для комиксов','Попробовать шрифт','./comic-nefors/',0,0,0,0,drawFontScene,'font'],
@@ -112,7 +112,7 @@ export function gallery(sheet,reduced){
     link.textContent=en?'About the project':'О проекте'
     dismiss.setAttribute('aria-label',en?'Close':'Закрыть')
     const preferred=new URL(location.href).searchParams.get('lang')
-    link.href=preferred==='ru'||preferred==='en'?url+'&lang='+preferred:url
+    link.href=preferred==='ru'||preferred==='en'?url+'?lang='+preferred:url
    }
    localizeBlockPunks()
    document.addEventListener('portfolio:language-ready',localizeBlockPunks,{once:true})

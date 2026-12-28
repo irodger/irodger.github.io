@@ -40,7 +40,7 @@ const socialPreviews = {
     "alt": "Quarto Tournament — игровая доска и фигуры"
   },
   "block-punks": {
-    "url": "https://irodger.ru/projects/block-punks/",
+    "url": "https://irodger.ru/block-punks/",
     "slug": "block-punks",
     "alt": "Block Punks — арена на четверых в локальной сборке"
   }
@@ -59,6 +59,17 @@ const pages = templates.map(template => {
   }).replace(/[ \t]+$/gm, '').trimEnd() + '\n';
   return { route, output: resolve(root, route), html };
 });
+
+// The short public URL is canonical. Keep the older story and query URL usable.
+const bpStory = pages.find(page => page.route === "projects/block-punks/index.html");
+if (!bpStory) throw new Error("Missing Block Punks story");
+const shortBp = bpStory.html
+  .replaceAll("../../", "../")
+  .replace('href="./block-punks.css?', 'href="../home-block-punks.css?')
+  .replace("<body>", '<body class="bp-document">')
+  .replaceAll("./portraits/", "../home-bp-portrait-")
+  .replaceAll("./screens/", "../home-bp-screen-");
+pages.push({route: "block-punks/index.html", output: resolve(root, "block-punks/index.html"), html: shortBp});
 
 const stale = [];
 for (const { route, output, html } of pages) {

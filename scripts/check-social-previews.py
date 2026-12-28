@@ -32,7 +32,7 @@ def parse(data):
     page.feed(data.decode("utf-8"))
     return page
 
-for path in ["index.html", *sorted(stage.SOCIAL_PAGES | {stage.BP_PAGE})]:
+for path in ["index.html", *sorted(stage.SOCIAL_PAGES | stage.BP_PAGES)]:
     raw = Path(path).read_bytes()
     page = parse(raw)
     assert len(page.canon) == 1
@@ -61,9 +61,12 @@ for path in ["index.html", *sorted(stage.SOCIAL_PAGES | {stage.BP_PAGE})]:
             pass
         else:
             raise AssertionError("Conflicting live metadata not rejected")
-    if path == stage.BP_PAGE:
-        public = parse(stage.block_punks_live(raw))
+    if path in stage.BP_PAGES:
+        short = path == stage.BP_SHORT
+        public = parse(stage.block_punks_live(raw, short))
         assert len(public.images) == 44
-        assert all(i.startswith("../../home-bp-") and Path(i[6:]).is_file() for i in public.images)
+        prefix = "../" if short else "../../"
+        assert all(i.startswith(prefix + "home-bp-") and Path(i[len(prefix):]).is_file() for i in public.images)
+        assert page.canon == ["https://irodger.ru/block-punks/"]
         assert public.meta == page.meta
     print("PASS", path)

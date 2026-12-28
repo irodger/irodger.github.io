@@ -24,6 +24,8 @@ SOCIAL_PAGES = {
     "projects/voiti-vaiti/index.html",
 }
 BP_PAGE = "projects/block-punks/index.html"
+BP_SHORT = "block-punks/index.html"
+BP_PAGES = {BP_PAGE, BP_SHORT}
 SOCIAL_BLOCK = re.compile(rb"<!-- social-preview:start -->.*?<!-- social-preview:end -->", re.S)
 SHA = re.compile(r"[0-9a-f]{40}")
 AUTO_PATH = re.compile(r"home-[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*\.(?:js|css|png|svg|webp|mp4|webm)")
@@ -80,10 +82,18 @@ def overlay_social(live, previous, desired):
     return live.replace(b"</head>", desired + b"\n</head>", 1)
 
 
-def block_punks_live(payload):
+def block_punks_live(payload, short=False):
     """Serve the existing complete project story using the deployed root assets."""
     if social_block(payload) is None:
         return None
+    if short:
+        payload = payload.replace(b'src="../portfolio-analytics.mjs"', b'src="../portfolio-analytics.js"')
+        for name in re.findall(rb'\.\./(home-[a-z0-9.-]+)', payload):
+            if not Path(name.decode("ascii")).is_file():
+                raise ValueError(f"Missing canonical root asset: {name!r}")
+        if b'./portraits/' in payload or b'./screens/' in payload:
+            raise ValueError("Unmapped short Block Punks asset")
+        return payload
     payload = payload.replace(b'href="./block-punks.css?', b'href="../../home-block-punks.css?')
     payload = payload.replace(b'<body>', b'<body class="bp-document">', 1)
     payload = payload.replace(b'src="../../portfolio-analytics.mjs"', b'src="../../portfolio-analytics.js"')
@@ -157,7 +167,7 @@ def stage(work, rev):
         if seen != desired or path == "index.html":
             selected.append(path)
     changed = {os.fsdecode(n) for n in names.split(b"\0") if n}
-    for path in sorted(changed & (SOCIAL_PAGES | {BP_PAGE})):
+    for path in sorted(changed & (SOCIAL_PAGES | BP_PAGES)):
         source = Path(path)
         if source.is_symlink() or not source.is_file():
             raise ValueError(f"Not a regular social page: {path}")
@@ -171,13 +181,13 @@ def stage(work, rev):
         except subprocess.CalledProcessError:
             before = None
         old_meta = social_block(before)
-        if path != BP_PAGE and desired_meta == old_meta:
+        if path not in BP_PAGES and desired_meta == old_meta:
             continue
         live, _ = pull(path, rev)
         snapshots[path] = fingerprint(live)
-        if path == BP_PAGE:
-            desired = block_punks_live(raw)
-            expected = block_punks_live(before) if before is not None else None
+        if path in BP_PAGES:
+            desired = block_punks_live(raw, path == BP_SHORT)
+            expected = block_punks_live(before, path == BP_SHORT) if before is not None else None
             if live not in (expected, desired):
                 raise ValueError("Block Punks direct page has drifted")
         else:
