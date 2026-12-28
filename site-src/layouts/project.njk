@@ -7,7 +7,8 @@
   <link rel="stylesheet" href="{{ home }}site-language.css">
   <script src="{{ home }}site-language.js" data-catalogs="en-home.json {% if analyticsProject in ['shaft-shift','backlog-defence','quarto-tournament','voiti-vaiti'] %}en-games.json{% else %}en-portfolio.json{% endif %}" defer></script>
   <title>{{ title }}</title>
-  <meta name="description" content="{{ description }}">
+  <meta name="description" content="{{ description }}">{% if social %}
+{% include "components/social-meta.njk" %}{% endif %}
   {% for href in beforeStyles %}<link rel="stylesheet" href="{{ href }}">
   {% endfor %}<link rel="stylesheet" href="{{ home }}project-story.css?v=editorial">
   {% for href in styles %}<link rel="stylesheet" href="{{ href }}">

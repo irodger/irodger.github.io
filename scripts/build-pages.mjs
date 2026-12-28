@@ -18,6 +18,33 @@ const templates = (await readdir(folder, { recursive: true, withFileTypes: true 
   .filter(entry => entry.isFile() && entry.name.endsWith('.njk'))
   .map(entry => relative(folder, join(entry.parentPath, entry.name)).split(sep).join('/')).sort();
 if (!templates.length) throw new Error('No project templates found');
+const socialPreviews = {
+  "shaft-shift": {
+    "url": "https://irodger.ru/shaft-shift/",
+    "slug": "shaft-shift",
+    "alt": "Shaft Shift — подземная база и бригадир"
+  },
+  "backlog-defence": {
+    "url": "https://irodger.ru/projects/backlog-defence/",
+    "slug": "backlog-defence",
+    "alt": "Backlog Defence — игровой офис и маршрут задач"
+  },
+  "voiti-vaiti": {
+    "url": "https://irodger.ru/projects/voiti-vaiti/",
+    "slug": "voiti-vaiti",
+    "alt": "Войти Вайти — выбор профессии в симуляторе карьеры"
+  },
+  "quarto-tournament": {
+    "url": "https://irodger.ru/projects/quarto-tournament/",
+    "slug": "quarto-tournament",
+    "alt": "Quarto Tournament — игровая доска и фигуры"
+  },
+  "block-punks": {
+    "url": "https://irodger.ru/projects/block-punks/",
+    "slug": "block-punks",
+    "alt": "Block Punks — арена на четверых в локальной сборке"
+  }
+};
 const pages = templates.map(template => {
   if (!/^(?:projects\/)?[a-z][a-z0-9-]*\/index\.njk$/.test(template)) {
     throw new Error('Invalid project template path: ' + template);
@@ -28,6 +55,7 @@ const pages = templates.map(template => {
     home: '../'.repeat(route.split('/').length - 1),
     source: 'site-src/' + templateName,
     analyticsProject: route.split('/').at(-2),
+    social: socialPreviews[route.split('/').at(-2)] || null,
   }).replace(/[ \t]+$/gm, '').trimEnd() + '\n';
   return { route, output: resolve(root, route), html };
 });
